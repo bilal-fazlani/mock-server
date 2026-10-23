@@ -256,7 +256,8 @@ function LogDetail({
           )}
           {trace.profileResolution && (
             <>
-              <dt className={traceMetaDtClass}>profile id</dt>
+              {/* The source info beside the pills can make the row taller than they are. */}
+              <dt className={`flex min-h-7 items-center self-start ${traceMetaDtTextClass}`}>profile id</dt>
               <dd
                 className={
                   sourceView
@@ -390,8 +391,8 @@ function LogDetail({
   )
 }
 
-const traceMetaDtClass =
-  'self-center text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground'
+const traceMetaDtTextClass = 'text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground'
+const traceMetaDtClass = `self-center ${traceMetaDtTextClass}`
 
 function SourceInfo({
   view,

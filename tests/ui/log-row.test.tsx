@@ -260,6 +260,7 @@ describe('LogRow', () => {
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
     expect(direct).toMatch(/<dt[^>]*>profile id<\/dt>/)
+    expect(direct).toMatch(/<dt class="[^"]*\bmin-h-7\b[^"]*\bself-start\b[^"]*">profile id<\/dt>/)
     const profileIdRow = direct.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
     expect(profileIdRow).toContain('title="$.accountID"')
     expect(profileIdRow).not.toContain('>$.accountID</code>')
