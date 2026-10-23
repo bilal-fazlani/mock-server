@@ -131,13 +131,13 @@ export function EndpointView({
                           key={`${capture.namespace}:${capture.keySelector}`}
                           className="inline-flex flex-wrap items-center gap-2 text-secondary-foreground text-[0.85rem] leading-[1.45]"
                         >
-                          <SelectorDisplay raw={capture.keySelector} />
-                          <span className="text-muted-foreground font-[750]" aria-hidden="true">→</span>
                           <NamespaceChip
                             namespace={capture.namespace}
                             catalog={catalog}
                             current={current}
                           />
+                          <span className="text-muted-foreground text-[0.8rem] font-medium">from</span>
+                          <SelectorDisplay raw={capture.keySelector} />
                         </span>
                       ))}
                     </div>
@@ -171,14 +171,9 @@ function ProfileSelectorDisplay({
     return (
       <span className="flex min-w-0 flex-col gap-[5px]">
         <span className="inline-flex flex-wrap items-center gap-2">
-          <SelectorDisplay raw={nestedRaw} />
-          <span className="text-muted-foreground font-[750]" aria-hidden="true">→</span>
           <NamespaceChip namespace={selector.namespace} catalog={catalog} current={current} />
-          <span className="text-muted-foreground font-[750]" aria-hidden="true">→</span>
-          <span className="inline-flex items-center gap-1.5 min-h-[28px] rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)] px-2.5 py-1 font-mono text-[0.85rem] font-bold leading-[1.15] text-[#93c5fd]">
-            <UserRound className="flex-none size-[13px] stroke-[2.4]" aria-hidden="true" />
-            profile
-          </span>
+          <span className="text-muted-foreground text-[0.8rem] font-medium">from</span>
+          <SelectorDisplay raw={nestedRaw} />
         </span>
         <span className="text-muted-foreground text-[0.78rem]">
           Needs a mapping captured by an earlier call — responds 404 until then.
@@ -227,7 +222,6 @@ function NamespaceChip({
   return (
     <span className="group relative inline-flex outline-none" tabIndex={0}>
       <SelectorSegmentGroup>
-        <SelectorSegment className="bg-[var(--accent-tint)] text-[var(--accent-strong)]">profileKey</SelectorSegment>
         <SelectorSegment className="bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted decoration-1 underline-offset-[3px]">
           {namespace}
         </SelectorSegment>
