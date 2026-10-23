@@ -272,7 +272,7 @@ describe('LogRow', () => {
     expect(profileIdRow).not.toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]')
   })
 
-  it('renders path capture selectors as dual selector pills', () => {
+  it('puts a named capture selector in the captured pill tooltip, verbatim', () => {
     const full = entry({
       trace: {
         profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
@@ -289,41 +289,11 @@ describe('LogRow', () => {
         initialDetail={full}
       />,
     )
-    expect(html).toContain('inline-flex max-w-full items-center overflow-hidden rounded-full border border-border bg-card')
-    expect(html).toContain('bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]')
-    expect(html).toContain('>path</code>')
-    expect(html).toContain('bg-card text-foreground">accountId</code>')
-    expect(html).toContain('>accountId</code>')
-    expect(html).toContain('font-[750] text-muted-foreground')
+    expect(html).toContain('title="path:accountId"')
+    expect(html).not.toContain('>path</code>')
+    expect(html).not.toContain('>accountId</code>')
+    expect(html).toContain('>account</code>')
     expect(html).toContain('>00171001</code>')
-    expect(html).not.toContain('>path:accountId</code>')
-  })
-
-  it('renders bearer capture selectors as segmented pills', () => {
-    const full = entry({
-      trace: {
-        profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
-        scenario: 'default',
-        scenarioSource: 'implicit',
-        captures: [{ namespace: 'token', key: 'tok-1' }],
-      },
-    })
-    const render = (selector: string) =>
-      renderToStaticMarkup(
-        <LogRow
-          entry={full}
-          captureSelectorLabels={{ 'hello-system/hello_world/token': selector }}
-          defaultExpanded
-          initialDetail={full}
-        />,
-      )
-    const opaque = render('bearer')
-    const claim = render('bearer:sub')
-
-    expect(opaque).toContain('>bearer</code>')
-    expect(opaque).not.toContain('>bearer:</code>')
-    expect(claim).toContain('>bearer</code>')
-    expect(claim).toContain('>sub</code>')
   })
 
   it('renders mapped profile resolution under Profile ID', () => {
@@ -409,7 +379,7 @@ describe('LogRow', () => {
     }
   })
 
-  it('renders captured profile keys as selector to segmented key/value flows', () => {
+  it('renders captured profile keys as a key/value pill with the selector in its tooltip', () => {
     const full = entry({
       trace: {
         profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
@@ -429,13 +399,13 @@ describe('LogRow', () => {
       />,
     )
     expect(html).toContain('captured')
-    expect(html).toContain('>$.orderId</code>')
-    expect(html).toContain('font-[750] text-muted-foreground')
-    expect(html).toContain('inline-flex max-w-full items-center overflow-hidden rounded-full border border-border')
-    expect(html).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]')
-    expect(html).toContain('>order-id</code>')
-    expect(html).toContain('bg-card text-foreground">&lt;orderId&gt;</code>')
-    expect(html).not.toContain('order-id:&lt;orderId&gt;')
+    const capturedRow = html.match(/<dt[^>]*>captured<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
+    expect(capturedRow).toContain('title="$.orderId"')
+    expect(capturedRow).not.toContain('>$.orderId</code>')
+    expect(capturedRow).not.toContain('→')
+    expect(capturedRow).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]">order-id</code>')
+    expect(capturedRow).toContain('bg-card text-foreground">&lt;orderId&gt;</code>')
+    expect(capturedRow).not.toContain('order-id:&lt;orderId&gt;')
   })
 
   it('renders passthrough timing with total and upstream duration in the body', () => {

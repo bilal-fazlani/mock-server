@@ -429,15 +429,7 @@ function CapturedKeyPill({
 }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
-      {selector && (
-        <>
-          <SelectorPill selector={selector} />
-          <span className="font-[750] text-muted-foreground" aria-hidden="true">
-            →
-          </span>
-        </>
-      )}
-      <SegGroup>
+      <SegGroup title={selector}>
         <Seg className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{namespace}</Seg>
         <Seg className="bg-card text-foreground">{value}</Seg>
       </SegGroup>
@@ -611,24 +603,6 @@ function ProfileResolutionValue({
   )
 }
 
-function SelectorPill({ selector }: { selector: string }) {
-  const namedSelector = splitNamedSelector(selector)
-  if (!namedSelector) {
-    return (
-      <code className="inline-flex min-h-[26px] items-center rounded-full border border-border bg-card px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-foreground">
-        {selector}
-      </code>
-    )
-  }
-
-  return (
-    <SegGroup className="bg-card">
-      <Seg className="bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]">{namedSelector.source}</Seg>
-      {namedSelector.name && <Seg className="bg-card text-foreground">{namedSelector.name}</Seg>}
-    </SegGroup>
-  )
-}
-
 function SegGroup({
   children,
   className = '',
@@ -766,18 +740,6 @@ function upstreamBaseUrl(url: string): string {
   } catch {
     return url
   }
-}
-
-function splitNamedSelector(
-  selector: string,
-): { source: 'path' | 'query' | 'bearer'; name?: string } | null {
-  if (selector.startsWith('path:')) return { source: 'path', name: selector.slice('path:'.length) }
-  if (selector.startsWith('query:')) return { source: 'query', name: selector.slice('query:'.length) }
-  if (selector === 'bearer') return { source: 'bearer' }
-  if (selector.startsWith('bearer:')) {
-    return { source: 'bearer', name: selector.slice('bearer:'.length) }
-  }
-  return null
 }
 
 type ScenarioSource = NonNullable<LogEntryView['trace']['scenarioSource']>
