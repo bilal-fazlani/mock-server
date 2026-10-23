@@ -137,12 +137,11 @@ describe('EndpointView', () => {
     expect(html).toContain('aria-label="Captures profile keys"')
     expect(html).toContain('title="Stores each key')
     expect(html).not.toContain('Maps Profile ID to')
-    // profileKey / namespace segments of the capture flow
-    expect(html).toContain('bg-[var(--accent-tint)] text-[var(--accent-strong)]')
+    expect(html).not.toContain('>profileKey</code>')
     expect(html).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted')
-    expect(html).toContain('aria-hidden="true">→</span>')
+    expect(html).not.toContain('aria-hidden="true">→</span>')
     expect(visibleText(html)).toContain('captures')
-    expect(visibleText(html)).toContain('$.orderId → profileKey order-id')
+    expect(visibleText(html)).toMatch(/captures order-id .* from \$\.orderId/)
     expect(visibleText(html)).not.toContain('$.orderId as order-id')
   })
 
@@ -159,12 +158,12 @@ describe('EndpointView', () => {
 
     // Multi-capture rows switch to the "top-aligned" row variant...
     expect(html).toContain('grid-cols-[22px_82px_minmax(0,1fr)] gap-2.5 items-start')
-    // ...and stack each capture's selector-to-namespace flow as its own line.
+    // ...and stack each capture's namespace-from-selector pair as its own line.
     expect(html).toContain('flex flex-col items-start gap-1.5')
     expect(html.match(/text-secondary-foreground text-\[0\.85rem\] leading-\[1\.45\]/g)!.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('renders key-resolved profile selectors as a flow ending in a profile', () => {
+  it('renders key-resolved profile selectors as the key "from" its selector', () => {
     const mappedEndpoint: EndpointDef = {
       ...endpoint,
       profileIdSelector: 'profileKey:event-id:$.eventID',
@@ -172,16 +171,14 @@ describe('EndpointView', () => {
     const html = view({ endpoint: mappedEndpoint })
     const text = visibleText(html)
 
-    expect(html).toContain('bg-[var(--accent-tint)] text-[var(--accent-strong)]')
+    expect(html).not.toContain('>profileKey</code>')
     expect(html).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted')
-    expect(html).toContain(
-      'rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)] px-2.5 py-1 font-mono text-[0.85rem] font-bold leading-[1.15] text-[#93c5fd]',
-    )
+    expect(html).not.toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
+    expect(html).not.toContain('aria-hidden="true">→</span>')
     expect(html).toContain('text-muted-foreground text-[0.78rem]')
     expect(html).toContain('title="Profile resolved via a previously captured key"')
     expect(text).toContain('profile via')
-    expect(text).toContain('$.eventID → profileKey event-id')
-    expect(text).toContain('→ profile')
+    expect(text).toMatch(/profile via event-id .* this endpoint from \$\.eventID/)
     expect(text).toContain('Needs a mapping captured by an earlier call')
   })
 
