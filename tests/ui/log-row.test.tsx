@@ -143,8 +143,7 @@ describe('LogRow', () => {
       },
     })
     const html = renderToStaticMarkup(<LogRow entry={missing} defaultExpanded initialDetail={missing} />)
-    // The selector did its job; only the profile it points at is absent.
-    expect(html).toContain('$.customerId')
+    expect(html).toContain('title="$.customerId\nNo profile &quot;test1&quot; exists"')
     expect(html).toContain('var(--warning-text)')
   })
 
@@ -255,39 +254,40 @@ describe('LogRow', () => {
     expect(html).toContain('lg_abc123')
   })
 
-  it('renders direct profile resolution under Profile ID as a selector to profile pill flow', () => {
+  it('renders direct profile resolution under Profile ID as the profile pill alone, selector in its tooltip', () => {
     const full = entry()
     const direct = renderToStaticMarkup(
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
     expect(direct).toMatch(/<dt[^>]*>profile id<\/dt>/)
-    expect(direct).toContain(
-      'rounded-full border border-border bg-card px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-foreground',
-    )
-    expect(direct).toContain('font-[750] text-muted-foreground')
-    expect(direct).toContain('inline-flex max-w-full items-center overflow-hidden rounded-full border border-border')
-    expect(direct).toContain('>$.accountID</code>')
-    expect(direct).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]')
-    expect(direct).toContain('lucide-user-round')
-    expect(direct).toContain('border-r-0 [overflow-wrap:anywhere] bg-card text-foreground">customer-123</code>')
     const profileIdRow = direct.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
+    expect(profileIdRow).toContain('title="$.accountID"')
+    expect(profileIdRow).not.toContain('>$.accountID</code>')
+    expect(profileIdRow).not.toContain('→')
+    expect(profileIdRow).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]')
+    expect(profileIdRow).toContain('lucide-user-round')
+    expect(profileIdRow).toContain('border-r-0 [overflow-wrap:anywhere] bg-card text-foreground">customer-123</code>')
     expect(profileIdRow).not.toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
     expect(profileIdRow).not.toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]')
   })
 
-  it('renders path profile selectors as dual selector pills', () => {
+  it('renders path capture selectors as dual selector pills', () => {
     const full = entry({
-      profileId: '00171001',
       trace: {
-        profileResolution: { selector: 'path:accountId', value: '00171001', via: 'direct' },
+        profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
         scenario: 'default',
         scenarioSource: 'implicit',
+        captures: [{ namespace: 'account', key: '00171001' }],
       },
     })
     const html = renderToStaticMarkup(
-      <LogRow entry={full} defaultExpanded initialDetail={full} />,
+      <LogRow
+        entry={full}
+        captureSelectorLabels={{ 'hello-system/hello_world/account': 'path:accountId' }}
+        defaultExpanded
+        initialDetail={full}
+      />,
     )
-    expect(html).toMatch(/<dt[^>]*>profile id<\/dt>/)
     expect(html).toContain('inline-flex max-w-full items-center overflow-hidden rounded-full border border-border bg-card')
     expect(html).toContain('bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]')
     expect(html).toContain('>path</code>')
@@ -298,31 +298,26 @@ describe('LogRow', () => {
     expect(html).not.toContain('>path:accountId</code>')
   })
 
-  it('renders bearer profile selectors as segmented pills', () => {
-    const opaqueEntry = entry({
+  it('renders bearer capture selectors as segmented pills', () => {
+    const full = entry({
       trace: {
-        profileResolution: { selector: 'bearer', value: 'customer-123', via: 'direct' },
+        profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
         scenario: 'default',
         scenarioSource: 'implicit',
+        captures: [{ namespace: 'token', key: 'tok-1' }],
       },
     })
-    const opaque = renderToStaticMarkup(
-      <LogRow entry={opaqueEntry} defaultExpanded initialDetail={opaqueEntry} />,
-    )
-    const claimEntry = entry({
-      trace: {
-        profileResolution: {
-          selector: 'bearer:sub',
-          value: 'customer-123',
-          via: 'direct',
-        },
-        scenario: 'default',
-        scenarioSource: 'implicit',
-      },
-    })
-    const claim = renderToStaticMarkup(
-      <LogRow entry={claimEntry} defaultExpanded initialDetail={claimEntry} />,
-    )
+    const render = (selector: string) =>
+      renderToStaticMarkup(
+        <LogRow
+          entry={full}
+          captureSelectorLabels={{ 'hello-system/hello_world/token': selector }}
+          defaultExpanded
+          initialDetail={full}
+        />,
+      )
+    const opaque = render('bearer')
+    const claim = render('bearer:sub')
 
     expect(opaque).toContain('>bearer</code>')
     expect(opaque).not.toContain('>bearer:</code>')
@@ -346,12 +341,14 @@ describe('LogRow', () => {
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
     expect(mapped).toMatch(/<dt[^>]*>profile id<\/dt>/)
-    expect(mapped).toContain('bg-[var(--accent-tint)] text-[var(--accent-strong)]')
-    expect(mapped).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]')
-    expect(mapped).toContain('>$.orderId<')
-    expect(mapped).toContain('evt-91')
-    expect(mapped).toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
-    expect(mapped).toContain('customer-123')
+    const profileIdRow = mapped.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
+    expect(profileIdRow).toContain('title="profileKey:order-id:$.orderId"')
+    expect(profileIdRow).not.toContain('>profileKey</code>')
+    expect(profileIdRow).not.toContain('>$.orderId<')
+    expect(profileIdRow).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]">order-id</code>')
+    expect(profileIdRow).toContain('bg-card text-foreground">evt-91</code>')
+    expect(profileIdRow).toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
+    expect(profileIdRow).toContain('customer-123')
   })
 
   it('renders friendly source labels for every scenario source', () => {
