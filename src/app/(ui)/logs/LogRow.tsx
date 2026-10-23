@@ -557,7 +557,6 @@ function IssuePathPill({ path }: { path: string }) {
   )
 }
 
-// Mirrors the catalog endpoint page's selector flow when a profileKey mapping is involved.
 function ProfileResolutionValue({
   resolution,
   profileId,
@@ -580,12 +579,11 @@ function ProfileResolutionValue({
 
   if (resolution.via === 'direct') {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]" title={missingTitle}>
-        <SelectorPill selector={resolution.selector} />
-        <span className="font-[750] text-muted-foreground" aria-hidden="true">
-          →
-        </span>
-        <SegGroup className="min-w-0">
+      <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
+        <SegGroup
+          className="min-w-0"
+          title={missingTitle ? `${resolution.selector}\n${missingTitle}` : resolution.selector}
+        >
           <SegIcon className={iconClass}>
             <UserRound className="size-[13px] flex-none stroke-[2.4]" aria-hidden="true" />
           </SegIcon>
@@ -595,23 +593,17 @@ function ProfileResolutionValue({
     )
   }
 
-  const via = resolution.via
-  const innerSelector = resolution.selector.slice(`profileKey:${via.namespace}:`.length)
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]" title={missingTitle}>
-      <SelectorPill selector={innerSelector} />
-      <span className="font-[750] text-muted-foreground" aria-hidden="true">
-        →
-      </span>
-      <SegGroup>
-        <Seg className="bg-[var(--accent-tint)] text-[var(--accent-strong)]">profileKey</Seg>
-        <Seg className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{via.namespace}</Seg>
+    <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
+      <SegGroup title={resolution.selector}>
+        <Seg className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{resolution.via.namespace}</Seg>
         <Seg className="bg-card text-foreground">{resolution.value}</Seg>
       </SegGroup>
       <span className="font-[750] text-muted-foreground" aria-hidden="true">
         →
       </span>
       <span
+        title={missingTitle}
         className={
           missing
             ? 'inline-flex min-h-[26px] items-center gap-1.5 rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-[var(--warning-text)] [overflow-wrap:anywhere]'
@@ -643,9 +635,18 @@ function SelectorPill({ selector }: { selector: string }) {
   )
 }
 
-function SegGroup({ children, className = '' }: { children: ReactNode; className?: string }) {
+function SegGroup({
+  children,
+  className = '',
+  title,
+}: {
+  children: ReactNode
+  className?: string
+  title?: string
+}) {
   return (
     <span
+      title={title}
       className={`inline-flex max-w-full items-center overflow-hidden rounded-full border border-border ${className}`}
     >
       {children}
