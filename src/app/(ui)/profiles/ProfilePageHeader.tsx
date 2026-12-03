@@ -3,17 +3,21 @@ import { Save, Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { StickyPageHeader } from '../../components/StickyPageHeader'
 import { deleteProfileAction } from './actions'
+import { MockAllPassthroughButton } from './MockAllPassthroughButton'
 
 export function ProfilePageHeader({
   title,
   profileId,
   meta,
   formId,
+  passthroughAsDefault = false,
 }: {
   title: string
   profileId?: string
   meta?: string
   formId?: string
+  /** PASSTHROUGH_AS_DEFAULT — offers the "Mock all passthrough" button. */
+  passthroughAsDefault?: boolean
 }) {
   return (
     <>
@@ -25,6 +29,7 @@ export function ProfilePageHeader({
           <h1 className="min-w-0 [overflow-wrap:anywhere]">{title}</h1>
         </div>
         <div className="ml-auto flex items-center gap-2.5">
+          {formId && passthroughAsDefault && <MockAllPassthroughButton formId={formId} />}
           {formId && (
             <Button
               type="submit"

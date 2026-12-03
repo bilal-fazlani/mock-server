@@ -51,6 +51,7 @@ export default async function ProfileDetailPage({
           ...(profile.expiresAt ? [formatExpiresIn(profile.expiresAt, now)] : []),
         ].join(' · ')}
         formId={profileFormId}
+        passthroughAsDefault={runtime.passthroughAsDefault}
       />
       <ProfileForm
         catalog={runtime.catalog}
