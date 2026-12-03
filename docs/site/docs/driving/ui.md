@@ -76,6 +76,27 @@ order, so on a keyboard or a touch device use the endpoint's **View in
 catalog** link instead, which shows every scenario's summary and rendered
 content in one place.
 
+### Mock all passthrough
+
+When the server runs with `PASSTHROUGH_AS_DEFAULT=true`, every endpoint starts
+on `Passthrough`, so turning a profile into a fully mocked one would mean
+clicking through each card. Instead, the header of the new-profile and
+edit-profile pages shows **Mock all passthrough** beside **Save profile**,
+with a badge counting the endpoints it would change. Clicking it switches every
+endpoint in **Single** mode that is on `Passthrough` to its `default`
+scenario:
+
+- An endpoint already on another scenario keeps it.
+- An endpoint in **Sequence** mode is left alone, even if a step is
+  `Passthrough`.
+- Nothing is stored until you press **Save profile**.
+
+After the click the button reads **Undo — N switched to mocks**, and undoing
+puts those endpoints back on `Passthrough`. Any change you make to the form
+afterwards retires the undo, and an endpoint you have already moved off
+`default` is never reverted. The button is hidden whenever no endpoint is on
+`Passthrough`, and never appears under `PASSTHROUGH_AS_DEFAULT=false`.
+
 Profiles store **deltas**: leaving an endpoint on the implicit scenario stores
 nothing. A pick that has gone stale (its scenario file was removed) is shown as
 a disabled `<slug> — unavailable` entry with no hover card or modal to
