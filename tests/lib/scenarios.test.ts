@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { EndpointDef, SystemDef } from '../../src/lib/catalog/types'
-import { REAL_SUMMARY } from '../../src/lib/config'
 import {
   danglingScenarioLabel,
   involvesResolver,
   isScenarioDeclared,
+  REAL_SUMMARY,
   scenarioOptionsWithDangling,
   scenariosWithPassthrough,
   type ScenarioOption,
