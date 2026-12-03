@@ -13,7 +13,11 @@ const profileFormId = 'profile-form'
 export default function NewProfilePage() {
   return (
     <main className="grid gap-4">
-      <ProfilePageHeader title="New mock profile" formId={profileFormId} />
+      <ProfilePageHeader
+        title="New mock profile"
+        formId={profileFormId}
+        passthroughAsDefault={getRuntime().passthroughAsDefault}
+      />
       <ProfileForm
         catalog={getRuntime().catalog}
         passthroughAsDefault={getRuntime().passthroughAsDefault}
