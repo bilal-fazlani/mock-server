@@ -1,9 +1,9 @@
 import { readText } from '../../../lib/catalog/files'
 import type { EndpointDef, SystemDef } from '../../../lib/catalog/types'
 import { unsetClientIdentityEnv } from '../../../lib/client-identity'
-import { REAL_LABEL } from '../../../lib/config'
 import { loadFixture } from '../../../lib/mock-engine/fixtures'
 import { resolverFilePath } from '../../../lib/mock-engine/resolver'
+import { REAL_LABEL } from '../../../lib/scenarios'
 import { highlight } from '../highlight'
 
 export type ScenarioView = {

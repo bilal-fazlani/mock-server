@@ -1,9 +1,21 @@
 import type { EndpointDef, SystemDef } from './catalog/types'
-import { unsetClientIdentityEnv } from './client-identity'
-import { REAL_LABEL, REAL_SUMMARY } from './config'
+import { unsetClientIdentityEnv } from './client-identity-env'
+
+// This module is imported by 'use client' components (the profile and
+// global-mocks scenario pickers), so it must stay free of server-only imports:
+// anything it pulls in ships to the browser. Don't import config.ts (it reaches
+// node:net) or client-identity.ts (node:crypto) from here —
+// tests/ui/client-bundle-imports.test.ts enforces this.
 
 export const DEFAULT_SCENARIO = 'default'
 export const REAL_SCENARIO = 'real'
+
+// UI label for the implicit "real" scenario — never declared in the catalog,
+// so its display name lives here.
+export const REAL_LABEL = 'Passthrough'
+
+/** Auto-summary for the implicit passthrough scenario (it has no catalog file). */
+export const REAL_SUMMARY = 'Forwards the request to the live upstream service.'
 
 export function implicitScenario(passthroughAsDefault: boolean): string {
   return passthroughAsDefault ? REAL_SCENARIO : DEFAULT_SCENARIO
