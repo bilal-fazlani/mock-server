@@ -6,13 +6,6 @@ export type UnmatchedEndpoints = 'ERROR' | 'REAL'
 export type ConsoleLogLevel = 'info' | 'warn' | 'error'
 export type LogFormat = 'text' | 'json'
 
-// UI label for the implicit "real" scenario — never declared in the catalog,
-// so its display name lives here.
-export const REAL_LABEL = 'Passthrough'
-
-/** Auto-summary for the implicit passthrough scenario (it has no catalog file). */
-export const REAL_SUMMARY = 'Forwards the request to the live upstream service.'
-
 export class ConfigError extends Error {}
 
 const UNMOCKED_USERS_VALUES: UnmockedUsers[] = ['ERROR', 'DEFAULT_MOCK', 'REAL']

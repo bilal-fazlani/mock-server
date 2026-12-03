@@ -1,6 +1,8 @@
 import { X509Certificate, createPrivateKey } from 'node:crypto'
 import type { SystemDef } from './catalog/types'
 
+export { unsetClientIdentityEnv } from './client-identity-env'
+
 export interface ClientIdentity {
   cert: string
   key: string
@@ -30,15 +32,6 @@ export function resolveClientIdentity(
   const problem = pemProblem(system, cert!, key!)
   if (problem) return { ok: false, code: 'invalid_client_cert', message: problem }
   return { ok: true, identity: { cert: cert!, key: key! } }
-}
-
-export function unsetClientIdentityEnv(
-  system: SystemDef,
-  env: Record<string, string | undefined>,
-): string[] {
-  return [system.clientCertEnv, system.clientKeyEnv].filter(
-    (name): name is string => name !== undefined && !env[name],
-  )
 }
 
 function pemProblem(system: SystemDef, cert: string, key: string): string | null {
