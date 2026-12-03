@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.2](https://github.com/bilal-fazlani/mock-server/compare/v0.16.1...v0.16.2) (2026-12-03)
+
+Backport from 0.20.0 for deployments that cannot use per-system ports.
+
+### Features
+
+* **ui:** add a "mock all passthrough" button to the profile editor
+
+### Bug Fixes
+
+* **ui:** keep node:net out of the profile form client bundle
+
 ## [0.16.1](https://github.com/bilal-fazlani/mock-server/compare/v0.16.0...v0.16.1) (2026-10-23)
 
 Backport from 0.17.0 for deployments that cannot use per-system ports.
