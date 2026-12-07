@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/bilal-fazlani/mock-server/compare/v0.20.0...v0.21.0) (2026-12-07)
+
+
+### Features
+
+* **mcp:** serve the runtime-control operations as an MCP server ([9804c90](https://github.com/bilal-fazlani/mock-server/commit/9804c90e988ba83043f344efd28a499cb1daa3c3))
+
 ## [0.20.0](https://github.com/bilal-fazlani/mock-server/compare/v0.19.0...v0.20.0) (2026-12-03)
 
 
