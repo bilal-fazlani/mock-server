@@ -9,7 +9,8 @@ profiles, reset sequence progress, and read request logs — without the UI. It
 exists for local development and automated tests (see
 [Using it in dev & CI](dev-and-ci.md)); the human counterpart is
 [the dashboard](ui.md). On the JVM you rarely call it by hand — the
-[Java SDK](../sdk/index.md) is a packaged consumer of everything below.
+[Java SDK](../sdk/index.md) is a packaged consumer of everything below. For an AI
+agent, the same operations are offered as tools by the [MCP server](mcp.md).
 
 !!! warning "Local-dev only"
 

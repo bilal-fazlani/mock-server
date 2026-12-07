@@ -1,8 +1,7 @@
-import { getDb, listGlobalMockScenarios } from '../../../../lib/profiles/store'
+import { listGlobalMocks } from '../../control-api/global-mocks'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(): Promise<Response> {
-  const scenarios = await listGlobalMockScenarios(await getDb())
-  return Response.json({ scenarios })
+  return Response.json({ scenarios: await listGlobalMocks() })
 }

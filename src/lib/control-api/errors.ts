@@ -35,3 +35,43 @@ export function errorResponse(
 ): Response {
   return Response.json({ error: message, code }, { status })
 }
+
+const STATUS_BY_CODE: Record<ControlApiErrorCode, number> = {
+  invalid_json: 400,
+  unknown_endpoint: 404,
+  unknown_scenario: 404,
+  endpoint_not_global: 400,
+  scenario_required: 400,
+  scenario_not_declared: 400,
+  invalid_scenario_selection: 400,
+  invalid_ttl: 400,
+  profile_not_found: 404,
+  log_not_found: 404,
+}
+
+/**
+ * A control-plane failure raised by the shared operations behind both the
+ * REST routes and the MCP tools, so the two surfaces reject the same inputs
+ * with the same code.
+ */
+export class ControlApiError extends Error {
+  readonly code: ControlApiErrorCode
+  constructor(message: string, code: ControlApiErrorCode) {
+    super(message)
+    this.name = 'ControlApiError'
+    this.code = code
+  }
+  get status(): number {
+    return STATUS_BY_CODE[this.code]
+  }
+}
+
+/** Runs a route body, turning a thrown {@link ControlApiError} into its `{ error, code }` response. */
+export async function withControlApiErrors(run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run()
+  } catch (err) {
+    if (err instanceof ControlApiError) return errorResponse(err.message, err.code, err.status)
+    throw err
+  }
+}

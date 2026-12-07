@@ -33,6 +33,9 @@ ANNOTATION = re.compile(r"[ \t]*//[ \t]*\((\d+)\)![ \t]*$", re.MULTILINE)
 #: Any other comment — the thing that made these blocks unparseable.
 PROSE_COMMENT = re.compile(r"//(?![ \t]*\(\d+\)!)|/\*")
 
+#: A JSON string literal, so a URL's ``//`` is not mistaken for a comment.
+STRING_LITERAL = re.compile(r'"(?:\\.|[^"\\])*"')
+
 #: A block deliberately eliding content ("entries": [ … ]) is a sketch of a
 #: response, not something anyone pastes into a file. Nothing to assert.
 ELISION = "…"
@@ -59,7 +62,7 @@ def test_the_guide_has_json_blocks_to_check():
 
 @pytest.mark.parametrize(("path", "line", "block"), BLOCKS, ids=IDS)
 def test_a_json_block_carries_no_comment_but_an_annotation(path, line, block):
-    assert not PROSE_COMMENT.search(ANNOTATION.sub("", block)), (
+    assert not PROSE_COMMENT.search(STRING_LITERAL.sub('""', ANNOTATION.sub("", block))), (
         f"{path}:{line} is fenced ```json but carries a comment that is not a code "
         f"annotation. JSON has none, so this block cannot be pasted into a file. "
         f"Move the prose beneath the block, or make it an annotation: `// (1)!` "

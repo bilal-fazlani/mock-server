@@ -15,6 +15,10 @@ JUnit 5 and Spring Boot modules that start the server from the test run, give ea
 test its own profile, verify the traffic, and fail a test whose requests or
 responses broke the endpoint's schema.
 
+AI agents can drive a running server through its built-in
+**[MCP server](docs/site/docs/driving/mcp.md)**: look up the catalog, flip
+scenarios, manage profiles, and read the request log.
+
 Built with [Next.js](https://nextjs.org) and MongoDB.
 
 ## Quickstart

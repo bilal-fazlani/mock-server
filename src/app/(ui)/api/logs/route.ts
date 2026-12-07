@@ -1,7 +1,6 @@
-import { awaitLogCount, parseLogWait } from '../../../../lib/logs/long-poll'
-import { listLogEntries, listLogSummaries, parseValidationFilter } from '../../../../lib/logs/store'
-import { getDb } from '../../../../lib/profiles/store'
-import { toLogEntryView, toLogSummaryView } from '../../logs/types'
+import { parseLogWait } from '../../../../lib/logs/long-poll'
+import { parseValidationFilter } from '../../../../lib/logs/store'
+import { queryLogs } from '../../control-api/logs'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +9,6 @@ const MAX_LIMIT = 200
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams
   const requestedLimit = Number.parseInt(params.get('limit') ?? '', 10)
-  const db = await getDb()
   const options = {
     profileId: params.get('profile') || undefined,
     endpoint: params.get('endpoint') || undefined,
@@ -26,19 +24,14 @@ export async function GET(request: Request): Promise<Response> {
       ? Math.min(Math.max(requestedLimit, 1), MAX_LIMIT)
       : undefined,
   }
-  // `minCount`/`waitMs` hold the request open until the filtered count reaches
-  // the threshold — one bounded wait in place of a caller's polling loop.
-  const wait = parseLogWait(params.get('minCount'), params.get('waitMs'))
-  const matched = wait ? await awaitLogCount(db, options, wait, request.signal) : undefined
-  // Only the literal `full` opts into full payloads (request/response bodies
-  // included); any other value — or an absent param — keeps the lighter
-  // summary projection the live-polling list defaults to. Same lenient-param
-  // style as `errorsOnly`/`validation` above.
-  const entries =
-    params.get('include') === 'full'
-      ? (await listLogEntries(db, options)).map(toLogEntryView)
-      : (await listLogSummaries(db, options)).map(toLogSummaryView)
-  // `matched` is absent unless a wait was asked for, so an ordinary listing's
-  // body is exactly what it was before this parameter existed.
-  return Response.json(matched === undefined ? { entries } : { entries, matched })
+  return Response.json(
+    await queryLogs({
+      options,
+      // Only the literal `full` opts into full payloads (request/response bodies
+      // included); any other value keeps the lighter summary projection.
+      full: params.get('include') === 'full',
+      wait: parseLogWait(params.get('minCount'), params.get('waitMs')),
+      signal: request.signal,
+    }),
+  )
 }
