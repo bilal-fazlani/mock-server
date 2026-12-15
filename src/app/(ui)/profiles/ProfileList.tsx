@@ -16,8 +16,8 @@ const markerStyles = {
     label: 'New',
   },
   updated: {
-    row: '[&>td:first-child]:[--save-marker:var(--accent)]',
-    badge: 'border-border text-secondary-foreground',
+    row: '[&>td:first-child]:[--save-marker:var(--info)]',
+    badge: 'border-[color-mix(in_srgb,var(--info)_45%,transparent)] text-[var(--info)]',
     label: 'Updated',
   },
 }
