@@ -6,6 +6,7 @@ import { validateAppConfig, validateCatalog } from './catalog/validate'
 import {
   parseBindAddress,
   parseConsoleLogLevel,
+  parseEnvironmentName,
   parseLogFormat,
   parsePassthroughAsDefault,
   parseRequestLogTtlSeconds,
@@ -130,6 +131,7 @@ export function getRuntime(): Runtime {
   // config; the value itself is re-parsed by ensureIndexes (which runs on first
   // DB connect, independent of the runtime), so we discard it here.
   parseRequestLogTtlSeconds(process.env.REQUEST_LOG_TTL_DURATION)
+  parseEnvironmentName(process.env.MOCK_ENVIRONMENT_NAME)
 
   const catalogDir = resolveCatalogDir(process.env.CATALOG_PATH)
   const catalog = loadCatalog(catalogDir)
