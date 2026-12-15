@@ -3,6 +3,7 @@
   "packages": {
     ".": {
       "release-type": "node",
+      "pull-request-title-pattern": "chore${scope}: release${component} ${version} [skip netlify]",
       "package-name": "@bilal-fazlani/mock-server",
       "include-v-in-tag": true,
       "include-component-in-tag": false,

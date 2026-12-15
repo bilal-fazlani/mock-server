@@ -16,13 +16,16 @@ Two artifacts publish from every release, in lockstep:
 
 1. You merge normal PRs to `main` with Conventional Commit messages/titles (`feat:`, `fix:`, …).
 2. [`release-please.yml`](.github/workflows/release-please.yml) runs on each push to `main` and
-   maintains a standing **release PR** titled like `chore(main): release 0.2.0`. That PR bumps
+   maintains a standing **release PR** titled like `chore(main): release 0.2.0 [skip netlify]`. That PR bumps
    `package.json`, updates `CHANGELOG.md`, and drafts the notes — all computed from the commits
    since the last release. It auto-updates as more work lands.
 3. When you're ready to ship, **merge the release PR.** release-please tags `vX.Y.Z` and creates
-   the GitHub Release.
+   the GitHub Release. Keep the generated title intact. For a squash merge, make sure the
+   commit subject includes `[skip netlify]` so Netlify skips the release commit on `main`.
 4. Publishing the Release triggers both publish workflows → npm + the multi-arch image go out,
-   tagged with the same version.
+   tagged with the same version. [Docs sync](.github/workflows/sync-docs-versions.yml) also
+   runs on publication. Its separate `docs:` commit has no skip marker, so changes under
+   `docs/site/` still trigger a build through the existing [Netlify ignore rule](netlify.toml).
 
 `package.json`, the git tag, npm, and the image tags all derive from one computed version, so
 they can never drift apart.
