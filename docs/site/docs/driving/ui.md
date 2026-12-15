@@ -76,12 +76,12 @@ order, so on a keyboard or a touch device use the endpoint's **View in
 catalog** link instead, which shows every scenario's summary and rendered
 content in one place.
 
-### Mock all passthrough
+### Switch passthrough to mocks
 
 When the server runs with `PASSTHROUGH_AS_DEFAULT=true`, every endpoint starts
 on `Passthrough`, so turning a profile into a fully mocked one would mean
 clicking through each card. Instead, the header of the new-profile and
-edit-profile pages shows **Mock all passthrough** beside **Save profile**,
+edit-profile pages shows **Switch passthrough to mocks** beside **Save profile**,
 with a badge counting the endpoints it would change. Clicking it switches every
 endpoint in **Single** mode that is on `Passthrough` to its `default`
 scenario:
