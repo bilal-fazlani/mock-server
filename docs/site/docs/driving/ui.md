@@ -20,6 +20,11 @@ Five pages, all reachable from the header:
 | [Logs](#logs-logs) (`/logs`) | The live request log with decision traces |
 | [Environment](#environment-environment) (`/environment`) | The configuration the server is actually running with |
 
+Beside the server's version, the header shows the deployment's name when
+`MOCK_ENVIRONMENT_NAME` is set — `staging`, `ci`, `dev-alex` — so a tab
+pointed at a shared instance is never mistaken for your local one. Leave it
+unset and no badge appears. See [Configuration](../reference/configuration.md).
+
 ## Profiles (`/`)
 
 The home page lists every stored [profile](../building/profiles.md) — ID,

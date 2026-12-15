@@ -3,6 +3,7 @@ import {
   ConfigError,
   parseBindAddress,
   parseConsoleLogLevel,
+  parseEnvironmentName,
   parseLogFormat,
   parseResolverHistoryLimit,
   parsePassthroughAsDefault,
@@ -107,6 +108,23 @@ describe('parseLogFormat', () => {
 
   it('throws ConfigError for an unrecognized value', () => {
     expect(() => parseLogFormat('ecs')).toThrow(ConfigError)
+  })
+})
+
+describe('parseEnvironmentName', () => {
+  it('is null when unset, empty or blank', () => {
+    expect(parseEnvironmentName(undefined)).toBeNull()
+    expect(parseEnvironmentName('')).toBeNull()
+    expect(parseEnvironmentName('   ')).toBeNull()
+  })
+
+  it('keeps the name as given, trimmed', () => {
+    expect(parseEnvironmentName('  Staging EU ')).toBe('Staging EU')
+  })
+
+  it('accepts 40 characters and rejects 41', () => {
+    expect(parseEnvironmentName('x'.repeat(40))).toBe('x'.repeat(40))
+    expect(() => parseEnvironmentName('x'.repeat(41))).toThrow(ConfigError)
   })
 })
 
