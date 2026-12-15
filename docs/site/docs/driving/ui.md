@@ -20,6 +20,11 @@ Five pages, all reachable from the header:
 | [Logs](#logs-logs) (`/logs`) | The live request log with decision traces |
 | [Environment](#environment-environment) (`/environment`) | The configuration the server is actually running with |
 
+Beside the server's version, the header shows the deployment's name when
+`MOCK_ENVIRONMENT_NAME` is set — `staging`, `ci`, `dev-alex` — so a tab
+pointed at a shared instance is never mistaken for your local one. Leave it
+unset and no badge appears. See [Configuration](../reference/configuration.md).
+
 ## Profiles (`/`)
 
 The home page lists every stored [profile](../building/profiles.md) — ID,
@@ -75,6 +80,31 @@ The card's link is reachable with a pointer; it isn't in the keyboard tab
 order, so on a keyboard or a touch device use the endpoint's **View in
 catalog** link instead, which shows every scenario's summary and rendered
 content in one place.
+
+### Creating several profiles at once
+
+The new-profile page creates one profile by default. **Create several**, beside
+the Profile ID hint, switches the ID field to a list, and pasting text that
+holds more than one ID into the single field switches it for you. The display
+name and every scenario pick on the page apply to each profile in the batch.
+
+- **Entering IDs.** Put one ID per line, or separate them with commas,
+  semicolons, tabs or spaces, so a spreadsheet column and a CSV row both paste
+  as-is. An ID therefore can't contain any of those characters in this mode.
+  Repeats are dropped, and a line under the field counts the distinct IDs, the
+  duplicates ignored and how many already have a profile.
+- **IDs that already exist.** These are listed in a warning with a **Skip
+  them** / **Overwrite them** choice. Skipping is the default and leaves those
+  profiles untouched. Overwriting replaces their display name and scenario
+  picks, exactly as saving each one from its own page would.
+- **Saving.** The header button names what it does: `Create 10 profiles`, or
+  `Save 12 profiles` when the batch overwrites some. It's disabled while the
+  batch would save nothing. Afterwards the profile list opens with a banner
+  ("Created 10 profiles. Skipped 2 that already existed.") and marks each row
+  the batch saved.
+
+**Single profile**, in the same spot, switches back and keeps the first ID in
+the list.
 
 ### Switch passthrough to mocks
 

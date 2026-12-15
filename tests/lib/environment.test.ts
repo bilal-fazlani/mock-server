@@ -67,6 +67,7 @@ describe('buildEnvironmentRows', () => {
       'CATALOG_PATH',
       'PORT',
       'BIND_ADDRESS',
+      'MOCK_ENVIRONMENT_NAME',
       'MONGODB_CONNECTION_STRING',
       'MONGODB_DB',
       'PASSTHROUGH_AS_DEFAULT',

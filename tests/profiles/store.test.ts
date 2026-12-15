@@ -13,6 +13,7 @@ import {
   getProfileKeyMapping,
   getScenarioProgress,
   listGlobalMockScenarios,
+  listProfileIds,
   listProfiles,
   ProfileKeyMappingConflictError,
   resetScenarioProgress,
@@ -84,6 +85,19 @@ describe('profile store', () => {
     const profiles = await listProfiles(db)
     expect(profiles.map((p) => p.profileId)).toEqual(['new', 'old'])
     expect('_id' in profiles[0]).toBe(false)
+  })
+
+  it('lists live profile IDs, optionally narrowed to a given set', async () => {
+    const now = new Date('2026-01-01T00:00:00Z')
+    await upsertProfile(db, { profileId: 'a', endpointScenarios: {} }, { now })
+    await upsertProfile(db, { profileId: 'b', endpointScenarios: {} }, { now })
+    await upsertProfile(
+      db,
+      { profileId: 'gone', endpointScenarios: {}, ttl: '1m' },
+      { now: new Date(now.getTime() - 120_000) },
+    )
+    expect((await listProfileIds(db, { now })).sort()).toEqual(['a', 'b'])
+    expect(await listProfileIds(db, { among: ['b', 'gone', 'nope'], now })).toEqual(['b'])
   })
 
   it('has no TTL index on the collection', async () => {
