@@ -20,6 +20,7 @@ import {
 } from '../../../lib/profiles/store'
 import { getRuntime } from '../../../lib/runtime'
 import { implicitScenario } from '../../../lib/scenarios'
+import { loadProfileRows, type ProfileRowsPage } from './list-rows'
 
 export async function saveProfile(formData: FormData): Promise<void> {
   const displayName = String(formData.get('displayName') ?? '').trim() || undefined
@@ -98,4 +99,19 @@ export async function resetDynamicHistoryAction(
   await slideProfileExpiryById(db, profileId)
   await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
   revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
+}
+
+export async function loadMoreProfilesAction(after: unknown): Promise<ProfileRowsPage> {
+  const cursor = after as { modifiedAtMs?: unknown; profileId?: unknown } | null
+  if (
+    typeof cursor?.modifiedAtMs !== 'number' ||
+    !Number.isFinite(cursor.modifiedAtMs) ||
+    typeof cursor.profileId !== 'string'
+  ) {
+    throw new Error('a profile list cursor is required')
+  }
+  return loadProfileRows(await getDb(), getRuntime().catalog, {
+    modifiedAtMs: cursor.modifiedAtMs,
+    profileId: cursor.profileId,
+  })
 }
