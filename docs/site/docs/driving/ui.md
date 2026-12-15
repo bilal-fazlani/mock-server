@@ -35,6 +35,10 @@ whose saved picks reference scenarios the catalog no longer declares is flagged
 with a "needs updating" badge, so catalog drift is visible from the list rather
 than discovered on a `500`.
 
+The list is newest-modified first and loads 50 profiles at a time. With more
+than that, scrolling to the bottom loads the next 50, and "All N profiles
+shown." marks the end once the last one has loaded.
+
 A profile's page shows one card per profiled endpoint:
 
 - **Single** mode picks one scenario: any declared fixture-backed scenario, a

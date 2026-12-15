@@ -392,6 +392,51 @@ export async function listProfiles(db: Db, limit = 20, now = new Date()): Promis
     .toArray()
 }
 
+/** Where the previous page of {@link listProfilesPage} ended. */
+export interface ProfilePageCursor {
+  modifiedAt: Date
+  profileId: string
+}
+
+/**
+ * Live profiles, most recently modified first, one page at a time. `profileId`
+ * breaks ties, so a bulk save — which gives every profile in the batch the same
+ * `modifiedAt` — still pages without skipping or repeating a row.
+ */
+export async function listProfilesPage(
+  db: Db,
+  options: { after?: ProfilePageCursor; limit: number; now?: Date },
+): Promise<{ profiles: MockProfile[]; next: ProfilePageCursor | null }> {
+  const now = options.now ?? new Date()
+  const { after } = options
+  const filter = after
+    ? {
+        $and: [
+          liveProfileFilter(now),
+          {
+            $or: [
+              { modifiedAt: { $lt: after.modifiedAt } },
+              { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
+            ],
+          },
+        ],
+      }
+    : liveProfileFilter(now)
+  const found = await db
+    .collection<MockProfile>('mockProfiles')
+    .find(filter, { projection: { _id: 0 } })
+    .sort({ modifiedAt: -1, profileId: 1 })
+    .limit(options.limit + 1)
+    .toArray()
+  const profiles = found.slice(0, options.limit)
+  const last = profiles[profiles.length - 1]
+  const next =
+    found.length > options.limit && last
+      ? { modifiedAt: last.modifiedAt, profileId: last.profileId }
+      : null
+  return { profiles, next }
+}
+
 /** IDs of every live profile, or only of those among `among` when given. */
 export async function listProfileIds(
   db: Db,

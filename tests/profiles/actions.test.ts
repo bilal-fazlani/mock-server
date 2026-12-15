@@ -5,7 +5,9 @@ const deleteProfileMock = vi.fn()
 const slideProfileExpiryByIdMock = vi.fn()
 const resetScenarioProgressMock = vi.fn()
 const listProfileIdsMock = vi.fn(async (): Promise<string[]> => [])
+const listProfilesPageMock = vi.fn()
 vi.mock('../../src/lib/profiles/store', () => ({
+  listProfilesPage: (...args: unknown[]) => listProfilesPageMock(...args),
   listProfileIds: (...args: unknown[]) => listProfileIdsMock(...(args as [])),
   resetScenarioProgress: (...args: unknown[]) => resetScenarioProgressMock(...args),
   slideProfileExpiryById: (...args: unknown[]) => slideProfileExpiryByIdMock(...args),
@@ -59,7 +61,7 @@ vi.mock('../../src/lib/runtime', () => ({
   }),
 }))
 
-const { saveProfile } = await import('../../src/app/(ui)/profiles/actions')
+const { saveProfile, loadMoreProfilesAction } = await import('../../src/app/(ui)/profiles/actions')
 const { deleteProfileAction } = await import('../../src/app/(ui)/profiles/actions')
 const { resetDynamicHistoryAction, resetScenarioProgressAction } = await import(
   '../../src/app/(ui)/profiles/actions'
@@ -78,6 +80,7 @@ beforeEach(() => {
   resetDynamicHistoryMock.mockClear()
   redirectMock.mockClear()
   revalidatePathMock.mockClear()
+  listProfilesPageMock.mockReset()
   listProfileIdsMock.mockReset()
   listProfileIdsMock.mockResolvedValue([])
   passthroughAsDefault = false
@@ -228,6 +231,41 @@ describe('saveProfile in bulk', () => {
       /at least one profile ID/,
     )
     expect(upsertProfileMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadMoreProfilesAction', () => {
+  it('loads the page after the cursor and formats its rows', async () => {
+    const modifiedAt = new Date('2026-01-01T10:00:00Z')
+    listProfilesPageMock.mockResolvedValueOnce({
+      profiles: [{ profileId: 'c9', displayName: 'Nine', endpointScenarios: {}, createdAt: modifiedAt, modifiedAt }],
+      next: { modifiedAt, profileId: 'c9' },
+    })
+    const page = await loadMoreProfilesAction({ modifiedAtMs: 1700, profileId: 'c8' })
+    expect(listProfilesPageMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ after: { modifiedAt: new Date(1700), profileId: 'c8' } }),
+    )
+    expect(page).toEqual({
+      rows: [
+        {
+          profileId: 'c9',
+          displayName: 'Nine',
+          modified: '2026-01-01 10:00 UTC',
+          modifiedAtMs: modifiedAt.getTime(),
+          expiry: null,
+          needsUpdate: false,
+        },
+      ],
+      next: { modifiedAtMs: modifiedAt.getTime(), profileId: 'c9' },
+    })
+  })
+
+  it('rejects a malformed cursor', async () => {
+    for (const bad of [null, {}, { modifiedAtMs: 'x', profileId: 'c1' }, { modifiedAtMs: 1 }]) {
+      await expect(loadMoreProfilesAction(bad)).rejects.toThrow(/cursor is required/)
+    }
+    expect(listProfilesPageMock).not.toHaveBeenCalled()
   })
 })
 
