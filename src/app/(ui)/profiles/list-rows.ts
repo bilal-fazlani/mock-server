@@ -12,6 +12,7 @@ export interface ProfileRow {
   displayName: string | null
   modified: string
   modifiedAtMs: number
+  createdAtMs: number
   expiry: string | null
   needsUpdate: boolean
 }
@@ -32,6 +33,7 @@ function toRow(profile: MockProfile, catalog: Catalog, now: Date): ProfileRow {
     displayName: profile.displayName ?? null,
     modified: formatUtc(profile.modifiedAt),
     modifiedAtMs: profile.modifiedAt.getTime(),
+    createdAtMs: profile.createdAt.getTime(),
     expiry: profile.expiresAt ? formatExpiresIn(profile.expiresAt, now) : null,
     needsUpdate: Object.keys(staleScenarios(profile, catalog)).length > 0,
   }

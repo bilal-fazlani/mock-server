@@ -27,6 +27,8 @@
   --success-rgb: 31, 157, 85;
   --success-tint: rgba(var(--success-rgb), 0.08);
 
+  --info: #1d4ed8;
+
   --warning-bg: #fef6e7;
   --warning-border: #f2ce88;
   --warning-text: #8a5a09;
@@ -77,6 +79,8 @@
   --success: #34b56b;
   --success-rgb: 52, 181, 107;
   --success-tint: rgba(var(--success-rgb), 0.14);
+
+  --info: #60a5fa;
 
   --warning-bg: #2c2210;
   --warning-border: #6b5320;
@@ -274,6 +278,17 @@ a:focus-visible {
   background-size: 60% 100%;
   background-repeat: no-repeat;
   animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+/* A just-saved row's edge fades out, so the marker reads as "this just
+   happened" rather than a lasting state. The badge beside the ID stays. */
+@keyframes save-marker-fade {
+  from {
+    box-shadow: inset 3px 0 0 var(--save-marker);
+  }
+  to {
+    box-shadow: inset 3px 0 0 transparent;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
