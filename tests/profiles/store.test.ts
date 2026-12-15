@@ -135,6 +135,21 @@ describe('profile store', () => {
     expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: false })
   })
 
+  it('pages the profile list from an index rather than an in-memory sort', async () => {
+    for (let i = 0; i < 5; i++) {
+      await upsertProfile(db, { profileId: `c${i}`, endpointScenarios: {} })
+    }
+    const plan = await db
+      .collection('mockProfiles')
+      .find({ $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: new Date() } }] })
+      .sort({ modifiedAt: -1, profileId: 1 })
+      .limit(3)
+      .explain()
+    const stages = JSON.stringify(plan.queryPlanner.winningPlan)
+    expect(stages).toContain('modifiedAt_-1_profileId_1')
+    expect(stages).not.toContain('"stage":"SORT"')
+  })
+
   it('has no TTL index on the collection', async () => {
     const indexes = await db.collection('mockProfiles').indexes()
     expect(indexes.every((i) => i.expireAfterSeconds === undefined)).toBe(true)
@@ -210,6 +225,22 @@ describe('profile key mapping store', () => {
     expect(after.createdAt.getTime()).toBe(before.createdAt.getTime())
     expect(after.modifiedAt.getTime()).toBeGreaterThan(before.modifiedAt.getTime())
     expect(after.capturedBy).toEqual({ system: 'hello-system', endpoint: 'customer_status' })
+  })
+
+  it('does not rewrite a mapping when a recapture changes nothing', async () => {
+    const input = {
+      namespace: 'order-id',
+      key: 'evt-1',
+      profileId: 'account-123',
+      capturedBy: { system: 'hello-system', endpoint: 'hello_world' },
+    }
+    await captureProfileKeyMapping(db, input)
+    const before = (await getProfileKeyMapping(db, 'order-id', 'evt-1'))!
+    await sleep(10)
+
+    await captureProfileKeyMapping(db, input)
+
+    expect(await getProfileKeyMapping(db, 'order-id', 'evt-1')).toEqual(before)
   })
 
   it('rejects the same namespace and key captured for a different profile id', async () => {
