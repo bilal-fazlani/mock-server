@@ -4,10 +4,16 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { resetDynamicHistory } from '../../../lib/dynamic/history-store'
 import { writeAdminLog } from '../../../lib/logs/admin-log'
+import {
+  parseExistingProfilePolicy,
+  parseProfileIdList,
+  planBulkSave,
+} from '../../../lib/profiles/bulk-ids'
 import { parseEndpointScenarios } from '../../../lib/profiles/form'
 import {
   deleteProfile,
   getDb,
+  listProfileIds,
   resetScenarioProgress,
   slideProfileExpiryById,
   upsertProfile,
@@ -16,16 +22,46 @@ import { getRuntime } from '../../../lib/runtime'
 import { implicitScenario } from '../../../lib/scenarios'
 
 export async function saveProfile(formData: FormData): Promise<void> {
-  const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
   const displayName = String(formData.get('displayName') ?? '').trim() || undefined
 
   const { catalog, passthroughAsDefault } = getRuntime()
   const implicit = implicitScenario(passthroughAsDefault)
   const endpointScenarios = parseEndpointScenarios(formData, catalog, implicit)
 
+  if (formData.has('profileIds')) {
+    redirect(await saveProfiles(formData, displayName, endpointScenarios))
+  }
+
+  const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
   await upsertProfile(await getDb(), { profileId, displayName, endpointScenarios })
   await writeAdminLog(await getDb(), profileId, 'profile_saved')
   redirect('/')
+}
+
+async function saveProfiles(
+  formData: FormData,
+  displayName: string | undefined,
+  endpointScenarios: ReturnType<typeof parseEndpointScenarios>,
+): Promise<string> {
+  const { ids } = parseProfileIdList(String(formData.get('profileIds') ?? ''))
+  if (ids.length === 0) throw new Error('Enter at least one profile ID')
+
+  const db = await getDb()
+  const now = new Date()
+  const existing = new Set(await listProfileIds(db, { among: ids, now }))
+  const plan = planBulkSave(ids, existing, parseExistingProfilePolicy(formData.get('existing')))
+  for (const profileId of plan.save) {
+    await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+    await writeAdminLog(db, profileId, 'profile_saved')
+  }
+
+  const result = new URLSearchParams({
+    created: String(plan.created.length),
+    overwritten: String(plan.overwritten.length),
+    skipped: String(plan.skipped.length),
+    at: String(now.getTime()),
+  })
+  return `/?${result}`
 }
 
 export async function deleteProfileAction(formData: FormData): Promise<void> {
