@@ -131,7 +131,7 @@ export function parseResolverHistoryLimit(raw: string | undefined): number {
   return n
 }
 
-const TTL_UNIT_SECONDS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 }
+export const TTL_UNIT_SECONDS: Record<string, number> = { s: 1, m: 60, h: 3600, d: 86400 }
 
 // Shared grammar for the TTL-duration env vars: <positive-integer><unit> where
 // unit is s|m|h|d (e.g. "30m", "24h", "7d"). Unset/empty falls back to

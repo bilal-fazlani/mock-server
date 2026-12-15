@@ -1,5 +1,5 @@
 import { Db, MongoClient, MongoServerError } from 'mongodb'
-import { parseRequestLogTtlSeconds, profileTtlSeconds } from '../config'
+import { parseRequestLogTtlSeconds, profileTtlSeconds, TTL_UNIT_SECONDS } from '../config'
 import { pruneOrphanedHistoryOnce } from '../dynamic/prune'
 import { resolveMongoUri } from '../mongo/embedded'
 import { escapeRegex } from '../regex'
@@ -154,6 +154,7 @@ export async function ensureIndexes(
       { expiresAt: 1 },
       { name: 'mockProfiles_expiresAt', partialFilterExpression: { expiresAt: { $exists: true } } },
     )
+  await db.collection('mockProfiles').createIndex({ modifiedAt: -1, profileId: 1 })
   // `none` turns off stemming and stop words, so a display name like "The Who"
   // is searchable word for word.
   await db
@@ -300,11 +301,37 @@ export async function getProfileForRequest(
   profileId: string,
   now = new Date(),
 ): Promise<MockProfile | null> {
-  const profile = await getProfile(db, profileId, now)
-  if (profile?.ttl !== undefined) {
-    await slideProfileExpiry(db, profile, now)
+  return db
+    .collection<MockProfile>('mockProfiles')
+    .findOneAndUpdate(
+      { profileId, ...liveProfileFilter(now) },
+      [{ $set: { expiresAt: slidExpiresAtExpr(now) } }],
+      { projection: { _id: 0 }, returnDocument: 'before' },
+    )
+}
+
+// slideProfileExpiry as a pipeline expression: the ttl is parsed server-side so the read and the slide share one round trip.
+function slidExpiresAtExpr(now: Date): Record<string, unknown> {
+  const unitAt = { $subtract: [{ $strLenCP: '$ttl' }, 1] }
+  const count = {
+    $convert: { input: { $substrCP: ['$ttl', 0, unitAt] }, to: 'long', onError: null, onNull: null },
   }
-  return profile
+  const unitMs = {
+    $switch: {
+      branches: Object.entries(TTL_UNIT_SECONDS).map(([unit, seconds]) => ({
+        case: { $eq: [{ $substrCP: ['$ttl', unitAt, 1] }, unit] },
+        then: seconds * 1000,
+      })),
+      default: null,
+    },
+  }
+  return {
+    $cond: [
+      { $and: [{ $eq: [{ $type: '$ttl' }, 'string'] }, { $gt: ['$expiresAt', now] }] },
+      { $max: ['$expiresAt', { $add: [now, { $multiply: [count, unitMs] }] }] },
+      '$expiresAt',
+    ],
+  }
 }
 
 /**
@@ -654,6 +681,21 @@ export async function getProfileKeyMapping(
 // sweeps about once a minute, so without this an orphan keeps winning conflicts —
 // and blocking its key for a real profile — for up to a minute after it expired,
 // which is the exact failure this TTL exists to end.
+// An ephemeral mapping is never unchanged: every capture slides its expiry.
+function claimUnchanged(
+  doc: ProfileKeyMapping,
+  input: ProfileKeyMappingCaptureInput,
+  ttlSeconds: number | null,
+): boolean {
+  return (
+    ttlSeconds === null &&
+    doc.expiresAt === undefined &&
+    doc.profileId === input.profileId &&
+    doc.capturedBy.system === input.capturedBy.system &&
+    doc.capturedBy.endpoint === input.capturedBy.endpoint
+  )
+}
+
 function mappingExpired(doc: ProfileKeyMapping, now: Date): boolean {
   return doc.expiresAt !== undefined && doc.expiresAt.getTime() <= now.getTime()
 }
@@ -711,6 +753,7 @@ export async function captureProfileKeyMapping(
   const existing = await collection.findOne(filter, { projection: { _id: 0 } })
   if (existing) {
     await rejectIfHeld(existing)
+    if (claimUnchanged(existing, input, ttlSeconds)) return
     await claim(existing.profileId)
     return
   }
