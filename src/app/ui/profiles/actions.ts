@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { resetDynamicHistory } from '../../../lib/dynamic/history-store'
 import { writeAdminLog } from '../../../lib/logs/admin-log'
@@ -9,6 +10,12 @@ import {
   parseProfileIdList,
   planBulkSave,
 } from '../../../lib/profiles/bulk-ids'
+import {
+  FLASH_SKIPPED_SHOWN,
+  PROFILE_FLASH_COOKIE,
+  serializeProfileFlash,
+  type ProfileFlash,
+} from '../../../lib/profiles/flash'
 import { parseEndpointScenarios } from '../../../lib/profiles/form'
 import {
   deleteProfile,
@@ -30,12 +37,16 @@ export async function saveProfile(formData: FormData): Promise<void> {
   const endpointScenarios = parseEndpointScenarios(formData, catalog, implicit)
 
   if (formData.has('profileIds')) {
-    redirect(await saveProfiles(formData, displayName, endpointScenarios))
+    await setFlash(await saveProfiles(formData, displayName, endpointScenarios))
+    redirect('/ui')
   }
 
   const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
-  await upsertProfile(await getDb(), { profileId, displayName, endpointScenarios })
-  await writeAdminLog(await getDb(), profileId, 'profile_saved')
+  const db = await getDb()
+  const now = new Date()
+  const { created } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+  await writeAdminLog(db, profileId, 'profile_saved')
+  await setFlash({ kind: 'saved', at: now.getTime(), profileId, created })
   redirect('/ui')
 }
 
@@ -43,7 +54,7 @@ async function saveProfiles(
   formData: FormData,
   displayName: string | undefined,
   endpointScenarios: ReturnType<typeof parseEndpointScenarios>,
-): Promise<string> {
+): Promise<ProfileFlash> {
   const { ids } = parseProfileIdList(String(formData.get('profileIds') ?? ''))
   if (ids.length === 0) throw new Error('Enter at least one profile ID')
 
@@ -51,18 +62,30 @@ async function saveProfiles(
   const now = new Date()
   const existing = new Set(await listProfileIds(db, { among: ids, now }))
   const plan = planBulkSave(ids, existing, parseExistingProfilePolicy(formData.get('existing')))
+  let created = 0
   for (const profileId of plan.save) {
-    await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+    if ((await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })).created) {
+      created++
+    }
     await writeAdminLog(db, profileId, 'profile_saved')
   }
+  return {
+    kind: 'bulk',
+    at: now.getTime(),
+    created,
+    overwritten: plan.save.length - created,
+    skipped: plan.skipped.slice(0, FLASH_SKIPPED_SHOWN),
+    skippedCount: plan.skipped.length,
+  }
+}
 
-  const result = new URLSearchParams({
-    created: String(plan.created.length),
-    overwritten: String(plan.overwritten.length),
-    skipped: String(plan.skipped.length),
-    at: String(now.getTime()),
+async function setFlash(flash: ProfileFlash): Promise<void> {
+  const jar = await cookies()
+  jar.set(PROFILE_FLASH_COOKIE, serializeProfileFlash(flash), {
+    path: '/',
+    maxAge: 60,
+    sameSite: 'lax',
   })
-  return `/ui?${result}`
 }
 
 export async function deleteProfileAction(formData: FormData): Promise<void> {
@@ -70,6 +93,7 @@ export async function deleteProfileAction(formData: FormData): Promise<void> {
   if (!profileId) throw new Error('profileId is required')
 
   await deleteProfile(await getDb(), profileId)
+  await setFlash({ kind: 'deleted', at: Date.now(), profileId })
   redirect('/ui')
 }
 

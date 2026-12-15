@@ -340,7 +340,7 @@ export async function upsertProfile(
     ttl?: ProfileTtlRequest
   },
   options: { defaultTtl?: string | null; now?: Date } = {},
-): Promise<void> {
+): Promise<{ created: boolean }> {
   const now = options.now ?? new Date()
   const collection = db.collection<MockProfile>('mockProfiles')
   let existing = await collection.findOne({ profileId: input.profileId })
@@ -362,7 +362,7 @@ export async function upsertProfile(
     set.ttl = ttl
     set.expiresAt = new Date(now.getTime() + ttlMs(ttl))
   }
-  await collection.updateOne(
+  const result = await collection.updateOne(
     { profileId: input.profileId },
     {
       $set: set,
@@ -381,6 +381,7 @@ export async function upsertProfile(
       { profileId: input.profileId, expiresAt: { $exists: true } },
       { $unset: { expiresAt: '' } },
     )
+  return { created: result.upsertedCount > 0 }
 }
 
 export async function listProfiles(db: Db, limit = 20, now = new Date()): Promise<MockProfile[]> {

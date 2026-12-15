@@ -130,6 +130,11 @@ describe('profile store', () => {
     expect((await listProfilesPage(db, { limit: 2 })).next).toBeNull()
   })
 
+  it('reports whether an upsert created the profile', async () => {
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: true })
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: false })
+  })
+
   it('has no TTL index on the collection', async () => {
     const indexes = await db.collection('mockProfiles').indexes()
     expect(indexes.every((i) => i.expireAfterSeconds === undefined)).toBe(true)
