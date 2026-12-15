@@ -109,19 +109,22 @@ export class ProfileKeyMappingConflictError extends Error {
 // open their own client. Memoized as a promise so concurrent first callers
 // await one connect() instead of racing to build two clients.
 const globalScope = globalThis as typeof globalThis & {
-  __mockServerMongoClient?: Promise<MongoClient> | null
+  __mockServerMongoDb?: Promise<Db> | null
 }
 
 export async function getDb(): Promise<Db> {
-  if (!globalScope.__mockServerMongoClient) {
-    globalScope.__mockServerMongoClient = connectClient().catch((err) => {
-      // A failed connect must not poison the singleton — clear it so the next
-      // call retries rather than returning the dead rejection.
-      globalScope.__mockServerMongoClient = null
-      throw err
-    })
+  if (!globalScope.__mockServerMongoDb) {
+    globalScope.__mockServerMongoDb = connectClient().then(
+      (client) => client.db(dbName()),
+      (err) => {
+        // A failed connect must not poison the singleton — clear it so the next
+        // call retries rather than returning the dead rejection.
+        globalScope.__mockServerMongoDb = null
+        throw err
+      },
+    )
   }
-  return (await globalScope.__mockServerMongoClient).db(dbName())
+  return globalScope.__mockServerMongoDb
 }
 
 async function connectClient(): Promise<MongoClient> {
