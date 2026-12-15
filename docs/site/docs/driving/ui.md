@@ -39,6 +39,14 @@ The list is newest-modified first and loads 50 profiles at a time. With more
 than that, scrolling to the bottom loads the next 50, and "All N profiles
 shown." marks the end once the last one has loaded.
 
+Saving or deleting a profile brings you back to the list with a banner saying
+what happened: "Created customer-123.", "Saved customer-123." or "Deleted
+customer-123.". Each row the save wrote gets a badge — **New** for a profile it
+created, **Updated** for one that already existed — and a coloured edge that
+fades after a few seconds. The banner and badges show once: refreshing the
+page, or coming back to it with the browser's Back button, shows the plain
+list.
+
 A profile's page shows one card per profiled endpoint:
 
 - **Single** mode picks one scenario: any declared fixture-backed scenario, a
@@ -104,8 +112,9 @@ name and every scenario pick on the page apply to each profile in the batch.
 - **Saving.** The header button names what it does: `Create 10 profiles`, or
   `Save 12 profiles` when the batch overwrites some. It's disabled while the
   batch would save nothing. Afterwards the profile list opens with a banner
-  ("Created 10 profiles. Skipped 2 that already existed.") and marks each row
-  the batch saved.
+  that names any IDs it skipped ("Created 10 profiles. Skipped 2 that already
+  existed: customer-102, customer-107."; past five it adds "and N more"), and
+  each row the batch wrote is marked **New** or **Updated**.
 
 **Single profile**, in the same spot, switches back and keeps the first ID in
 the list.

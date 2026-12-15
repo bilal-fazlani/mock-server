@@ -276,6 +276,17 @@ a:focus-visible {
   animation: shimmer-sweep 1.6s ease-in-out infinite;
 }
 
+/* A just-saved row's edge fades out, so the marker reads as "this just
+   happened" rather than a lasting state. The badge beside the ID stays. */
+@keyframes save-marker-fade {
+  from {
+    box-shadow: inset 3px 0 0 var(--save-marker);
+  }
+  to {
+    box-shadow: inset 3px 0 0 transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shimmer {
     /* The track alone still reads as a placeholder without the sweep. */

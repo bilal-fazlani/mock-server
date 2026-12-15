@@ -1,17 +1,29 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { ProfileFlash } from '../../src/lib/profiles/flash'
+import { ProfileFlashBanner, ProfileFlashProvider } from '../../src/app/(ui)/profiles/ProfileFlash'
 import { ProfileList } from '../../src/app/(ui)/profiles/ProfileList'
 import type { ProfileRow } from '../../src/app/(ui)/profiles/list-rows'
 
-function row(profileId: string, modifiedAtMs = 1000): ProfileRow {
+function row(profileId: string, modifiedAtMs = 1000, createdAtMs = 500): ProfileRow {
   return {
     profileId,
     displayName: null,
     modified: '2026-01-01 10:00 UTC',
     modifiedAtMs,
+    createdAtMs,
     expiry: null,
     needsUpdate: false,
   }
+}
+
+function render(rows: ProfileRow[], flash: ProfileFlash | null = null): string {
+  return renderToStaticMarkup(
+    <ProfileFlashProvider flash={flash}>
+      <ProfileFlashBanner />
+      <ProfileList initialRows={rows} initialNext={null} />
+    </ProfileFlashProvider>,
+  )
 }
 
 describe('ProfileList', () => {
@@ -24,16 +36,42 @@ describe('ProfileList', () => {
   })
 
   it('renders no sentinel once every profile is loaded', () => {
-    const html = renderToStaticMarkup(<ProfileList initialRows={[row('c1')]} initialNext={null} />)
+    const html = render([row('c1')])
     expect(html).not.toContain('data-profiles-sentinel')
     expect(html).not.toContain('All 1 profiles shown')
   })
 
-  it('marks the rows a bulk save just wrote', () => {
-    const html = renderToStaticMarkup(
-      <ProfileList initialRows={[row('new', 2000), row('old', 1000)]} initialNext={null} justSavedAt={2000} />,
-    )
-    expect(html.match(/>Saved</g)).toHaveLength(1)
-    expect(html.indexOf('>Saved<')).toBeLessThan(html.indexOf('href="/profiles/old"'))
+  it('marks a profile the save created as New and one it overwrote as Updated', () => {
+    const html = render([row('made', 2000, 2000), row('edited', 2000, 100), row('untouched')], {
+      kind: 'bulk',
+      at: 2000,
+      created: 1,
+      overwritten: 1,
+      skipped: [],
+      skippedCount: 0,
+    })
+    expect(html.match(/>New</g)).toHaveLength(1)
+    expect(html.match(/>Updated</g)).toHaveLength(1)
+    const made = html.indexOf('href="/profiles/made"')
+    const edited = html.indexOf('href="/profiles/edited"')
+    const untouched = html.indexOf('href="/profiles/untouched"')
+    expect(html.indexOf('>New<')).toBeGreaterThan(made)
+    expect(html.indexOf('>New<')).toBeLessThan(edited)
+    expect(html.indexOf('>Updated<')).toBeGreaterThan(edited)
+    expect(html.indexOf('>Updated<')).toBeLessThan(untouched)
+    expect(html).toContain('animate-[save-marker-fade_6s_ease-in_forwards]')
+  })
+
+  it('shows the flash message as a banner', () => {
+    const html = render([row('c1')], { kind: 'saved', at: 1000, profileId: 'c1', created: false })
+    expect(html).toContain('role="status"')
+    expect(html).toContain('Saved c1.')
+    expect(html).toContain('>Updated<')
+  })
+
+  it('marks no rows after a delete', () => {
+    const html = render([row('c1')], { kind: 'deleted', at: 1000, profileId: 'gone' })
+    expect(html).toContain('Deleted gone.')
+    expect(html).not.toMatch(/>(New|Updated)</)
   })
 })

@@ -3,21 +3,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { loadMoreProfilesAction } from './actions'
+import { useProfileFlash } from './ProfileFlash'
 import type { ProfileRow, ProfileRowCursor } from './list-rows'
 
 const headerCell =
   'border-b border-border px-4 py-3 text-left text-[0.78rem] font-semibold tracking-[0.04em] text-muted-foreground uppercase'
 
+const markerStyles = {
+  new: {
+    row: '[&>td:first-child]:[--save-marker:var(--success)]',
+    badge: 'border-[color-mix(in_srgb,var(--success)_45%,transparent)] text-[var(--success)]',
+    label: 'New',
+  },
+  updated: {
+    row: '[&>td:first-child]:[--save-marker:var(--accent)]',
+    badge: 'border-border text-secondary-foreground',
+    label: 'Updated',
+  },
+}
+
 export function ProfileList({
   initialRows,
   initialNext,
-  justSavedAt,
 }: {
   initialRows: ProfileRow[]
   initialNext: ProfileRowCursor | null
-  /** A bulk save's shared modifiedAt (epoch ms): rows saved by it are marked. */
-  justSavedAt?: number
 }) {
+  const flash = useProfileFlash()
+  const savedAt = flash && flash.kind !== 'deleted' ? flash.at : null
   const [rows, setRows] = useState(initialRows)
   const [next, setNext] = useState(initialNext)
   const [loading, setLoading] = useState(false)
@@ -72,18 +85,23 @@ export function ProfileList({
           </thead>
           <tbody className="[&>tr:last-child>td]:border-b-0">
             {rows.map((row) => {
-              const justSaved = justSavedAt === row.modifiedAtMs
+              const marker =
+                savedAt !== null && row.modifiedAtMs === savedAt
+                  ? markerStyles[row.createdAtMs === savedAt ? 'new' : 'updated']
+                  : null
               return (
                 <tr
                   key={row.profileId}
-                  className={`hover:bg-[var(--accent-tint)]${justSaved ? ' [&>td:first-child]:shadow-[inset_3px_0_0_var(--success)]' : ''}`}
+                  className={`hover:bg-[var(--accent-tint)]${marker ? ` ${marker.row} [&>td:first-child]:shadow-[inset_3px_0_0_var(--save-marker)] [&>td:first-child]:animate-[save-marker-fade_6s_ease-in_forwards] motion-reduce:[&>td:first-child]:animate-none` : ''}`}
                 >
                   <td className="border-b border-border px-4 py-3">
                     <span className="inline-flex items-center gap-2">
                       <Link href={`/profiles/${encodeURIComponent(row.profileId)}`}>{row.profileId}</Link>
-                      {justSaved && (
-                        <span className="rounded-full border border-[color-mix(in_srgb,var(--success)_45%,transparent)] px-1.5 text-[0.68rem] font-semibold tracking-[0.04em] text-[var(--success)] uppercase">
-                          Saved
+                      {marker && (
+                        <span
+                          className={`rounded-full border px-1.5 text-[0.68rem] font-semibold tracking-[0.04em] uppercase ${marker.badge}`}
+                        >
+                          {marker.label}
                         </span>
                       )}
                       {row.needsUpdate && (

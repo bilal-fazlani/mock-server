@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  bulkSaveMessage,
-  parseBulkSaveResult,
   parseExistingProfilePolicy,
   parseProfileIdList,
   planBulkSave,
@@ -49,35 +47,5 @@ describe('planBulkSave', () => {
       overwritten: ['b', 'd'],
       skipped: [],
     })
-  })
-})
-
-describe('parseBulkSaveResult', () => {
-  it('reads the counts and batch stamp from the query string', () => {
-    expect(parseBulkSaveResult({ created: '3', overwritten: '1', skipped: '0', at: '1700' })).toEqual({
-      created: 3,
-      overwritten: 1,
-      skipped: 0,
-      at: 1700,
-    })
-  })
-
-  it('ignores a missing or malformed field', () => {
-    expect(parseBulkSaveResult({})).toBeNull()
-    expect(parseBulkSaveResult({ created: '3', overwritten: '1', skipped: '0' })).toBeNull()
-    expect(parseBulkSaveResult({ created: '-1', overwritten: '0', skipped: '0', at: '1' })).toBeNull()
-    expect(parseBulkSaveResult({ created: ['1', '2'], overwritten: '0', skipped: '0', at: '1' })).toBeNull()
-  })
-})
-
-describe('bulkSaveMessage', () => {
-  it('names only the outcomes that happened', () => {
-    expect(bulkSaveMessage({ created: 1, overwritten: 0, skipped: 0, at: 0 })).toBe('Created 1 profile.')
-    expect(bulkSaveMessage({ created: 10, overwritten: 0, skipped: 2, at: 0 })).toBe(
-      'Created 10 profiles. Skipped 2 that already existed.',
-    )
-    expect(bulkSaveMessage({ created: 0, overwritten: 3, skipped: 0, at: 0 })).toBe(
-      'Overwrote 3 profiles.',
-    )
   })
 })
