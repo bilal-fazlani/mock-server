@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.16.3](https://github.com/bilal-fazlani/mock-server/compare/v0.16.2...v0.16.3) (2026-12-15)
+
+Backport from 0.21.0 for deployments that cannot use per-system ports.
+
+### Features
+
+* **ui:** confirm every profile save and delete on the profile list
+* **ui:** create several profiles at once from the new-profile page
+* **ui:** show a deployment name badge from MOCK_ENVIRONMENT_NAME
+
+### Bug Fixes
+
+* **ui:** load every profile on the home list with infinite scroll
+* **ui:** rename "mock all passthrough" button to "switch passthrough to mocks"
+
 ## [0.16.2](https://github.com/bilal-fazlani/mock-server/compare/v0.16.1...v0.16.2) (2026-12-03)
 
 Backport from 0.20.0 for deployments that cannot use per-system ports.
