@@ -1,18 +1,22 @@
 import Link from 'next/link'
-import { Save, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { StickyPageHeader } from '../../components/StickyPageHeader'
 import { deleteProfileAction } from './actions'
+import { ProfileTitle, SaveProfileButton } from './BulkProfileMode'
 import { MockAllPassthroughButton } from './MockAllPassthroughButton'
 
 export function ProfilePageHeader({
   title,
+  bulkTitle,
   profileId,
   meta,
   formId,
   passthroughAsDefault = false,
 }: {
   title: string
+  /** Title while the new-profile form is in bulk mode. */
+  bulkTitle?: string
   profileId?: string
   meta?: string
   formId?: string
@@ -26,21 +30,11 @@ export function ProfilePageHeader({
           <Link href="/ui">← All profiles</Link>
         </Button>
         <div className="flex min-w-0 flex-[1_1_320px] items-center">
-          <h1 className="min-w-0 [overflow-wrap:anywhere]">{title}</h1>
+          <ProfileTitle title={title} bulkTitle={bulkTitle} />
         </div>
         <div className="ml-auto flex items-center gap-2.5">
           {formId && passthroughAsDefault && <MockAllPassthroughButton formId={formId} />}
-          {formId && (
-            <Button
-              type="submit"
-              id="profile-save-button"
-              form={formId}
-              className="h-9 gap-2 px-3.5"
-            >
-              <Save className="size-4" aria-hidden="true" />
-              Save profile
-            </Button>
-          )}
+          {formId && <SaveProfileButton formId={formId} />}
           {profileId && (
             <form action={deleteProfileAction} className="flex">
               <input type="hidden" name="profileId" value={profileId} />

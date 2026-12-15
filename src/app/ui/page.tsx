@@ -1,5 +1,7 @@
 import Link from 'next/link'
 import { Button } from '@/app/components/ui/button'
+import { parseBulkSaveResult } from '../../lib/profiles/bulk-ids'
+import { BulkSaveBanner } from './profiles/BulkSaveBanner'
 import { formatExpiresIn, formatUtc } from '../../lib/format'
 import { staleScenarios } from '../../lib/profiles/stale'
 import { getDb, listProfiles } from '../../lib/profiles/store'
@@ -7,7 +9,12 @@ import { getRuntime } from '../../lib/runtime'
 
 export const dynamic = 'force-dynamic'
 
-export default async function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const bulkResult = parseBulkSaveResult(await searchParams)
   const now = new Date()
   const profiles = await listProfiles(await getDb(), 20, now)
   const { catalog } = getRuntime()
@@ -19,6 +26,7 @@ export default async function HomePage() {
           <Link href="/ui/profiles/new">Create new profile</Link>
         </Button>
       </div>
+      {bulkResult && <BulkSaveBanner result={bulkResult} />}
       {profiles.length === 0 ? (
         <div className="grid gap-1 rounded-lg border border-dashed border-border bg-card px-5 py-10 text-center">
           <p>No profiles yet.</p>
@@ -46,11 +54,20 @@ export default async function HomePage() {
             <tbody className="[&>tr:last-child>td]:border-b-0">
               {profiles.map((p) => {
                 const needsUpdate = Object.keys(staleScenarios(p, catalog)).length > 0
+                const justSaved = bulkResult?.at === p.modifiedAt.getTime()
                 return (
-                  <tr key={p.profileId} className="hover:bg-[var(--accent-tint)]">
+                  <tr
+                    key={p.profileId}
+                    className={`hover:bg-[var(--accent-tint)]${justSaved ? ' [&>td:first-child]:shadow-[inset_3px_0_0_var(--success)]' : ''}`}
+                  >
                     <td className="border-b border-border px-4 py-3">
                       <span className="inline-flex items-center gap-2">
                         <Link href={`/ui/profiles/${encodeURIComponent(p.profileId)}`}>{p.profileId}</Link>
+                        {justSaved && (
+                          <span className="rounded-full border border-[color-mix(in_srgb,var(--success)_45%,transparent)] px-1.5 text-[0.68rem] font-semibold tracking-[0.04em] text-[var(--success)] uppercase">
+                            Saved
+                          </span>
+                        )}
                         {needsUpdate && (
                           <span
                             className="inline-flex items-center text-[var(--warning-text)]"

@@ -5,11 +5,9 @@ import { renderableStaleEndpoints, staleScenarios } from '../../../lib/profiles/
 import type { MockProfile } from '../../../lib/profiles/store'
 import { implicitScenario, isProfiledEndpoint, scenariosWithPassthrough } from '../../../lib/scenarios'
 import { Alert } from '../../components/Alert'
-import { Input } from '../../components/ui/input'
-import { Label } from '../../components/ui/label'
 import { MethodBadge } from '../../components/MethodBadge'
 import { resetDynamicHistoryAction, resetScenarioProgressAction, saveProfile } from './actions'
-import { CopyProfileIdButton } from './CopyProfileIdButton'
+import { ProfileIdentityCard } from './ProfileIdentityCard'
 import { ScenarioConfig } from './ScenarioConfig'
 import { StaleSelectionGuard } from './StaleSelectionGuard'
 
@@ -41,41 +39,7 @@ export function ProfileForm({
   return (
     <>
       <form id={formId} action={saveProfile} className="grid w-full min-w-0 gap-5">
-        <section className="grid grid-cols-2 items-start gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm max-[700px]:grid-cols-1">
-          <div className="grid min-w-0 grid-rows-[auto_minmax(1rem,auto)_auto] gap-1 max-[700px]:grid-rows-none">
-            <Label className="text-[0.9rem] font-semibold" htmlFor="profileId">
-              Profile ID
-            </Label>
-            <span className="text-[0.8rem] text-muted-foreground">
-              Business identifier, e.g. customer-123
-            </span>
-            <span className="row-start-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <Input
-                id="profileId"
-                name="profileId"
-                defaultValue={profile?.profileId}
-                readOnly={!!profile}
-                className={
-                  profile
-                    ? 'cursor-default border-[color-mix(in_srgb,var(--border)_75%,var(--background))] bg-background text-muted-foreground focus-visible:border-[color-mix(in_srgb,var(--border)_75%,var(--background))] focus-visible:ring-0 dark:bg-background'
-                    : undefined
-                }
-              />
-              {profile && <CopyProfileIdButton value={profile.profileId} />}
-            </span>
-          </div>
-          <label className="grid min-w-0 grid-rows-[auto_minmax(1rem,auto)_auto] gap-1 max-[700px]:grid-rows-none">
-            <span className="text-[0.9rem] font-semibold">
-              Display name{' '}
-              <span className="font-normal text-muted-foreground">(optional)</span>
-            </span>
-            <Input
-              name="displayName"
-              defaultValue={profile?.displayName}
-              className="row-start-3 max-[700px]:row-start-auto"
-            />
-          </label>
-        </section>
+        <ProfileIdentityCard profileId={profile?.profileId} displayName={profile?.displayName} />
         {catalog.systems.map((system) => {
           // Global endpoints are served from the global-mocks store and never
           // consult a profile, so they don't belong in the profile form; a

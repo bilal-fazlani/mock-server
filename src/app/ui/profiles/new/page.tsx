@@ -1,4 +1,6 @@
+import { getDb, listProfileIds } from '../../../../lib/profiles/store'
 import { getRuntime } from '../../../../lib/runtime'
+import { BulkProfileProvider } from '../BulkProfileMode'
 import { ProfileForm } from '../ProfileForm'
 import { ProfilePageHeader } from '../ProfilePageHeader'
 
@@ -10,20 +12,24 @@ export const dynamic = 'force-dynamic'
 
 const profileFormId = 'profile-form'
 
-export default function NewProfilePage() {
+export default async function NewProfilePage() {
+  const existingProfileIds = await listProfileIds(await getDb())
   return (
-    <main className="grid gap-4">
-      <ProfilePageHeader
-        title="New mock profile"
-        formId={profileFormId}
-        passthroughAsDefault={getRuntime().passthroughAsDefault}
-      />
-      <ProfileForm
-        catalog={getRuntime().catalog}
-        passthroughAsDefault={getRuntime().passthroughAsDefault}
-        formId={profileFormId}
-        env={process.env}
-      />
-    </main>
+    <BulkProfileProvider existingProfileIds={existingProfileIds}>
+      <main className="grid gap-4">
+        <ProfilePageHeader
+          title="New mock profile"
+          bulkTitle="New mock profiles"
+          formId={profileFormId}
+          passthroughAsDefault={getRuntime().passthroughAsDefault}
+        />
+        <ProfileForm
+          catalog={getRuntime().catalog}
+          passthroughAsDefault={getRuntime().passthroughAsDefault}
+          formId={profileFormId}
+          env={process.env}
+        />
+      </main>
+    </BulkProfileProvider>
   )
 }

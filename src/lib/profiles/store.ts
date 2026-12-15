@@ -392,6 +392,22 @@ export async function listProfiles(db: Db, limit = 20, now = new Date()): Promis
     .toArray()
 }
 
+/** IDs of every live profile, or only of those among `among` when given. */
+export async function listProfileIds(
+  db: Db,
+  options: { among?: readonly string[]; now?: Date } = {},
+): Promise<string[]> {
+  const now = options.now ?? new Date()
+  const filter = options.among
+    ? { profileId: { $in: [...options.among] }, ...liveProfileFilter(now) }
+    : liveProfileFilter(now)
+  const docs = await db
+    .collection<MockProfile>('mockProfiles')
+    .find(filter, { projection: { _id: 0, profileId: 1 } })
+    .toArray()
+  return docs.map((doc) => doc.profileId)
+}
+
 export async function deleteProfile(db: Db, profileId: string): Promise<void> {
   await db.collection<MockProfile>('mockProfiles').deleteOne({ profileId })
   await deleteProfileState(db, profileId)
