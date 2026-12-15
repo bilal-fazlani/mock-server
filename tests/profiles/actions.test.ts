@@ -1,10 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const upsertProfileMock = vi.fn()
+const upsertProfileMock = vi.fn<(...args: unknown[]) => Promise<{ created: boolean }>>(
+  async () => ({ created: true }),
+)
 const deleteProfileMock = vi.fn()
 const slideProfileExpiryByIdMock = vi.fn()
 const resetScenarioProgressMock = vi.fn()
+const listProfileIdsMock = vi.fn(async (): Promise<string[]> => [])
+const listProfilesPageMock = vi.fn()
 vi.mock('../../src/lib/profiles/store', () => ({
+  listProfilesPage: (...args: unknown[]) => listProfilesPageMock(...args),
+  listProfileIds: (...args: unknown[]) => listProfileIdsMock(...(args as [])),
   resetScenarioProgress: (...args: unknown[]) => resetScenarioProgressMock(...args),
   slideProfileExpiryById: (...args: unknown[]) => slideProfileExpiryByIdMock(...args),
   getDb: vi.fn(async () => ({})),
@@ -23,6 +29,17 @@ const redirectMock = vi.fn((url: string) => {
 vi.mock('next/navigation', () => ({
   redirect: (url: string) => redirectMock(url),
 }))
+
+const cookieSetMock = vi.fn()
+vi.mock('next/headers', () => ({
+  cookies: async () => ({ set: (...args: unknown[]) => cookieSetMock(...args) }),
+}))
+
+function flash(): Record<string, unknown> {
+  const [name, value] = cookieSetMock.mock.calls.at(-1)!
+  expect(name).toBe('mock-profile-flash')
+  return JSON.parse(value)
+}
 
 const revalidatePathMock = vi.fn()
 vi.mock('next/cache', () => ({
@@ -56,7 +73,7 @@ vi.mock('../../src/lib/runtime', () => ({
   }),
 }))
 
-const { saveProfile } = await import('../../src/app/ui/profiles/actions')
+const { saveProfile, loadMoreProfilesAction } = await import('../../src/app/ui/profiles/actions')
 const { deleteProfileAction } = await import('../../src/app/ui/profiles/actions')
 const { resetDynamicHistoryAction, resetScenarioProgressAction } = await import(
   '../../src/app/ui/profiles/actions'
@@ -70,11 +87,16 @@ function formData(fields: Record<string, string>): FormData {
 
 beforeEach(() => {
   upsertProfileMock.mockClear()
+  upsertProfileMock.mockImplementation(async () => ({ created: true }))
+  cookieSetMock.mockClear()
   deleteProfileMock.mockClear()
   slideProfileExpiryByIdMock.mockClear()
   resetDynamicHistoryMock.mockClear()
   redirectMock.mockClear()
   revalidatePathMock.mockClear()
+  listProfilesPageMock.mockReset()
+  listProfileIdsMock.mockReset()
+  listProfileIdsMock.mockResolvedValue([])
   passthroughAsDefault = false
 })
 
@@ -86,14 +108,28 @@ describe('saveProfile', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ endpointScenarios: {} }),
+      expect.anything(),
     )
   })
 
   it('never names a ttl or a default, so a UI save can only slide an existing expiry', async () => {
     await expect(saveProfile(formData({ profileId: 'c1' }))).rejects.toThrow('REDIRECT:')
-    const [, input, options] = upsertProfileMock.mock.calls[0]
+    const [, input, options] = upsertProfileMock.mock.calls[0] as unknown[]
     expect(input).not.toHaveProperty('ttl')
-    expect(options).toBeUndefined()
+    expect(options).not.toHaveProperty('defaultTtl')
+  })
+
+  it('flashes "created" for a new profile, stamped with the save time', async () => {
+    await expect(saveProfile(formData({ profileId: 'c1' }))).rejects.toThrow('REDIRECT:')
+    const [, , options] = upsertProfileMock.mock.calls[0] as [unknown, unknown, { now: Date }]
+    expect(flash()).toEqual({ kind: 'saved', at: options.now.getTime(), profileId: 'c1', created: true })
+    expect(redirectMock).toHaveBeenCalledWith('/ui')
+  })
+
+  it('flashes "saved" when the profile already existed', async () => {
+    upsertProfileMock.mockImplementation(async () => ({ created: false }))
+    await expect(saveProfile(formData({ profileId: 'c1' }))).rejects.toThrow('REDIRECT:')
+    expect(flash()).toMatchObject({ kind: 'saved', profileId: 'c1', created: false })
   })
 
   it('stores an explicit non-default pin', async () => {
@@ -103,6 +139,7 @@ describe('saveProfile', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ endpointScenarios: { hello_world: 'failure' } }),
+      expect.anything(),
     )
   })
 
@@ -120,6 +157,7 @@ describe('saveProfile', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ endpointScenarios: { hello_world: 'real' } }),
+      expect.anything(),
     )
   })
 
@@ -131,6 +169,7 @@ describe('saveProfile', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ endpointScenarios: {} }),
+      expect.anything(),
     )
   })
 
@@ -142,6 +181,7 @@ describe('saveProfile', () => {
     expect(upsertProfileMock).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ endpointScenarios: { hello_world: 'default' } }),
+      expect.anything(),
     )
   })
 
@@ -155,7 +195,128 @@ describe('saveProfile', () => {
           /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
         ),
       }),
+      expect.anything(),
     )
+  })
+})
+
+describe('saveProfile in bulk', () => {
+  function savedIds(): string[] {
+    return (upsertProfileMock.mock.calls as unknown as [unknown, { profileId: string }][]).map(
+      ([, input]) => input.profileId,
+    )
+  }
+
+  it('creates one profile per distinct ID, sharing the display name and scenarios', async () => {
+    await expect(
+      saveProfile(
+        formData({
+          profileIds: 'c1\nc2, c3\tc1',
+          displayName: 'Load test',
+          'scenario:hello_world': 'failure',
+        }),
+      ),
+    ).rejects.toThrow('REDIRECT:')
+    expect(savedIds()).toEqual(['c1', 'c2', 'c3'])
+    for (const [, input] of upsertProfileMock.mock.calls) {
+      expect(input).toMatchObject({
+        displayName: 'Load test',
+        endpointScenarios: { hello_world: 'failure' },
+      })
+      expect(input).not.toHaveProperty('ttl')
+    }
+  })
+
+  it('stamps the whole batch with one modifiedAt and reports it to the list page', async () => {
+    await expect(saveProfile(formData({ profileIds: 'c1 c2' }))).rejects.toThrow('REDIRECT:')
+    const stamps = (upsertProfileMock.mock.calls as unknown as [unknown, unknown, { now: Date }][]).map(
+      ([, , options]) => options.now.getTime(),
+    )
+    expect(new Set(stamps).size).toBe(1)
+    expect(redirectMock).toHaveBeenCalledWith('/ui')
+    expect(flash()).toEqual({
+      kind: 'bulk',
+      at: stamps[0],
+      created: 2,
+      overwritten: 0,
+      skipped: [],
+      skippedCount: 0,
+    })
+  })
+
+  it('skips IDs that already have a profile by default', async () => {
+    listProfileIdsMock.mockResolvedValue(['c2'])
+    await expect(saveProfile(formData({ profileIds: 'c1\nc2' }))).rejects.toThrow('REDIRECT:')
+    expect(listProfileIdsMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ among: ['c1', 'c2'] }),
+    )
+    expect(savedIds()).toEqual(['c1'])
+    expect(flash()).toMatchObject({ created: 1, overwritten: 0, skipped: ['c2'], skippedCount: 1 })
+  })
+
+  it('overwrites existing profiles when asked to', async () => {
+    listProfileIdsMock.mockResolvedValue(['c2'])
+    upsertProfileMock.mockImplementation(async (...args: unknown[]) => ({
+      created: (args[1] as { profileId: string }).profileId !== 'c2',
+    }))
+    await expect(
+      saveProfile(formData({ profileIds: 'c1\nc2', existing: 'overwrite' })),
+    ).rejects.toThrow('REDIRECT:')
+    expect(savedIds()).toEqual(['c1', 'c2'])
+    expect(flash()).toMatchObject({ created: 1, overwritten: 1, skipped: [], skippedCount: 0 })
+  })
+
+  it('names at most five skipped IDs but counts them all', async () => {
+    const taken = ['s1', 's2', 's3', 's4', 's5', 's6', 's7']
+    listProfileIdsMock.mockResolvedValue(taken)
+    await expect(saveProfile(formData({ profileIds: ['c1', ...taken].join(' ') }))).rejects.toThrow(
+      'REDIRECT:',
+    )
+    expect(flash()).toMatchObject({ skipped: taken.slice(0, 5), skippedCount: 7 })
+  })
+
+  it('refuses an empty list rather than minting a random ID', async () => {
+    await expect(saveProfile(formData({ profileIds: ' \n, ' }))).rejects.toThrow(
+      /at least one profile ID/,
+    )
+    expect(upsertProfileMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('loadMoreProfilesAction', () => {
+  it('loads the page after the cursor and formats its rows', async () => {
+    const modifiedAt = new Date('2026-01-01T10:00:00Z')
+    listProfilesPageMock.mockResolvedValueOnce({
+      profiles: [{ profileId: 'c9', displayName: 'Nine', endpointScenarios: {}, createdAt: modifiedAt, modifiedAt }],
+      next: { modifiedAt, profileId: 'c9' },
+    })
+    const page = await loadMoreProfilesAction({ modifiedAtMs: 1700, profileId: 'c8' })
+    expect(listProfilesPageMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ after: { modifiedAt: new Date(1700), profileId: 'c8' } }),
+    )
+    expect(page).toEqual({
+      rows: [
+        {
+          profileId: 'c9',
+          displayName: 'Nine',
+          modified: '2026-01-01 10:00 UTC',
+          modifiedAtMs: modifiedAt.getTime(),
+          createdAtMs: modifiedAt.getTime(),
+          expiry: null,
+          needsUpdate: false,
+        },
+      ],
+      next: { modifiedAtMs: modifiedAt.getTime(), profileId: 'c9' },
+    })
+  })
+
+  it('rejects a malformed cursor', async () => {
+    for (const bad of [null, {}, { modifiedAtMs: 'x', profileId: 'c1' }, { modifiedAtMs: 1 }]) {
+      await expect(loadMoreProfilesAction(bad)).rejects.toThrow(/cursor is required/)
+    }
+    expect(listProfilesPageMock).not.toHaveBeenCalled()
   })
 })
 
@@ -166,6 +327,7 @@ describe('deleteProfileAction', () => {
     )
     expect(deleteProfileMock).toHaveBeenCalledWith(expect.anything(), 'c1')
     expect(redirectMock).toHaveBeenCalledWith('/ui')
+    expect(flash()).toMatchObject({ kind: 'deleted', profileId: 'c1' })
   })
 
   it('requires a profileId before deleting', async () => {

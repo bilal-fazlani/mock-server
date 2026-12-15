@@ -1,7 +1,7 @@
 import { DEFAULT_SCENARIO, REAL_SCENARIO } from '../scenarios'
 
 /**
- * The slice of an `<input type="radio">` the "Mock all passthrough" button
+ * The slice of an `<input type="radio">` the "Switch passthrough to mocks" button
  * reads and drives. Kept structural so the rules below can be exercised
  * without a DOM.
  */

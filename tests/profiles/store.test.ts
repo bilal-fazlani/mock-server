@@ -13,7 +13,9 @@ import {
   getProfileKeyMapping,
   getScenarioProgress,
   listGlobalMockScenarios,
+  listProfileIds,
   listProfiles,
+  listProfilesPage,
   ProfileKeyMappingConflictError,
   resetScenarioProgress,
   upsertGlobalMockScenario,
@@ -84,6 +86,53 @@ describe('profile store', () => {
     const profiles = await listProfiles(db)
     expect(profiles.map((p) => p.profileId)).toEqual(['new', 'old'])
     expect('_id' in profiles[0]).toBe(false)
+  })
+
+  it('lists live profile IDs, optionally narrowed to a given set', async () => {
+    const now = new Date('2026-01-01T00:00:00Z')
+    await upsertProfile(db, { profileId: 'a', endpointScenarios: {} }, { now })
+    await upsertProfile(db, { profileId: 'b', endpointScenarios: {} }, { now })
+    await upsertProfile(
+      db,
+      { profileId: 'gone', endpointScenarios: {}, ttl: '1m' },
+      { now: new Date(now.getTime() - 120_000) },
+    )
+    expect((await listProfileIds(db, { now })).sort()).toEqual(['a', 'b'])
+    expect(await listProfileIds(db, { among: ['b', 'gone', 'nope'], now })).toEqual(['b'])
+  })
+
+  it('pages live profiles newest first, breaking modifiedAt ties by profile ID', async () => {
+    const batch = new Date('2026-01-02T00:00:00Z')
+    const older = new Date('2026-01-01T00:00:00Z')
+    for (const id of ['c', 'a', 'b']) {
+      await upsertProfile(db, { profileId: id, endpointScenarios: {} }, { now: batch })
+    }
+    await upsertProfile(db, { profileId: 'old', endpointScenarios: {} }, { now: older })
+    await upsertProfile(
+      db,
+      { profileId: 'expired', endpointScenarios: {}, ttl: '1m' },
+      { now: new Date(batch.getTime() - 120_000) },
+    )
+
+    const first = await listProfilesPage(db, { limit: 2, now: batch })
+    expect(first.profiles.map((p) => p.profileId)).toEqual(['a', 'b'])
+    expect(first.next).toEqual({ modifiedAt: batch, profileId: 'b' })
+
+    const second = await listProfilesPage(db, { after: first.next!, limit: 2, now: batch })
+    expect(second.profiles.map((p) => p.profileId)).toEqual(['c', 'old'])
+    expect('_id' in second.profiles[0]).toBe(false)
+    expect(second.next).toBeNull()
+  })
+
+  it('reports no next page when the last page is exactly full', async () => {
+    await upsertProfile(db, { profileId: 'a', endpointScenarios: {} })
+    await upsertProfile(db, { profileId: 'b', endpointScenarios: {} })
+    expect((await listProfilesPage(db, { limit: 2 })).next).toBeNull()
+  })
+
+  it('reports whether an upsert created the profile', async () => {
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: true })
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: false })
   })
 
   it('has no TTL index on the collection', async () => {

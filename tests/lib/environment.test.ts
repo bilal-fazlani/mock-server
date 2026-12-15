@@ -61,6 +61,7 @@ describe('buildEnvironmentRows', () => {
     expect(rows.map((row) => row.name)).toEqual([
       'CATALOG_PATH',
       'BIND_ADDRESS',
+      'MOCK_ENVIRONMENT_NAME',
       'MONGODB_CONNECTION_STRING',
       'MONGODB_DB',
       'PASSTHROUGH_AS_DEFAULT',

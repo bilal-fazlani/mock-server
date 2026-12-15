@@ -340,7 +340,7 @@ export async function upsertProfile(
     ttl?: ProfileTtlRequest
   },
   options: { defaultTtl?: string | null; now?: Date } = {},
-): Promise<void> {
+): Promise<{ created: boolean }> {
   const now = options.now ?? new Date()
   const collection = db.collection<MockProfile>('mockProfiles')
   let existing = await collection.findOne({ profileId: input.profileId })
@@ -362,7 +362,7 @@ export async function upsertProfile(
     set.ttl = ttl
     set.expiresAt = new Date(now.getTime() + ttlMs(ttl))
   }
-  await collection.updateOne(
+  const result = await collection.updateOne(
     { profileId: input.profileId },
     {
       $set: set,
@@ -381,6 +381,7 @@ export async function upsertProfile(
       { profileId: input.profileId, expiresAt: { $exists: true } },
       { $unset: { expiresAt: '' } },
     )
+  return { created: result.upsertedCount > 0 }
 }
 
 export async function listProfiles(db: Db, limit = 20, now = new Date()): Promise<MockProfile[]> {
@@ -390,6 +391,67 @@ export async function listProfiles(db: Db, limit = 20, now = new Date()): Promis
     .sort({ modifiedAt: -1 })
     .limit(limit)
     .toArray()
+}
+
+/** Where the previous page of {@link listProfilesPage} ended. */
+export interface ProfilePageCursor {
+  modifiedAt: Date
+  profileId: string
+}
+
+/**
+ * Live profiles, most recently modified first, one page at a time. `profileId`
+ * breaks ties, so a bulk save — which gives every profile in the batch the same
+ * `modifiedAt` — still pages without skipping or repeating a row.
+ */
+export async function listProfilesPage(
+  db: Db,
+  options: { after?: ProfilePageCursor; limit: number; now?: Date },
+): Promise<{ profiles: MockProfile[]; next: ProfilePageCursor | null }> {
+  const now = options.now ?? new Date()
+  const { after } = options
+  const filter = after
+    ? {
+        $and: [
+          liveProfileFilter(now),
+          {
+            $or: [
+              { modifiedAt: { $lt: after.modifiedAt } },
+              { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
+            ],
+          },
+        ],
+      }
+    : liveProfileFilter(now)
+  const found = await db
+    .collection<MockProfile>('mockProfiles')
+    .find(filter, { projection: { _id: 0 } })
+    .sort({ modifiedAt: -1, profileId: 1 })
+    .limit(options.limit + 1)
+    .toArray()
+  const profiles = found.slice(0, options.limit)
+  const last = profiles[profiles.length - 1]
+  const next =
+    found.length > options.limit && last
+      ? { modifiedAt: last.modifiedAt, profileId: last.profileId }
+      : null
+  return { profiles, next }
+}
+
+/** IDs of every live profile, or only of those among `among` when given. */
+export async function listProfileIds(
+  db: Db,
+  options: { among?: readonly string[]; now?: Date } = {},
+): Promise<string[]> {
+  const now = options.now ?? new Date()
+  const filter = options.among
+    ? { profileId: { $in: [...options.among] }, ...liveProfileFilter(now) }
+    : liveProfileFilter(now)
+  const docs = await db
+    .collection<MockProfile>('mockProfiles')
+    .find(filter, { projection: { _id: 0, profileId: 1 } })
+    .toArray()
+  return docs.map((doc) => doc.profileId)
 }
 
 export async function deleteProfile(db: Db, profileId: string): Promise<void> {
