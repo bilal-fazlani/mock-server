@@ -223,6 +223,37 @@ describe('mocked requests slide the expiry', () => {
     expect(await raw('none')).not.toHaveProperty('expiresAt')
   })
 
+  it.each([
+    ['30m', 30 * MIN],
+    ['5h', 5 * HOUR],
+    ['7d', 7 * DAY],
+  ])('slides a %s ttl by its own unit', async (ttl, ms) => {
+    await put('p', ttl, T0)
+    await getProfileForRequest(db, 'p', at(MIN))
+    expect((await raw('p'))!.expiresAt).toEqual(at(MIN + ms))
+  })
+
+  it('returns the profile as it was before the slide', async () => {
+    await put('p', '1h', T0)
+    const served = await getProfileForRequest(db, 'p', at(MIN))
+    expect(served).toMatchObject({ profileId: 'p', ttl: '1h', expiresAt: at(HOUR) })
+    expect(served).not.toHaveProperty('_id')
+  })
+
+  it('never pulls a later expiry earlier', async () => {
+    await put('p', '1h', T0)
+    await db.collection('mockProfiles').updateOne({ profileId: 'p' }, { $set: { expiresAt: at(DAY) } })
+    await getProfileForRequest(db, 'p', at(MIN))
+    expect((await raw('p'))!.expiresAt).toEqual(at(DAY))
+  })
+
+  it('serves a profile whose stored ttl is unreadable and leaves its expiry alone', async () => {
+    await put('p', '1h', T0)
+    await db.collection('mockProfiles').updateOne({ profileId: 'p' }, { $set: { ttl: 'soon' } })
+    expect(await getProfileForRequest(db, 'p', at(MIN))).not.toBeNull()
+    expect((await raw('p'))!.expiresAt).toEqual(at(HOUR))
+  })
+
   it('never pulls an expiry earlier when a stale read races a later slide', async () => {
     await put('p', '1h', T0)
     const stale = await getProfile(db, 'p', at(2 * MIN))
