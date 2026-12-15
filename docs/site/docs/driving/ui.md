@@ -106,12 +106,12 @@ name and every scenario pick on the page apply to each profile in the batch.
 **Single profile**, in the same spot, switches back and keeps the first ID in
 the list.
 
-### Mock all passthrough
+### Switch passthrough to mocks
 
 When the server runs with `PASSTHROUGH_AS_DEFAULT=true`, every endpoint starts
 on `Passthrough`, so turning a profile into a fully mocked one would mean
 clicking through each card. Instead, the header of the new-profile and
-edit-profile pages shows **Mock all passthrough** beside **Save profile**,
+edit-profile pages shows **Switch passthrough to mocks** beside **Save profile**,
 with a badge counting the endpoints it would change. Clicking it switches every
 endpoint in **Single** mode that is on `Passthrough` to its `default`
 scenario:

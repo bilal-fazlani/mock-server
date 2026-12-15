@@ -20,7 +20,7 @@ export function ProfilePageHeader({
   profileId?: string
   meta?: string
   formId?: string
-  /** PASSTHROUGH_AS_DEFAULT — offers the "Mock all passthrough" button. */
+  /** PASSTHROUGH_AS_DEFAULT — offers the "Switch passthrough to mocks" button. */
   passthroughAsDefault?: boolean
 }) {
   return (

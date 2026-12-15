@@ -109,7 +109,7 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
       }
     >
       <CheckCheck className="size-4" aria-hidden="true" />
-      Mock all passthrough
+      Switch passthrough to mocks
       <span className="rounded-full border border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] px-[7px] text-[0.72rem] font-[650] text-[var(--success)]">
         {count}
       </span>
