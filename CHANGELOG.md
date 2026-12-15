@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.21.0](https://github.com/bilal-fazlani/mock-server/compare/v0.20.0...v0.21.0) (2026-12-15)
+
+
+### Features
+
+* **mcp:** serve the runtime-control operations as an MCP server ([9804c90](https://github.com/bilal-fazlani/mock-server/commit/9804c90e988ba83043f344efd28a499cb1daa3c3))
+* **ui:** confirm every profile save and delete on the profile list ([#123](https://github.com/bilal-fazlani/mock-server/issues/123)) ([c4245cb](https://github.com/bilal-fazlani/mock-server/commit/c4245cb7aa16230a9cab8a1974a54a1fe9d57477))
+* **ui:** create several profiles at once from the new-profile page ([#119](https://github.com/bilal-fazlani/mock-server/issues/119)) ([df25ccc](https://github.com/bilal-fazlani/mock-server/commit/df25ccc48faa36d442ad1b83b6cee680b21d3e90))
+* **ui:** show a deployment name badge from MOCK_ENVIRONMENT_NAME ([#121](https://github.com/bilal-fazlani/mock-server/issues/121)) ([9b9f976](https://github.com/bilal-fazlani/mock-server/commit/9b9f9764d5c112146acd76ba4e3cac159e8925d3))
+
+
+### Bug Fixes
+
+* **ui:** load every profile on the home list with infinite scroll ([#122](https://github.com/bilal-fazlani/mock-server/issues/122)) ([9ba7fc4](https://github.com/bilal-fazlani/mock-server/commit/9ba7fc41f4364b77fe2aca15a22b8e20aa1ca054))
+* **ui:** rename "mock all passthrough" button to "switch passthrough to mocks" ([#120](https://github.com/bilal-fazlani/mock-server/issues/120)) ([b1ccc84](https://github.com/bilal-fazlani/mock-server/commit/b1ccc8406a287439f249ab9cc6fa6980018aba3f))
+
 ## [0.20.0](https://github.com/bilal-fazlani/mock-server/compare/v0.19.0...v0.20.0) (2026-12-03)
 
 
