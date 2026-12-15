@@ -50,6 +50,13 @@ export const APP_ENVIRONMENT: EnvironmentDefinition[] = [
     display: true,
   },
   {
+    name: 'MOCK_ENVIRONMENT_NAME',
+    category: 'System',
+    description:
+      'Label for this deployment (e.g. staging), shown as a badge in the UI header on every page. Up to 40 characters.',
+    display: true,
+  },
+  {
     name: 'MONGODB_CONNECTION_STRING',
     category: 'System',
     description: 'MongoDB connection URI for profiles, global mocks, mappings, and logs.',

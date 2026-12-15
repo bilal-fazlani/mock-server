@@ -108,6 +108,20 @@ export function parseLogFormat(raw: string | undefined): LogFormat {
   return lower as LogFormat
 }
 
+export const ENVIRONMENT_NAME_MAX_LENGTH = 40
+
+// A free-text label for this deployment ("staging", "dev-bilal"), shown in the UI header.
+export function parseEnvironmentName(raw: string | undefined): string | null {
+  const name = raw?.trim() ?? ''
+  if (name === '') return null
+  if (name.length > ENVIRONMENT_NAME_MAX_LENGTH) {
+    throw new ConfigError(
+      `MOCK_ENVIRONMENT_NAME must be at most ${ENVIRONMENT_NAME_MAX_LENGTH} characters, got ${name.length}`,
+    )
+  }
+  return name
+}
+
 export function parseResolverHistoryLimit(raw: string | undefined): number {
   if (raw === undefined) return 10
   const n = Number(raw)
