@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.22.0](https://github.com/bilal-fazlani/mock-server/compare/v0.21.0...v0.22.0) (2026-12-16)
+
+
+### Features
+
+* **api:** filter logs by status, method, system, kind, free text and profile key ([4200e7c](https://github.com/bilal-fazlani/mock-server/commit/4200e7ce99526c2f5aafa3eafaffde6cac779c39))
+* filter logs by the scenario that served each request ([1c02423](https://github.com/bilal-fazlani/mock-server/commit/1c02423c164ba76d7fa31ee1482ac00782d33608))
+* record what each profile save changed and show it in the logs ([3eb51f0](https://github.com/bilal-fazlani/mock-server/commit/3eb51f088a916fc0557f2dda749a209e90ae6154))
+* **ui:** ask before deleting a profile ([e85c89d](https://github.com/bilal-fazlani/mock-server/commit/e85c89d4cd84f278223d9653722249e5dfc36b09))
+* **ui:** clear just the logs a search shows, or all of them, each with its own confirmation ([4619c11](https://github.com/bilal-fazlani/mock-server/commit/4619c11c43fb92fd2a924611f77f9cb2fd84ca3d))
+* **ui:** explain each log entry's scenario on one row, with a link to change it ([91e473c](https://github.com/bilal-fazlani/mock-server/commit/91e473cbff38fdc5dd2b9f2c8d72a4bdcb7fb61c))
+* **ui:** give the log table more room on wide screens and drop its duration column ([5e4a790](https://github.com/bilal-fazlani/mock-server/commit/5e4a790d4008256d6544b4fd9d21d977ec3f4a77))
+* **ui:** search the profile list, count profiles and show when each was last used ([f092b6d](https://github.com/bilal-fazlani/mock-server/commit/f092b6d473df1414b5394dd7691fd5e7d09a74fd))
+* **ui:** search the request log from one box and show it as a dense table ([5fd8f77](https://github.com/bilal-fazlani/mock-server/commit/5fd8f7719c59ab82d647878847eaba19e51046fe))
+* **ui:** shorten the profile id row on the logs page ([abfe408](https://github.com/bilal-fazlani/mock-server/commit/abfe408843e2504363ab041f70645aa466e9fa01))
+* **ui:** show captured keys as key/value pills on the logs page ([3ab7cd6](https://github.com/bilal-fazlani/mock-server/commit/3ab7cd694537c8b7e454828afa577b5d7ae3dcf3))
+* **ui:** show profile keys as key from selector on the catalog page ([a226b11](https://github.com/bilal-fazlani/mock-server/commit/a226b11f88b6e3cb84ca38eb146150990f19c2aa))
+* **ui:** show schema validation and errors once, as icons, without pills ([0cb6e56](https://github.com/bilal-fazlani/mock-server/commit/0cb6e5645d635f3bec718c1b37c5b770f0acb925))
+
+
+### Bug Fixes
+
+* always log creating a profile, even one that sets nothing ([a138b6e](https://github.com/bilal-fazlani/mock-server/commit/a138b6e23cce78c09e99fe4112c02dd6f8809687))
+* **ui:** align the profile id label with its pills on the logs page ([0801f2a](https://github.com/bilal-fazlani/mock-server/commit/0801f2a00457647ed65c2e7cfa2597218c91aead))
+* **ui:** give search boxes a clear button that matches the app ([6ce585a](https://github.com/bilal-fazlani/mock-server/commit/6ce585a31e2359cc92f2849e8a7926ca35608257))
+
+
+### Performance Improvements
+
+* **profiles:** cut mongo round trips and index the profile list ([3e23499](https://github.com/bilal-fazlani/mock-server/commit/3e23499ac482066c9fdf72ef6b4adbe23bc62bec))
+* reuse faker, db handle and parsed path templates across requests ([e8916af](https://github.com/bilal-fazlani/mock-server/commit/e8916afed5ef4d77904712444c7cef3b0f8a6029))
+
 ## [0.21.0](https://github.com/bilal-fazlani/mock-server/compare/v0.20.0...v0.21.0) (2026-12-15)
 
 
