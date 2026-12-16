@@ -1,3 +1,4 @@
+import type { ListLogsOptions } from '../../../lib/logs/store'
 import { parseStatusRange } from '../../../lib/logs/status-filter'
 
 /** Filters the logs search box understands, written `key:value`. */
@@ -111,4 +112,24 @@ export function invalidLogFilters(search: LogSearch): string[] {
     problems.push(`is:${is} isn't recognised — use ${LOG_SEARCH_IS_VALUES.join(', ')}`)
   }
   return problems
+}
+
+/** The log store's options for a parsed search: what `/api/logs` builds from the same search. */
+export function logSearchListOptions(search: LogSearch): ListLogsOptions {
+  const { filters } = search
+  return {
+    profileId: filters.profile,
+    endpoint: filters.endpoint,
+    scenario: filters.scenario,
+    status: filters.status,
+    method: filters.method,
+    system: filters.system,
+    logIdQuery: filters.log,
+    traceId: filters.trace,
+    key: search.scopedKey?.key ?? filters.key,
+    keyNamespace: search.scopedKey?.namespace,
+    errorsOnly: filters.is === 'error',
+    kind: filters.is && filters.is !== 'error' ? filters.is : undefined,
+    text: search.text || undefined,
+  }
 }

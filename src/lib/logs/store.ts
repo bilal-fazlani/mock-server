@@ -338,6 +338,17 @@ export async function getLogEntry(db: Db, logId: string): Promise<LogEntry | nul
   return db.collection<LogEntry>('requestLogs').findOne({ logId }, { projection: { _id: 0 } })
 }
 
+/**
+ * Deletes the entries a listing with `options` would return — the same filter,
+ * so a search and its delete can never disagree. Returns how many went.
+ */
+export async function deleteLogEntries(db: Db, options: ListLogsOptions): Promise<number> {
+  const collection = db.collection<LogEntry>('requestLogs')
+  const { sinceId: _since, beforeId: _before, limit: _limit, ...filters } = options
+  const result = await collection.deleteMany(await buildLogFilter(collection, filters))
+  return result.deletedCount
+}
+
 export async function clearLogs(db: Db, profileId?: string): Promise<void> {
   await db
     .collection<LogEntry>('requestLogs')

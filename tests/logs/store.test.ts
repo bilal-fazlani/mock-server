@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   clearLogs,
   countLogEntries,
+  deleteLogEntries,
   getLogEntry,
   insertLogEntry,
   listLogEntries,
@@ -369,6 +370,16 @@ describe('log store', () => {
   it('caps results at the limit', async () => {
     for (let i = 0; i < 5; i++) await insertLogEntry(db, entry())
     expect(await listLogEntries(db, { limit: 3 })).toHaveLength(3)
+  })
+
+  it('deletes exactly the entries a search lists, and reports how many', async () => {
+    await insertLogEntry(db, entry({ logId: 'lg_ok', response: { status: 200, headers: {}, body: {}, truncated: false } }))
+    await insertLogEntry(db, entry({ logId: 'lg_bad', response: { status: 404, headers: {}, body: {}, truncated: false } }))
+    await insertLogEntry(db, entry({ logId: 'lg_other', profileId: 'c2', response: { status: 404, headers: {}, body: {}, truncated: false } }))
+    expect(await deleteLogEntries(db, { status: '4xx', profileId: 'c1', limit: 1, sinceId: 'lg_ok' })).toBe(1)
+    expect((await listLogSummaries(db, {})).map((e) => e.logId).sort()).toEqual(['lg_ok', 'lg_other'])
+    expect(await deleteLogEntries(db, {})).toBe(2)
+    expect(await listLogSummaries(db, {})).toEqual([])
   })
 
   it('clears all logs or a single profile’s logs', async () => {
