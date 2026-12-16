@@ -1141,7 +1141,7 @@
           },
           "profileChanges": {
             "type": "array",
-            "description": "Set on `profile_saved` entries: what the save changed. A save that changes nothing writes no entry. Absent on entries written by servers that did not record changes.",
+            "description": "Set on `profile_saved` entries: what the save changed. A save that changes nothing writes no entry, unless it created the profile. Absent on entries written by servers that did not record changes.",
             "items": { "$ref": "#/components/schemas/ProfileChange" }
           },
           "profileCreated": {

@@ -16,8 +16,8 @@ export async function writeAdminLog(
   details: { endpoint?: string; changes?: ProfileChange[]; created?: boolean } = {},
 ): Promise<void> {
   const { endpoint, changes, created } = details
-  // A save that changed nothing is not worth a line in the log.
-  if (adminAction === 'profile_saved' && changes?.length === 0) return
+  // A save that changed nothing is not worth a line in the log; creating a profile always is.
+  if (adminAction === 'profile_saved' && changes?.length === 0 && !created) return
   try {
     await insertLogEntry(db, {
       logId: newLogId(),
