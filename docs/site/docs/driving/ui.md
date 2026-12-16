@@ -183,7 +183,8 @@ header shows when the profile was created and modified, and when it expires if
 it has an expiry. The page also carries a copy-the-profile-ID button, a
 **Recent activity** card (that profile's slice of the
 [request log](request-logs.md)), and **Delete profile**, which cascades to the
-profile's mappings, sequence progress, resolver history, and logs.
+profile's mappings, sequence progress, resolver history, and logs. It asks first,
+in a dialog that lists what goes with the profile.
 
 ## Global mocks (`/global-mocks`)
 
