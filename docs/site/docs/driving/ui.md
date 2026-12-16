@@ -240,7 +240,9 @@ the browsable form of `GET /api/catalog`.
 ## Logs (`/logs`)
 
 The live request log: every request the server received, newest first and
-streaming in at the top, as one table. Each row reads across fixed columns:
+streaming in at the top, as one table. On a wide monitor the page grows to
+1920px across, where the other pages stop at 1280px. Each row reads across
+fixed columns:
 
 | Column | Shows |
 | --- | --- |
@@ -251,14 +253,14 @@ streaming in at the top, as one table. Each row reads across fixed columns:
 | System | The catalog system that received it, shown only when the catalog has more than one |
 | Endpoint · outcome | The matched endpoint and the scenario it served (`Create Order · Accepted`), or the error in red (`Create Order · mapping conflict`) |
 | Profile | The resolved profile, struck through when no such profile exists. Hover for a link to the profile |
-| Took | How long the request took, end to end |
 
 A row that ended in an error has a red bar down its left edge. Saving a profile
 or resetting its progress adds an **admin** row (`ADMIN · profile saved`) to the
 same table, with no status or path. **Live** in the toolbar pauses and resumes
 the stream, and the `⋯` menu beside it clears the log, after a confirmation.
 
-Each entry expands to its full decision trace and captured request/response.
+Each entry expands to its full decision trace and captured request/response,
+with how long the request took beside the **Response** heading.
 In an expanded entry, the **profile ID** row shows the resolved profile. When
 the endpoint resolves through a profile key, the key it looked up comes first
 (`order-id ord-42 → customer-123`). The **captured** row shows each key the

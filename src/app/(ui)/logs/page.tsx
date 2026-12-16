@@ -33,7 +33,7 @@ export default async function LogsPage({
     )
     .sort((a, b) => a.displayName.localeCompare(b.displayName))
   return (
-    <main className="grid gap-4">
+    <main className="grid gap-4" data-wide-page>
       <h1>Request logs</h1>
       <LogsView
         initialEntries={entries.map(toLogSummaryView)}

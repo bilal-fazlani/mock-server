@@ -103,7 +103,9 @@ describe('ProfileForm', () => {
 
   it('allows the page shell to grow on wide viewports', () => {
     const html = renderToStaticMarkup(<UiLayout>{null}</UiLayout>)
-    expect(html).toContain('<div class="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16">')
+    expect(html).toContain(
+      '<div class="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16 has-[&gt;[data-wide-page]]:max-w-[1920px]">',
+    )
   })
 
   it('allows endpoint cards and paths to shrink on narrow screens', () => {
