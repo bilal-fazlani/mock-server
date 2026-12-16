@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search } from 'lucide-react'
 import { Input } from '@/app/components/ui/input'
+import { SearchClearButton } from '@/app/components/SearchClearButton'
 import { findProfileByIdAction } from './actions'
 import { PROFILE_QUERY_MAX_LENGTH, profileSearchHref } from './search-query'
 
@@ -84,7 +85,15 @@ export function ProfileSearch({ query }: { query: string }) {
         aria-busy={pending}
         className="bg-card pr-9 pl-8 dark:bg-card"
       />
-      {!value && (
+      {value ? (
+        <SearchClearButton
+          onClear={() => {
+            setValue('')
+            search('')
+            inputRef.current?.focus()
+          }}
+        />
+      ) : (
         <kbd
           className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded border border-border px-1.5 font-mono text-[0.7rem] text-muted-foreground"
           aria-hidden="true"

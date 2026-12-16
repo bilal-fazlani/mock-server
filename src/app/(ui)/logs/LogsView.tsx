@@ -16,6 +16,7 @@ import {
 import type { LogSummaryView } from './types'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
+import { SearchClearButton } from '../../components/SearchClearButton'
 import type { LogLabels } from './labels'
 import {
   invalidLogFilters,
@@ -514,8 +515,17 @@ function LogSearchBox({
             setOpen(false)
           }
         }}
-        className="h-9 bg-card pl-8 font-mono text-[0.82rem] dark:bg-card"
+        className="h-9 bg-card pr-9 pl-8 font-mono text-[0.82rem] dark:bg-card"
       />
+      {value && (
+        <SearchClearButton
+          onClear={() => {
+            onSubmit('')
+            setOpen(false)
+            inputRef.current?.focus()
+          }}
+        />
+      )}
       {suggestions.length > 0 && (
         <div className={comboMenuClass} role="listbox">
           {suggestions.map((s, i) => (
