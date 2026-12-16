@@ -261,7 +261,14 @@ the stream, and the `⋯` menu beside it clears the log, after a confirmation.
 
 Each entry expands to its full decision trace and captured request/response,
 with how long the request took beside the **Response** heading.
-In an expanded entry, the **profile ID** row shows the resolved profile. When
+In an expanded entry, the **scenario** row names what was served and, after
+it, why: *profile's pick*, *sequence step 2 of 3, call 4*, *default, nothing
+picked*, *global mock*, or the `UNMOCKED_USERS` / `UNMATCHED_ENDPOINTS` setting
+that decided it. Hover the reason for the full explanation. **Change** beside it
+opens where that pick is made: the profile, or **Global mocks**. For the two
+settings, **See setting** opens the **Environment** page. A scenario chosen by a
+[resolver](../building/dynamic.md) reads `resolver → scenario`. The
+**profile ID** row shows the resolved profile. When
 the endpoint resolves through a profile key, the key it looked up comes first
 (`order-id ord-42 → customer-123`). The **captured** row shows each key the
 request stored. Hover a pill for the selector that produced its value.
