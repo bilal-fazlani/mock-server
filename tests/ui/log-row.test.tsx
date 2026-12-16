@@ -188,7 +188,7 @@ describe('LogRow', () => {
     expect(html).toContain('default → hold')
   })
 
-  it('shows a resolver row in the expanded detail trace table', () => {
+  it('folds a resolver into the Scenario row instead of a row of its own', () => {
     const full = entry({
       trace: {
         scenario: 'hold',
@@ -199,8 +199,9 @@ describe('LogRow', () => {
     const html = renderToStaticMarkup(
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
-    expect(html).toMatch(/<dt[^>]*>resolver<\/dt>/)
-    expect(html).toContain('default → hold')
+    expect(html).not.toMatch(/<dt[^>]*>resolver<\/dt>/)
+    expect(html).toMatch(/<dt[^>]*>scenario<\/dt>/)
+    expect(html).toContain('>default → hold</span>')
   })
 
   it('falls back to the scenario slug when no label is available', () => {
@@ -297,18 +298,14 @@ describe('LogRow', () => {
       />,
     )
     expect(html).toContain('$.accountID')
-    expect(html).toContain('Failure')
-    expect(countOccurrences(html, 'Failure')).toBe(1)
-    expect(html).toContain('Sequence')
-    expect(html).toContain('This profile uses a scenario sequence; this request served the shown step.')
-    expect(html).not.toContain('>sequence<')
+    // Once in the collapsed row's outcome, once on the expanded Scenario row.
+    expect(countOccurrences(html, '>Failure<')).toBe(2)
+    expect(html).toContain('>sequence step 2 of 3, call 2</span>')
+    expect(html).toContain(
+      'title="This profile uses a scenario sequence: each call serves the next step, and the last step repeats."',
+    )
     expect(html).not.toContain('<dt>source</dt>')
-    // profile-id row shares space with the source explainer on the same line
-    expect(html).toContain('flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2')
-    expect(html).toContain('ml-auto max-w-[min(440px,100%)] items-end text-right')
-    expect(html).toContain('text-[0.75rem] font-medium leading-[1.35] text-muted-foreground')
     expect(html).not.toContain('role="tooltip"')
-    expect(html).toContain('2/3')
     expect(html).not.toContain('<dt>duration</dt>')
     expect(html).toContain('font-mono text-[0.72rem] font-[650] normal-case tracking-normal text-secondary-foreground')
     expect(html).toContain('12 ms')
@@ -325,7 +322,6 @@ describe('LogRow', () => {
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
     expect(direct).toMatch(/<dt[^>]*>profile id<\/dt>/)
-    expect(direct).toMatch(/<dt class="[^"]*\bmin-h-7\b[^"]*\bself-start\b[^"]*">profile id<\/dt>/)
     const profileIdRow = direct.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
     expect(profileIdRow).toContain('title="$.accountID"')
     expect(profileIdRow).not.toContain('>$.accountID</code>')
@@ -387,61 +383,59 @@ describe('LogRow', () => {
     expect(profileIdRow).toContain('customer-123')
   })
 
-  it('renders friendly source labels for every scenario source', () => {
-    const sources: Array<{
-      source: NonNullable<LogEntryView['trace']['scenarioSource']>
-      label: string
-      tooltip: string
+  it('names the scenario on a Scenario row, with a short reason and where to change it', () => {
+    const direct = { selector: '$.accountID', value: 'customer-123', via: 'direct' } as const
+    const cases: Array<{
+      trace: LogEntryView['trace']
+      profileId?: string
+      reason: string
+      change: string | null
     }> = [
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'pin' }, reason: 'profile&#x27;s pick', change: '/profiles/customer-123' },
       {
-        source: 'pin',
-        label: 'Profile pick',
-        tooltip: 'This profile explicitly selects this scenario for the endpoint.',
+        trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'sequence', sequence: { step: 2, of: 3, served: 4 } },
+        reason: 'sequence step 2 of 3, call 4',
+        change: '/profiles/customer-123',
       },
-      {
-        source: 'sequence',
-        label: 'Sequence',
-        tooltip: 'This profile uses a scenario sequence; this request served the shown step.',
-      },
-      {
-        source: 'implicit',
-        label: 'Default fallback',
-        tooltip: 'No choice was set, so the runtime used the implicit scenario.',
-      },
-      {
-        source: 'global',
-        label: 'Global mock',
-        tooltip: 'A global mock setting selected this scenario for the endpoint.',
-      },
-      {
-        source: 'unmocked_policy',
-        label: 'Unmocked user policy',
-        tooltip: 'The profile was not found, so UNMOCKED_USERS chose this scenario.',
-      },
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'implicit' }, reason: 'default, nothing picked', change: '/profiles/customer-123' },
+      { trace: { scenario: 'failure', scenarioSource: 'implicit' }, profileId: undefined, reason: 'default, no global pick', change: '/global-mocks' },
+      { trace: { scenario: 'failure', scenarioSource: 'global' }, profileId: undefined, reason: 'global mock', change: '/global-mocks' },
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'unmocked_policy' }, reason: 'no such profile, UNMOCKED_USERS', change: '/environment' },
     ]
-
-    for (const { source, label, tooltip } of sources) {
-      const full = entry({
-        trace: { scenario: 'default', scenarioSource: source },
-      })
+    for (const { trace, reason, change, ...rest } of cases) {
+      const full = entry({ trace, ...('profileId' in rest ? { profileId: rest.profileId } : {}) })
       const html = renderToStaticMarkup(
-        <LogRow entry={full} defaultExpanded initialDetail={full} />,
+        <LogRow
+          entry={full}
+          scenarioLabels={{ 'hello-system/hello_world/failure': 'Failure' }}
+          defaultExpanded
+          initialDetail={full}
+        />,
       )
-      expect(html).toContain(label)
-      expect(html).toContain(tooltip)
-      expect(html).toContain('text-[0.8rem] font-bold text-secondary-foreground')
-      expect(html).toContain('text-[0.75rem] font-medium leading-[1.35] text-muted-foreground')
-      expect(html).not.toContain('<dt>source</dt>')
-      // no profile-resolution row present, so the source explainer spans the full width alone
-      expect(html).toContain('col-span-full flex min-w-0 flex-wrap items-center justify-end gap-1.5')
-      expect(html).not.toContain('sourceChip')
-      expect(html).not.toContain('sourceHelp')
-      expect(html).not.toContain('sourceHelpIcon')
-      expect(html).not.toContain('sourcePopover')
-      expect(html).not.toContain('role="tooltip"')
-      expect(html).not.toContain(`title="${tooltip}"`)
-      expect(html).not.toContain(`>${source}<`)
+      expect(html).toMatch(/<dt[^>]*>scenario<\/dt>/)
+      expect(html).toContain('>Failure</span>')
+      expect(html).toContain(`>${reason}</span>`)
+      if (change) expect(html).toContain(`href="${change}"`)
+      expect(html).not.toContain('Profile pick')
+      expect(html).not.toContain('justify-end')
     }
+  })
+
+  it('shows an unmatched request as forwarded, with the setting that decided it', () => {
+    const full = entry({ endpoint: undefined, profileId: undefined, trace: { scenarioSource: 'unmatched_policy' } })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).toContain('>Passthrough</span>')
+    expect(html).toContain('>no endpoint matched, UNMATCHED_ENDPOINTS</span>')
+    expect(html).toContain('href="/environment"')
+  })
+
+  it('offers no change link for a profile that does not exist', () => {
+    const full = entry({
+      trace: { profileResolution: { selector: '$.id', value: 'ghost', via: 'direct' }, scenario: 'default', scenarioSource: 'unmocked_policy' },
+      profileId: 'ghost',
+    })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).not.toContain('href="/profiles/ghost"')
   })
 
   it('renders captured profile keys as a key/value pill with the selector in its tooltip', () => {

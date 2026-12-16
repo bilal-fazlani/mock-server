@@ -342,6 +342,7 @@ export function LogRow({
             copied={copied}
             setCopied={setCopied}
             captureSelectorLabels={captureSelectorLabels}
+            scenarioLabels={scenarioLabels}
             port={entry.system ? systemPorts[entry.system] : undefined}
           />
         ) : (
@@ -365,6 +366,7 @@ function LogDetail({
   copied,
   setCopied,
   captureSelectorLabels,
+  scenarioLabels,
   port,
 }: {
   entry: LogEntryView
@@ -372,10 +374,11 @@ function LogDetail({
   copied: boolean
   setCopied: (v: boolean) => void
   captureSelectorLabels: Record<string, string>
+  scenarioLabels: Record<string, string>
   port: number | undefined
 }) {
   const trace = entry.trace
-  const sourceView = trace.scenarioSource ? scenarioSourceView(trace.scenarioSource) : null
+  const scenario = scenarioView(entry, scenarioLabels)
   const timing = timingView(entry)
   const metaTiming = entry.response ? null : timing
   const captureSelector = (namespace: string) =>
@@ -388,8 +391,7 @@ function LogDetail({
   const hasTraceMeta =
     trace.upstream ||
     trace.profileResolution ||
-    sourceView ||
-    trace.resolver ||
+    scenario ||
     metaTiming ||
     trace.captures?.length
   return (
@@ -422,39 +424,39 @@ function LogDetail({
           )}
           {trace.profileResolution && (
             <>
-              {/* The source info beside the pills can make the row taller than they are. */}
-              <dt className={`flex min-h-7 items-center self-start ${traceMetaDtTextClass}`}>profile id</dt>
-              <dd
-                className={
-                  sourceView
-                    ? 'm-0 flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-2'
-                    : 'm-0 flex min-w-0 flex-wrap items-center gap-1.5'
-                }
-              >
+              <dt className={traceMetaDtClass}>profile id</dt>
+              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
                 <ProfileResolutionValue
                   resolution={trace.profileResolution}
                   profileId={entry.profileId}
                   missing={profileWasMissing(entry)}
                 />
-                {sourceView && <SourceInfo view={sourceView} sequence={trace.sequence} align="end" />}
               </dd>
             </>
           )}
-          {sourceView && !trace.profileResolution && (
+          {scenario && (
             <>
-              <dt className="hidden" aria-hidden="true" />
-              <dd className="m-0 col-span-full flex min-w-0 flex-wrap items-center justify-end gap-1.5">
-                <SourceInfo view={sourceView} sequence={trace.sequence} align="end" />
-              </dd>
-            </>
-          )}
-          {trace.resolver && (
-            <>
-              <dt className={traceMetaDtClass}>resolver</dt>
-              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className="text-secondary-foreground [overflow-wrap:anywhere]">
-                  {trace.resolver.slug} → {trace.resolver.returned}
+              <dt className={traceMetaDtClass}>scenario</dt>
+              <dd className="m-0 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="font-medium text-foreground [overflow-wrap:anywhere]">{scenario.name}</span>
+                <span className="text-muted-foreground/60" aria-hidden="true">
+                  ·
                 </span>
+                <span
+                  className="text-secondary-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2"
+                  title={scenario.explanation}
+                >
+                  {scenario.reason}
+                </span>
+                {scenario.change && (
+                  <Link
+                    href={scenario.change.href}
+                    className="ml-1 inline-flex items-center gap-0.5 text-[0.75rem] text-muted-foreground hover:text-foreground"
+                  >
+                    {scenario.change.label}
+                    <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </Link>
+                )}
               </dd>
             </>
           )}
@@ -538,30 +540,6 @@ function LogDetail({
 
 const traceMetaDtTextClass = 'text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground'
 const traceMetaDtClass = `self-center ${traceMetaDtTextClass}`
-
-function SourceInfo({
-  view,
-  sequence,
-  align = 'start',
-}: {
-  view: { label: string; tooltip: string }
-  sequence?: NonNullable<LogEntryView['trace']['sequence']>
-  align?: 'start' | 'end'
-}) {
-  return (
-    <span
-      className={`inline-flex min-w-0 flex-col gap-0.5 text-secondary-foreground ${
-        align === 'end' ? 'ml-auto max-w-[min(440px,100%)] items-end text-right' : 'items-start'
-      }`}
-    >
-      <span className="text-[0.8rem] font-bold text-secondary-foreground">{view.label}</span>
-      <span className="text-[0.75rem] font-medium leading-[1.35] text-muted-foreground">
-        {view.tooltip}
-        {sequence && ` Step ${sequence.step}/${sequence.of} · call ${sequence.served}.`}
-      </span>
-    </span>
-  )
-}
 
 function CapturedKeyPill({
   namespace,
@@ -890,37 +868,89 @@ function upstreamBaseUrl(url: string): string {
   }
 }
 
-type ScenarioSource = NonNullable<LogEntryView['trace']['scenarioSource']>
-
-const scenarioSourceViews: Record<ScenarioSource, { label: string; tooltip: string }> = {
-  pin: {
-    label: 'Profile pick',
-    tooltip: 'This profile explicitly selects this scenario for the endpoint.',
-  },
-  sequence: {
-    label: 'Sequence',
-    tooltip: 'This profile uses a scenario sequence; this request served the shown step.',
-  },
-  implicit: {
-    label: 'Default fallback',
-    tooltip: 'No choice was set, so the runtime used the implicit scenario.',
-  },
-  global: {
-    label: 'Global mock',
-    tooltip: 'A global mock setting selected this scenario for the endpoint.',
-  },
-  unmocked_policy: {
-    label: 'Unmocked user policy',
-    tooltip: 'The profile was not found, so UNMOCKED_USERS chose this scenario.',
-  },
-  unmatched_policy: {
-    label: 'Unmatched endpoint policy',
-    tooltip: 'No endpoint matched, so UNMATCHED_ENDPOINTS forwarded the request to the real system.',
-  },
+interface ScenarioView {
+  name: string
+  /** Why this scenario, in a few words. */
+  reason: string
+  /** The same, as a full sentence for the tooltip. */
+  explanation: string
+  /** Where the pick that chose it can be changed or read. */
+  change?: { href: string; label: string }
 }
 
-function scenarioSourceView(source: ScenarioSource): { label: string; tooltip: string } {
-  return scenarioSourceViews[source]
+/** What the request served and why, or null when no scenario was chosen. */
+function scenarioView(entry: LogEntryView, scenarioLabels: Record<string, string>): ScenarioView | null {
+  const { trace } = entry
+  if (!trace.scenarioSource) return null
+  // An unmatched request is forwarded without a scenario ever being chosen.
+  if (!trace.scenario && trace.scenarioSource !== 'unmatched_policy') return null
+  const label =
+    !trace.scenario || trace.scenario === 'real'
+      ? 'Passthrough'
+      : entry.system && entry.endpoint
+        ? (scenarioLabels[scenarioLabelKey(entry.system, entry.endpoint, trace.scenario)] ?? trace.scenario)
+        : trace.scenario
+  const name = trace.resolver ? `${trace.resolver.slug} → ${label}` : label
+  const profilePage =
+    entry.profileId && !profileWasMissing(entry)
+      ? { href: `/profiles/${encodeURIComponent(entry.profileId)}`, label: 'Change' }
+      : undefined
+  const globalMocks = { href: '/global-mocks', label: 'Change' }
+  const environment = { href: '/environment', label: 'See setting' }
+  switch (trace.scenarioSource) {
+    case 'pin':
+      return {
+        name,
+        reason: "profile's pick",
+        explanation: 'This profile explicitly selects this scenario for the endpoint.',
+        change: profilePage,
+      }
+    case 'sequence': {
+      const step = trace.sequence
+      return {
+        name,
+        reason: step ? `sequence step ${step.step} of ${step.of}, call ${step.served}` : 'sequence',
+        explanation:
+          'This profile uses a scenario sequence: each call serves the next step, and the last step repeats.',
+        change: profilePage,
+      }
+    }
+    case 'implicit':
+      return trace.profileResolution
+        ? {
+            name,
+            reason: 'default, nothing picked',
+            explanation: "This profile doesn't pick a scenario for this endpoint, so the default served.",
+            change: profilePage,
+          }
+        : {
+            name,
+            reason: 'default, no global pick',
+            explanation: 'No global mock is set for this endpoint, so the default served.',
+            change: globalMocks,
+          }
+    case 'global':
+      return {
+        name,
+        reason: 'global mock',
+        explanation: 'The global mock set for this endpoint chose this scenario.',
+        change: globalMocks,
+      }
+    case 'unmocked_policy':
+      return {
+        name,
+        reason: 'no such profile, UNMOCKED_USERS',
+        explanation: 'No profile has this ID, so the UNMOCKED_USERS setting chose what to serve.',
+        change: environment,
+      }
+    case 'unmatched_policy':
+      return {
+        name,
+        reason: 'no endpoint matched, UNMATCHED_ENDPOINTS',
+        explanation: 'No endpoint matched, so the UNMATCHED_ENDPOINTS setting forwarded the request to the real system.',
+        change: environment,
+      }
+  }
 }
 
 function timingView(entry: LogEntryView): { label: 'duration' | 'timing'; value: string } | null {
