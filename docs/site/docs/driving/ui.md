@@ -227,6 +227,13 @@ request for the endpoint, addressed to the system's port on the host you're
 browsing — including a placeholder `authorization` header when
 the endpoint is profiled by a [Bearer selector](../building/profiles.md).
 
+Above the scenarios, the endpoint's **profile** row shows its
+`profileIdSelector`. An endpoint that finds its profile through a [profile
+key](../building/profiles.md#profile-key-mappings) shows a **profile via** row
+instead, reading `order-id from path orderId`: the namespace it looks up, then
+the selector that extracts the key. Each `captureProfileKeys` entry reads the
+same way on the **captures** row (`order-id from $.orderId`).
+
 Use it to answer "what can I even pick?" without reading catalog files — it is
 the browsable form of `GET /api/catalog`.
 
@@ -235,6 +242,10 @@ the browsable form of `GET /api/catalog`.
 The live request log: every request the server received, streaming in at the
 top, filterable by profile, endpoint, errors-only, or a specific log ID, with
 each entry expanding to its full decision trace and captured request/response.
+In an expanded entry, the **profile ID** row shows the resolved profile. When
+the endpoint resolves through a profile key, the key it looked up comes first
+(`order-id ord-42 → customer-123`). The **captured** row shows each key the
+request stored. Hover a pill for the selector that produced its value.
 What a log entry records — and how `x-mock-log-id` response headers let a
 failing test jump straight to its own trace — is covered in
 [Request logs](request-logs.md) — including how each row's
