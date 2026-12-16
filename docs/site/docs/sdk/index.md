@@ -108,7 +108,7 @@ above it, so a test suite declares exactly one — the highest it needs.
 
 | Requirement | Version |
 | --- | --- |
-| Mock server | **0.19.0 or newer**, from SDK **5.0.0** — the 4.x line needs **0.17.x or 0.18.x**, the 3.x line **0.16.x**, and the 2.x line **0.7.0 to 0.15.x**. 0.19.0 is the release that moved the control API from `/ui/api` to `/api`, which SDK 5 calls, so an older server answers every call with `404`. That is a floor, not a recommendation: pin the image to a current [release](https://github.com/bilal-fazlani/mock-server/releases), which is what every `withTag` example on these pages does. |
+| Mock server | **0.19.0 or newer**, from SDK **5.0.0** — the 4.x line needs **0.17.x or 0.18.x**, the 3.x line **0.16.x**, and the 2.x line **0.7.0 to 0.15.x**. 0.19.0 is the release that moved the control API from `/ui/api` to `/api`, which SDK 5 and later call, so an older server answers every call with `404`. SDK **6**'s [log search filters](testcontainers-client.md#request-logs) and [recorded profile changes](testcontainers-client.md#what-a-profile-save-changed) need **0.22.0 or newer**; on an older server the filters are ignored and no changes are recorded. That is a floor, not a recommendation: pin the image to a current [release](https://github.com/bilal-fazlani/mock-server/releases), which is what every `withTag` example on these pages does. |
 | Java | **21 (LTS) or newer**, from SDK **2.0.0** — the earlier 1.x line runs on **Java 17**. |
 | JUnit | Jupiter 6.x (the SDK brings `junit-jupiter-api` with it) |
 | Spring Boot | **4.1.0**, for `mock-server-spring-boot-test` only — the exact release the module is compiled and tested against, not a range across 4.x |
