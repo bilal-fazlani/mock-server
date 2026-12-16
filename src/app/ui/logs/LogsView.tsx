@@ -401,29 +401,7 @@ function suggestionsFor(value: string, options: LogFilterOptions): Suggestion[] 
   }
   const key = token.slice(0, colon).toLowerCase()
   const partial = token.slice(colon + 1).toLowerCase()
-  const values: Array<{ value: string; hint?: string }> =
-    key === 'status'
-      ? ['2xx', '3xx', '4xx', '5xx'].map((v) => ({ value: v }))
-      : key === 'method'
-        ? ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((v) => ({ value: v }))
-        : key === 'is'
-          ? LOG_SEARCH_IS_VALUES.map((v) => ({ value: v }))
-          : key === 'endpoint'
-            ? options.endpoints.map((e) => ({
-                value: e.name,
-                hint: `${e.method} ${e.path}`,
-              }))
-            : key === 'profile'
-              ? options.profiles.map((p) => ({
-                  value: p.profileId,
-                  hint: p.displayName,
-                }))
-              : key === 'system'
-                ? Object.entries(options.systemLabels ?? {}).map(([slug, label]) => ({
-                    value: slug,
-                    hint: label,
-                  }))
-                : []
+  const values = valueSuggestions(key, options, before)
   return values
     .filter(
       (v) => v.value.toLowerCase().includes(partial) || (v.hint?.toLowerCase().includes(partial) ?? false),
@@ -436,10 +414,54 @@ function suggestionsFor(value: string, options: LogFilterOptions): Suggestion[] 
     }))
 }
 
+/** Known values for one filter, for the suggestion list. */
+function valueSuggestions(
+  key: string,
+  options: LogFilterOptions,
+  before: string,
+): Array<{ value: string; hint?: string }> {
+  switch (key) {
+    case 'status':
+      return ['2xx', '3xx', '4xx', '5xx'].map((value) => ({ value }))
+    case 'method':
+      return ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((value) => ({ value }))
+    case 'is':
+      return LOG_SEARCH_IS_VALUES.map((value) => ({ value }))
+    case 'scenario':
+      return scenarioSuggestions(options.scenarioLabels ?? {}, parseLogSearch(before).filters.endpoint)
+    case 'endpoint':
+      return options.endpoints.map((e) => ({ value: e.name, hint: `${e.method} ${e.path}` }))
+    case 'profile':
+      return options.profiles.map((p) => ({ value: p.profileId, hint: p.displayName }))
+    case 'system':
+      return Object.entries(options.systemLabels ?? {}).map(([value, hint]) => ({ value, hint }))
+    default:
+      return []
+  }
+}
+
+/**
+ * Scenario slugs with the names they go by, narrowed to one endpoint's when the
+ * search already names one. A slug like `default` repeats across endpoints.
+ */
+function scenarioSuggestions(
+  scenarioLabels: Record<string, string>,
+  endpoint: string | undefined,
+): Array<{ value: string; hint?: string }> {
+  const names = new Map<string, Set<string>>([['passthrough', new Set(['Passthrough'])]])
+  for (const [key, label] of Object.entries(scenarioLabels)) {
+    const [, endpointSlug, slug] = key.split('/')
+    if (endpoint && endpointSlug !== endpoint) continue
+    names.set(slug, (names.get(slug) ?? new Set()).add(label))
+  }
+  return [...names].map(([value, labels]) => ({ value, hint: [...labels].join(', ') }))
+}
+
 const KEY_HINTS: Record<LogSearchKey, string> = {
   status: '404, 4xx',
   method: 'GET, POST',
   endpoint: 'an endpoint',
+  scenario: 'the scenario that served it',
   profile: 'a profile ID',
   key: 'a captured or looked-up key, like ord-42',
   system: 'a system',

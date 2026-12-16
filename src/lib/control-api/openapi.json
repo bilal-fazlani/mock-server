@@ -415,6 +415,14 @@
             "example": "ord-42"
           },
           {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries served by this scenario slug. Slugs repeat across endpoints, so pair it with `endpoint` to mean one endpoint's scenario. `passthrough` is accepted for `real`.",
+            "schema": { "type": "string" },
+            "example": "failure"
+          },
+          {
             "name": "key",
             "in": "query",
             "required": false,

@@ -128,6 +128,8 @@ export interface ListLogsOptions {
   system?: string
   /** `unmatched`: requests no endpoint matched. `admin`: admin actions only. Anything else matches nothing. */
   kind?: string
+  /** The scenario slug that served the request; `passthrough` is accepted for `real`. */
+  scenario?: string
   /** Exact match on a profile key the request captured or was resolved through. */
   key?: string
   /** Narrows `key` to one profile-key namespace. */
@@ -225,6 +227,9 @@ async function buildLogFilter(
   if (options.kind === 'unmatched') {
     filter.kind = 'request'
     and.push({ endpoint: null })
+  }
+  if (options.scenario) {
+    filter['trace.scenario'] = options.scenario === 'passthrough' ? 'real' : options.scenario
   }
   if (options.key) {
     const namespace = options.keyNamespace

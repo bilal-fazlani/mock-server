@@ -247,6 +247,15 @@ describe('log store', () => {
       expect(await ids({ text: 'ord.42' })).toEqual([])
     })
 
+    it('narrows by the scenario that served the request, reading passthrough as real', async () => {
+      await insertLogEntry(db, entry({ logId: 'lg_real', trace: { scenario: 'real', scenarioSource: 'pin' } }))
+      await insertLogEntry(db, entry({ logId: 'lg_frozen', trace: { scenario: 'frozen', scenarioSource: 'pin' } }))
+      expect(await ids({ scenario: 'frozen' })).toEqual(['lg_frozen'])
+      expect(await ids({ scenario: 'passthrough' })).toEqual(['lg_real'])
+      expect(await ids({ scenario: 'real' })).toEqual(['lg_real'])
+      expect(await ids({ scenario: 'nope' })).toEqual([])
+    })
+
     it('matches a profile key exactly, in any namespace or in one', async () => {
       expect(await ids({ key: 'ord-42' })).toEqual(['lg_lookup', 'lg_order'])
       expect(await ids({ key: 'ord-4' })).toEqual([])

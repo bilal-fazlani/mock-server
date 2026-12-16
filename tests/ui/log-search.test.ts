@@ -32,13 +32,14 @@ describe('parseLogSearch', () => {
 describe('logSearchApiParams', () => {
   it('maps each filter onto its /api/logs parameter', () => {
     const params = logSearchApiParams(
-      parseLogSearch('status:4xx method:POST profile:a endpoint:e system:s log:lg_1 trace:t key:k is:unmatched hi'),
+      parseLogSearch('status:4xx method:POST profile:a endpoint:e scenario:failure system:s log:lg_1 trace:t key:k is:unmatched hi'),
     )
     expect(Object.fromEntries(params)).toEqual({
       status: '4xx',
       method: 'POST',
       profile: 'a',
       endpoint: 'e',
+      scenario: 'failure',
       system: 's',
       logId: 'lg_1',
       traceId: 't',

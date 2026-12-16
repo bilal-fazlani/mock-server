@@ -139,7 +139,7 @@ describe('GET /ui/api/logs', () => {
   it('passes the search filters through to the store unchanged', async () => {
     await listRoute.GET(
       new Request(
-        'http://x/api/logs?status=4xx&method=POST&system=hello-system&kind=unmatched&text=%20orders%20&key=ord-42&namespace=order-id',
+        'http://x/api/logs?status=4xx&method=POST&system=hello-system&kind=unmatched&text=%20orders%20&scenario=failure&key=ord-42&namespace=order-id',
       ),
     )
 
@@ -151,6 +151,7 @@ describe('GET /ui/api/logs', () => {
         system: 'hello-system',
         kind: 'unmatched',
         text: 'orders',
+        scenario: 'failure',
         key: 'ord-42',
         keyNamespace: 'order-id',
       }),

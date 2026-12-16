@@ -53,6 +53,7 @@ function logListOptions(search: LogSearch): ListLogsOptions {
   return {
     profileId: filters.profile,
     endpoint: filters.endpoint,
+    scenario: filters.scenario,
     status: filters.status,
     method: filters.method,
     system: filters.system,
