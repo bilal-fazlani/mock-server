@@ -61,6 +61,12 @@ describe('writeAdminLog', () => {
     expect(await listLogSummaries(db, {})).toEqual([])
   })
 
+  it('still logs creating a profile that sets nothing beyond the defaults', async () => {
+    await writeAdminLog(db, 'p1', 'profile_saved', { changes: [], created: true })
+    const [entry] = await listLogSummaries(db, {})
+    expect(entry.trace).toEqual({ adminAction: 'profile_saved', profileChanges: [], profileCreated: true })
+  })
+
   it('omits adminEndpoint when not provided', async () => {
     await writeAdminLog(db, 'p2', 'profile_saved')
     const entries = await listLogSummaries(db, {})

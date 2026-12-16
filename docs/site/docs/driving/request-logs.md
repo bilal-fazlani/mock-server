@@ -23,7 +23,7 @@ the same stream as admin events. A profile save records what it changed under
 (`displayName`, `scenario` or `ttl`), the `endpoint` for a scenario pick, and
 `from` / `to`, either absent when the value wasn't set. A save that created the
 profile also carries `trace.profileCreated: true`. A save that changes nothing
-writes no admin entry.
+writes no admin entry, unless it created the profile.
 
 When the resolved scenario slug is resolver-backed, the trace's `scenario`
 field is overwritten with the *resolved* slug — the resolver's return value,

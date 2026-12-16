@@ -265,7 +265,7 @@ them — the endpoint's method, path and name, then the old pick struck through
 and the new one as its usual coloured chip, with numbered steps for a sequence.
 A save that creates a profile reads `profile created` instead, and expands to
 what it was created with, without the "before" side. A save that changes
-nothing adds no row. Admin rows with nothing more to show — a progress reset,
+nothing adds no row, unless it created the profile. Admin rows with nothing more to show — a progress reset,
 or a save logged before changes were recorded — don't expand; hover one for its
 log ID.
 **Live** in the toolbar pauses and resumes
