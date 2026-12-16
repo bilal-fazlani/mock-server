@@ -268,7 +268,17 @@ nothing adds no row. Admin rows with nothing more to show — a progress reset,
 or a save logged before changes were recorded — don't expand; hover one for its
 log ID.
 **Live** in the toolbar pauses and resumes
-the stream, and the `⋯` menu beside it clears the log, after a confirmation.
+the stream.
+
+The `⋯` menu beside it clears the log, with two choices when there's a search:
+
+- **Clear N entries matching the search** deletes exactly what the search
+  shows. Its confirmation names the search and how many other entries stay.
+- **Clear all logs** deletes every entry, whatever the search, after a
+  stronger red warning that says how many go and that the search doesn't
+  limit it.
+
+Without a search, only **Clear all logs** is offered. Neither can be undone.
 
 Each entry expands to its full decision trace and captured request/response,
 with how long the request took beside the **Response** heading.

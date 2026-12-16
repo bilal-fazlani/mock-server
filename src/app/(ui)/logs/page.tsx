@@ -1,9 +1,9 @@
-import { listLogSummaries, type ListLogsOptions } from '../../../lib/logs/store'
+import { listLogSummaries } from '../../../lib/logs/store'
 import { getDb, listProfiles } from '../../../lib/profiles/store'
 import { getRuntime } from '../../../lib/runtime'
 import { LogsView } from './LogsView'
 import { logLabels } from './labels'
-import { parseLogSearch, type LogSearch } from './search'
+import { logSearchListOptions, parseLogSearch } from './search'
 import { toLogSummaryView } from './types'
 
 export const dynamic = 'force-dynamic'
@@ -19,7 +19,7 @@ export default async function LogsPage({
   const db = await getDb()
   const runtime = getRuntime()
   const [entries, profiles] = await Promise.all([
-    listLogSummaries(db, logListOptions(search)),
+    listLogSummaries(db, logSearchListOptions(search)),
     listProfiles(db, 100),
   ])
   const endpoints = runtime
@@ -46,23 +46,4 @@ export default async function LogsPage({
       />
     </main>
   )
-}
-
-function logListOptions(search: LogSearch): ListLogsOptions {
-  const { filters } = search
-  return {
-    profileId: filters.profile,
-    endpoint: filters.endpoint,
-    scenario: filters.scenario,
-    status: filters.status,
-    method: filters.method,
-    system: filters.system,
-    logIdQuery: filters.log,
-    traceId: filters.trace,
-    key: search.scopedKey?.key ?? filters.key,
-    keyNamespace: search.scopedKey?.namespace,
-    errorsOnly: filters.is === 'error',
-    kind: filters.is && filters.is !== 'error' ? filters.is : undefined,
-    text: search.text || undefined,
-  }
 }

@@ -1,8 +1,8 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Ellipsis, Search, Trash2, TriangleAlert } from 'lucide-react'
-import { clearLogsAction } from './actions'
+import { ArrowUp, Search, TriangleAlert } from 'lucide-react'
+import { ClearLogsMenu } from './ClearLogsMenu'
 import { LogDayDivider, LogRow, LogTableHeader } from './LogRow'
 import {
   appendOlder,
@@ -16,12 +16,6 @@ import {
 import type { LogSummaryView } from './types'
 import { Button } from '../../components/ui/button'
 import { Input } from '../../components/ui/input'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '../../components/ui/dropdown-menu'
 import type { LogLabels } from './labels'
 import {
   invalidLogFilters,
@@ -82,7 +76,6 @@ export function LogsView({
   const [browsing, setBrowsing] = useState(false)
   const [atFloor, setAtFloor] = useState(false)
   const [capped, setCapped] = useState(false)
-  const clearFormRef = useRef<HTMLFormElement>(null)
 
   const zone = useTimeZone()
   const namespaces = options.keyNamespaces ?? NO_NAMESPACES
@@ -244,7 +237,6 @@ export function LogsView({
   }, [])
 
   const showSystem = Object.keys(options.systemLabels ?? {}).length > 1
-  const clearScope = search.filters.profile
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -259,46 +251,16 @@ export function LogsView({
           >
             {paused ? 'Paused' : 'Live'}
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label="More log actions"
-                className="size-8"
-              >
-                <Ellipsis className="size-4" aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                variant="destructive"
-                onSelect={() => {
-                  const what = clearScope ? `every log entry for ${clearScope}` : 'every log entry'
-                  if (window.confirm(`Delete ${what}? This can't be undone.`))
-                    clearFormRef.current?.requestSubmit()
-                }}
-              >
-                <Trash2 className="size-[13px]" aria-hidden="true" />
-                {clearScope ? `Clear logs for ${clearScope}` : 'Clear all logs'}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <form
-            ref={clearFormRef}
-            action={clearLogsAction}
-            className="hidden"
-            onSubmit={() => {
+          <ClearLogsMenu
+            query={applied}
+            onCleared={() => {
               setEntries([])
               setPending([])
               setBrowsing(false)
               setAtFloor(false)
               setCapped(false)
             }}
-          >
-            {clearScope && <input type="hidden" name="profileId" value={clearScope} />}
-          </form>
+          />
         </div>
       </div>
 
