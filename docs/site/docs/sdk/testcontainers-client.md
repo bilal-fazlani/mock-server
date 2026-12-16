@@ -335,6 +335,37 @@ mirror the [API's query parameters](../driving/api.md#request-logs): `profile`,
 server). `logId` matches a prefix and ignores case; `traceId` matches the whole
 value and does not.
 
+The search filters narrow further, the same way the
+[logs page's search](../driving/ui.md#searching-the-log) does:
+
+| Method | Keeps |
+| --- | --- |
+| `status(int)` | One exact status, such as `status(404)` |
+| `statusClass(int)` | One class of status: `statusClass(5)` is every 5xx |
+| `method(String)` | One HTTP method, in any case |
+| `system(String)` | One catalog system, by slug |
+| `kind(LogKind)` | Mock calls (`REQUEST`) or control actions (`ADMIN`) |
+| `unmatchedOnly()` | Requests no endpoint matched |
+| `scenario(String)` | Calls one scenario served. Slugs like `default` repeat across endpoints, so pair it with `endpoint` |
+| `text(String)` | Entries containing the text, ignoring case, in the path, an ID, an error, or a profile key |
+| `profileKey(key)` / `profileKey(namespace, key)` | Entries that captured that exact [profile key](../building/profiles.md#profile-key-mappings), or found their profile through it |
+
+```java
+// The 5xx answers `charge` gave this profile, waiting until two have landed.
+List<LogSummary> failures = client.logs()
+        .profile("customer-123")
+        .endpoint("charge")
+        .statusClass(5)
+        .minCount(2)
+        .waitMs(Duration.ofSeconds(2))
+        .fetch();
+```
+
+Each is checked locally where it can be — a status outside 100–599, a class
+outside 1–5 or a blank string throws `IllegalArgumentException` before anything
+is sent. A server older than **0.22.0** ignores a search filter and returns every
+entry, so pin a current image before relying on them.
+
 `minCount(int)` and `waitMs(Duration)` are not filters, and they are the pair to
 reach for when the call you are asserting on is asynchronous. They leave the rows
 alone and say **when the read is answered**: the server holds the request until
@@ -374,6 +405,36 @@ once fifty have matched.
 
 `logEntry` returns empty when no entry has that ID — normally because it aged out
 of the log's TTL window rather than because the ID was wrong.
+
+#### What a profile save changed
+
+Every profile save the server logs — from a test, the API or the dashboard —
+records what it changed. On an `ADMIN` row, `trace().profileChanges()` lists one
+`ProfileChange` per display name, endpoint pick or expiry that differs, and
+`trace().profileCreated()` says whether the save created the profile.
+`ProfileChange` is a sealed interface, so a `switch` reads each change with its
+real type:
+
+```java
+import com.bilalfazlani.mockserver.client.ProfileChange;
+
+for (LogSummary save : client.logs().profile("customer-123").kind(LogKind.ADMIN).fetch()) {
+    for (ProfileChange change : save.trace().profileChanges()) {
+        switch (change) {
+            case ProfileChange.Scenario s -> System.out.println(s.endpoint() + ": " + s.from() + " -> " + s.to());
+            case ProfileChange.DisplayName n -> System.out.println("name: " + n.from() + " -> " + n.to());
+            case ProfileChange.Ttl t -> System.out.println("expiry: " + t.from() + " -> " + t.to());
+            case ProfileChange.Unrecognized u -> System.out.println("changed " + u.field());
+        }
+    }
+}
+```
+
+An empty `from` or `to` means "not set" on that side: no display name, no pick for
+the endpoint (so it serves its default), or no expiry. A save that created the
+profile has every `from` empty. A save that changed nothing writes no entry, so
+`profileChanges()` is empty only on a creation that set nothing beyond the
+defaults — and on every row that isn't a profile save.
 
 ### Health
 

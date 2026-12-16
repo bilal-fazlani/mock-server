@@ -49,6 +49,10 @@ reason = "compatibility floor: the oldest server SDK 5.0.0 works against, since 
 pattern = '\*\*0\.17\.0 or newer\*\*|server \*\*0\.17\.0'
 reason = "compatibility floor, kept in the SDK 3.x upgrade notes: the oldest server SDK 4.0.0 works against, since 0.17.0 serves each system on its own port; not the newest. The second form is split across a line break on sdk/testcontainers-client.md"
 
+[[exempt]]
+pattern = '\*\*0\.22\.0 or newer\*\*|older than \*\*0\.22\.0\*\*'
+reason = "compatibility floor: the oldest server SDK 6's log search filters and recorded profile changes work against, since 0.22.0 serves contract 3.1.0; not the newest"
+
 # --- Historical facts -----------------------------------------------------
 # "Since X" statements. Rewriting these to the current release inverts their
 # meaning: "safe with virtual threads from 2.1.0" would tell a 2.0.0 user the

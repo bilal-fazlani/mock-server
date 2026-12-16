@@ -162,6 +162,17 @@ guide](junit.md#registering-the-extension).
     JUnit's parallel test execution. `MockServerClient` also implements
     `AutoCloseable` as of 2.0.0.
 
+## Upgrading from SDK 5.x
+
+SDK 6 works against the same servers as SDK 5. It adds the
+[search filters](testcontainers-client.md#request-logs) to `client.logs()` and
+[what a profile save changed](testcontainers-client.md#what-a-profile-save-changed)
+to `LogTrace`, and both need mock server **0.22.0 or newer**: an older server
+ignores the filters and returns every entry, and records no changes on its admin
+rows. The one source change is for code that builds a `LogTrace` itself,
+such as a hand-made row in a unit test: the record gains two components at the
+end, `profileChanges` and `profileCreated`. Reading a trace is unaffected.
+
 ## Upgrading from SDK 4.x
 
 SDK **5.0.0** needs mock server **0.19.0 or newer**, which serves the dashboard
