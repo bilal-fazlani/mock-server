@@ -40,7 +40,7 @@ export async function saveProfile(formData: FormData): Promise<void> {
 
   if (formData.has('profileIds')) {
     await setFlash(await saveProfiles(formData, displayName, endpointScenarios))
-    redirect('/')
+    redirect('/ui')
   }
 
   const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
@@ -49,7 +49,7 @@ export async function saveProfile(formData: FormData): Promise<void> {
   const { created, changes } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
   await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   await setFlash({ kind: 'saved', at: now.getTime(), profileId, created })
-  redirect('/')
+  redirect('/ui')
 }
 
 async function saveProfiles(
@@ -95,7 +95,7 @@ export async function deleteProfileAction(formData: FormData): Promise<void> {
 
   await deleteProfile(await getDb(), profileId)
   await setFlash({ kind: 'deleted', at: Date.now(), profileId })
-  redirect('/')
+  redirect('/ui')
 }
 
 export async function resetScenarioProgressAction(
@@ -109,7 +109,7 @@ export async function resetScenarioProgressAction(
   await resetScenarioProgress(db, profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
   await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
-  revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
+  revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
 }
 
 export async function resetDynamicHistoryAction(
@@ -123,7 +123,7 @@ export async function resetDynamicHistoryAction(
   await resetDynamicHistory(db, 'profile', profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
   await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
-  revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
+  revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
 }
 
 export async function loadMoreProfilesAction(after: unknown, query?: unknown): Promise<ProfileRowsPage> {
@@ -146,5 +146,5 @@ export async function findProfileByIdAction(query: unknown): Promise<string | nu
   const profileId = normalizeProfileQuery(query)
   if (!profileId) return null
   const profile = await getProfile(await getDb(), profileId)
-  return profile ? `/profiles/${encodeURIComponent(profile.profileId)}` : null
+  return profile ? `/ui/profiles/${encodeURIComponent(profile.profileId)}` : null
 }

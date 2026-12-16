@@ -344,7 +344,7 @@ export async function getLogEntry(db: Db, logId: string): Promise<LogEntry | nul
  */
 export async function deleteLogEntries(db: Db, options: ListLogsOptions): Promise<number> {
   const collection = db.collection<LogEntry>('requestLogs')
-  const { sinceId: _since, beforeId: _before, limit: _limit, ...filters } = options
+  const filters = { ...options, sinceId: undefined, beforeId: undefined, limit: undefined }
   const result = await collection.deleteMany(await buildLogFilter(collection, filters))
   return result.deletedCount
 }

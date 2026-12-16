@@ -34,7 +34,7 @@ vi.mock('../../src/lib/runtime', () => ({
 const revalidatePathMock = vi.fn()
 vi.mock('next/cache', () => ({ revalidatePath: (p: string) => revalidatePathMock(p) }))
 
-const { clearLogsAction, countLogsAction } = await import('../../src/app/(ui)/logs/actions')
+const { clearLogsAction, countLogsAction } = await import('../../src/app/ui/logs/actions')
 
 beforeEach(() => {
   countLogEntriesMock.mockReset()
@@ -59,7 +59,7 @@ describe('clearLogsAction', () => {
       key: 'ord-42',
       keyNamespace: 'order-id',
     })
-    expect(revalidatePathMock).toHaveBeenCalledWith('/logs')
+    expect(revalidatePathMock).toHaveBeenCalledWith('/ui/logs')
   })
 
   it('deletes everything for "all", whatever the search says', async () => {

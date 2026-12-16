@@ -5,7 +5,7 @@ import {
   logsHref,
   parseLogSearch,
   withLogSearchFilter,
-} from '../../src/app/(ui)/logs/search'
+} from '../../src/app/ui/logs/search'
 
 describe('parseLogSearch', () => {
   it('splits key:value filters from free text, unquoting quoted values', () => {
@@ -80,7 +80,7 @@ describe('invalidLogFilters', () => {
 
 describe('logsHref', () => {
   it('puts the search in q, and drops it when blank', () => {
-    expect(logsHref(' status:4xx ')).toBe('/logs?q=status%3A4xx')
-    expect(logsHref('  ')).toBe('/logs')
+    expect(logsHref(' status:4xx ')).toBe('/ui/logs?q=status%3A4xx')
+    expect(logsHref('  ')).toBe('/ui/logs')
   })
 })

@@ -98,7 +98,7 @@ export function withLogSearchFilter(
 
 export function logsHref(query: string): string {
   const trimmed = query.trim()
-  return trimmed ? `/logs?q=${encodeURIComponent(trimmed)}` : '/logs'
+  return trimmed ? `/ui/logs?q=${encodeURIComponent(trimmed)}` : '/ui/logs'
 }
 
 /** Why each filter in `search` can never match, for filters whose value isn't valid. */

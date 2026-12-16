@@ -37,7 +37,7 @@ export function RecentActivity({
       // No `include=full`, so the endpoint answers with the summary projection:
       // no request payload, response reduced to `{ status }`. That is all a
       // collapsed LogRow reads — it fetches the full entry itself on expand.
-      fetch(`/api/logs?${params}`)
+      fetch(`/ui/api/logs?${params}`)
         .then((res) => res.json())
         .then((data: { entries: LogSummaryView[] }) => {
           if (data.entries.length === 0) return

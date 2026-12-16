@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
 import type { ProfileChange } from '../../../lib/profiles/changes'
-import { systemOrigin } from '../system-origin'
 import { profileWasMissing } from './profile-presence'
 import { ProfileChanges } from './ProfileChanges'
 import type { LogSearchKey } from './search'
@@ -98,7 +97,6 @@ const filterValueClass =
 export function LogRow({
   entry,
   systemLabels = {},
-  systemPorts = {},
   scenarioLabels = {},
   endpointLabels = {},
   endpointRoutes = {},
@@ -114,8 +112,6 @@ export function LogRow({
 }: {
   entry: LogSummaryView
   systemLabels?: Record<string, string>
-  /** Each system's port, by slug, so a copied cURL targets the port the request arrived on. */
-  systemPorts?: Record<string, number>
   scenarioLabels?: Record<string, string>
   /** Keyed `system/endpoint`. */
   endpointLabels?: Record<string, string>
@@ -142,7 +138,7 @@ export function LogRow({
   useEffect(() => {
     if (!expanded || detail || detailError) return
     let cancelled = false
-    fetch(`/api/logs/${encodeURIComponent(entry.logId)}`)
+    fetch(`/ui/api/logs/${encodeURIComponent(entry.logId)}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('not_found'))))
       .then((data: LogDetailResponse) => {
         if (cancelled) return
@@ -347,7 +343,7 @@ export function LogRow({
               )}
             {entry.profileId && !profileMissing && (
               <Link
-                href={`/profiles/${encodeURIComponent(entry.profileId)}`}
+                href={`/ui/profiles/${encodeURIComponent(entry.profileId)}`}
                 className="flex-none text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
                 title={`Open profile ${entry.profileId}`}
                 aria-label={`Open profile ${entry.profileId}`}
@@ -372,7 +368,6 @@ export function LogRow({
             endpointLabels={endpointLabels}
             endpointRoutes={endpointRoutes}
             resolverScenarios={resolverScenarios}
-            port={entry.system ? systemPorts[entry.system] : undefined}
           />
         ) : (
           <div className="px-3.5 py-2.5 text-xs text-muted-foreground">
@@ -399,7 +394,6 @@ function LogDetail({
   endpointLabels,
   endpointRoutes,
   resolverScenarios,
-  port,
 }: {
   entry: LogEntryView
   bodyHtml?: LogBodyHtml
@@ -410,7 +404,6 @@ function LogDetail({
   endpointLabels: Record<string, string>
   endpointRoutes: Record<string, { method: string; path: string }>
   resolverScenarios: string[]
-  port: number | undefined
 }) {
   const trace = entry.trace
   const scenario = scenarioView(entry, scenarioLabels)
@@ -569,7 +562,7 @@ function LogDetail({
             type="button"
             className={curlButtonClass}
             onClick={() => {
-              void navigator.clipboard.writeText(buildCurl(entry, port)).then(() => {
+              void navigator.clipboard.writeText(buildCurl(entry)).then(() => {
                 setCopied(true)
                 setTimeout(() => setCopied(false), 1500)
               })
@@ -884,8 +877,8 @@ function ValidationIcon({
   )
 }
 
-function buildCurl(entry: LogEntryView, port: number | undefined): string {
-  const parts = [`curl -X ${entry.method ?? 'GET'} '${systemOrigin(port)}${entry.path}${entry.query ?? ''}'`]
+function buildCurl(entry: LogEntryView): string {
+  const parts = [`curl -X ${entry.method ?? 'GET'} '${window.location.origin}${entry.path}${entry.query ?? ''}'`]
   const contentType = entry.request?.headers['content-type']
   if (contentType) parts.push(`-H 'content-type: ${contentType}'`)
   if (entry.request?.body != null) {
@@ -951,11 +944,9 @@ interface ScenarioView {
 /** What the request served and why, or null when no scenario was chosen. */
 function scenarioView(entry: LogEntryView, scenarioLabels: Record<string, string>): ScenarioView | null {
   const { trace } = entry
-  if (!trace.scenarioSource) return null
-  // An unmatched request is forwarded without a scenario ever being chosen.
-  if (!trace.scenario && trace.scenarioSource !== 'unmatched_policy') return null
+  if (!trace.scenario || !trace.scenarioSource) return null
   const label =
-    !trace.scenario || trace.scenario === 'real'
+    trace.scenario === 'real'
       ? 'Passthrough'
       : entry.system && entry.endpoint
         ? (scenarioLabels[scenarioLabelKey(entry.system, entry.endpoint, trace.scenario)] ?? trace.scenario)
@@ -963,10 +954,10 @@ function scenarioView(entry: LogEntryView, scenarioLabels: Record<string, string
   const name = trace.resolver ? `${trace.resolver.slug} → ${label}` : label
   const profilePage =
     entry.profileId && !profileWasMissing(entry)
-      ? { href: `/profiles/${encodeURIComponent(entry.profileId)}`, label: 'Change' }
+      ? { href: `/ui/profiles/${encodeURIComponent(entry.profileId)}`, label: 'Change' }
       : undefined
-  const globalMocks = { href: '/global-mocks', label: 'Change' }
-  const environment = { href: '/environment', label: 'See setting' }
+  const globalMocks = { href: '/ui/global-mocks', label: 'Change' }
+  const environment = { href: '/ui/environment', label: 'See setting' }
   switch (trace.scenarioSource) {
     case 'pin':
       return {
@@ -1011,13 +1002,6 @@ function scenarioView(entry: LogEntryView, scenarioLabels: Record<string, string
         name,
         reason: 'no such profile, UNMOCKED_USERS',
         explanation: 'No profile has this ID, so the UNMOCKED_USERS setting chose what to serve.',
-        change: environment,
-      }
-    case 'unmatched_policy':
-      return {
-        name,
-        reason: 'no endpoint matched, UNMATCHED_ENDPOINTS',
-        explanation: 'No endpoint matched, so the UNMATCHED_ENDPOINTS setting forwarded the request to the real system.',
         change: environment,
       }
   }

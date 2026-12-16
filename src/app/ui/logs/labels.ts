@@ -3,7 +3,6 @@ import type { Catalog } from '../../../lib/catalog/types'
 /** What log rows need from the catalog to show names instead of slugs. */
 export interface LogLabels {
   systemLabels: Record<string, string>
-  systemPorts: Record<string, number>
   /** Keyed `system/endpoint`: endpoint slugs are only unique within a system. */
   endpointLabels: Record<string, string>
   /** Each endpoint's method and path, keyed like `endpointLabels`. */
@@ -22,7 +21,6 @@ export function logLabels(catalog: Catalog): LogLabels {
   )
   return {
     systemLabels: Object.fromEntries(catalog.systems.map((s) => [s.slug, s.displayName])),
-    systemPorts: Object.fromEntries(catalog.systems.map((s) => [s.slug, s.port])),
     endpointLabels: Object.fromEntries(
       endpoints.map(({ system, endpoint }) => [`${system.slug}/${endpoint.slug}`, endpoint.displayName]),
     ),

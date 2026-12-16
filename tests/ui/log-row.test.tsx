@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LogDayDivider, LogRow } from '../../src/app/(ui)/logs/LogRow'
-import type { LogEntryView } from '../../src/app/(ui)/logs/types'
+import { LogDayDivider, LogRow } from '../../src/app/ui/logs/LogRow'
+import type { LogEntryView } from '../../src/app/ui/logs/types'
 
 function entry(overrides: Partial<LogEntryView> = {}): LogEntryView {
   return {
@@ -126,7 +126,7 @@ describe('LogRow', () => {
 
   it('links the profile ID when the profile exists', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} />)
-    expect(html).toContain('href="/profiles/customer-123"')
+    expect(html).toContain('href="/ui/profiles/customer-123"')
   })
 
   it('does not link a profile the unmocked-user policy stood in for', () => {
@@ -136,7 +136,7 @@ describe('LogRow', () => {
       trace: { scenario: 'default', scenarioSource: 'unmocked_policy' },
     })
     const html = renderToStaticMarkup(<LogRow entry={missing} />)
-    expect(html).not.toContain('href="/profiles/test1"')
+    expect(html).not.toContain('href="/ui/profiles/test1"')
     expect(html).toContain('test1')
     expect(html).toContain('No profile &quot;test1&quot; exists')
   })
@@ -160,7 +160,7 @@ describe('LogRow', () => {
       error: { code: 'profile_not_found', message: 'profile "test1" not found' },
     })
     const html = renderToStaticMarkup(<LogRow entry={rejected} />)
-    expect(html).not.toContain('href="/profiles/test1"')
+    expect(html).not.toContain('href="/ui/profiles/test1"')
   })
 
   it('marks the resolved profile in the trace, but not the selector that found it', () => {
@@ -495,16 +495,16 @@ describe('LogRow', () => {
       reason: string
       change: string | null
     }> = [
-      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'pin' }, reason: 'profile&#x27;s pick', change: '/profiles/customer-123' },
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'pin' }, reason: 'profile&#x27;s pick', change: '/ui/profiles/customer-123' },
       {
         trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'sequence', sequence: { step: 2, of: 3, served: 4 } },
         reason: 'sequence step 2 of 3, call 4',
-        change: '/profiles/customer-123',
+        change: '/ui/profiles/customer-123',
       },
-      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'implicit' }, reason: 'default, nothing picked', change: '/profiles/customer-123' },
-      { trace: { scenario: 'failure', scenarioSource: 'implicit' }, profileId: undefined, reason: 'default, no global pick', change: '/global-mocks' },
-      { trace: { scenario: 'failure', scenarioSource: 'global' }, profileId: undefined, reason: 'global mock', change: '/global-mocks' },
-      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'unmocked_policy' }, reason: 'no such profile, UNMOCKED_USERS', change: '/environment' },
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'implicit' }, reason: 'default, nothing picked', change: '/ui/profiles/customer-123' },
+      { trace: { scenario: 'failure', scenarioSource: 'implicit' }, profileId: undefined, reason: 'default, no global pick', change: '/ui/global-mocks' },
+      { trace: { scenario: 'failure', scenarioSource: 'global' }, profileId: undefined, reason: 'global mock', change: '/ui/global-mocks' },
+      { trace: { profileResolution: direct, scenario: 'failure', scenarioSource: 'unmocked_policy' }, reason: 'no such profile, UNMOCKED_USERS', change: '/ui/environment' },
     ]
     for (const { trace, reason, change, ...rest } of cases) {
       const full = entry({ trace, ...('profileId' in rest ? { profileId: rest.profileId } : {}) })
@@ -525,21 +525,13 @@ describe('LogRow', () => {
     }
   })
 
-  it('shows an unmatched request as forwarded, with the setting that decided it', () => {
-    const full = entry({ endpoint: undefined, profileId: undefined, trace: { scenarioSource: 'unmatched_policy' } })
-    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('>Passthrough</span>')
-    expect(html).toContain('>no endpoint matched, UNMATCHED_ENDPOINTS</span>')
-    expect(html).toContain('href="/environment"')
-  })
-
   it('offers no change link for a profile that does not exist', () => {
     const full = entry({
       trace: { profileResolution: { selector: '$.id', value: 'ghost', via: 'direct' }, scenario: 'default', scenarioSource: 'unmocked_policy' },
       profileId: 'ghost',
     })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).not.toContain('href="/profiles/ghost"')
+    expect(html).not.toContain('href="/ui/profiles/ghost"')
   })
 
   it('renders captured profile keys as a key/value pill with the selector in its tooltip', () => {

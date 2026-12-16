@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { logLabels } from '../../src/app/(ui)/logs/labels'
+import { logLabels } from '../../src/app/ui/logs/labels'
 import type { Catalog } from '../../src/lib/catalog/types'
 
 const endpoint = (slug: string, displayName: string, namespaces: string[] = []) => ({

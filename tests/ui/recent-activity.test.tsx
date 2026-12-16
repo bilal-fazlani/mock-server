@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { RecentActivity } from '../../src/app/(ui)/profiles/RecentActivity'
-import type { LogSummaryView } from '../../src/app/(ui)/logs/types'
+import { RecentActivity } from '../../src/app/ui/profiles/RecentActivity'
+import type { LogSummaryView } from '../../src/app/ui/logs/types'
 
 // Exactly what `GET /api/logs` returns without `include=full`, and what the
 // profile page now renders from: no `request`, response reduced to `{ status }`.
@@ -32,7 +32,6 @@ describe('RecentActivity', () => {
         initialEntries={[summary(), summary({ logId: 'lg_def456', response: { status: 500 } })]}
         labels={{
           systemLabels: { 'hello-system': 'Hello System' },
-          systemPorts: {},
           endpointLabels: { 'hello-system/hello_world': 'Hello World' },
           endpointRoutes: {},
           resolverScenarios: [],
@@ -56,7 +55,7 @@ describe('RecentActivity', () => {
     const html = renderToStaticMarkup(
       <RecentActivity profileId="customer 123" initialEntries={[summary()]} />,
     )
-    expect(html).toContain('/logs?q=profile%3A%22customer%20123%22')
+    expect(html).toContain('/ui/logs?q=profile%3A%22customer%20123%22')
     expect(html).toContain('data-logs-timezone')
     expect(html).toContain('Times in UTC')
   })

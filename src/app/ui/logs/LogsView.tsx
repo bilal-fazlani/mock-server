@@ -126,7 +126,7 @@ export function LogsView({
         params.set('before', extra.before)
         params.set('limit', String(OLDER_PAGE_SIZE))
       }
-      return `/api/logs?${params}`
+      return `/ui/api/logs?${params}`
     },
     [search],
   )
@@ -309,7 +309,6 @@ export function LogsView({
                 <LogRow
                   entry={entry}
                   systemLabels={options.systemLabels}
-                  systemPorts={options.systemPorts}
                   scenarioLabels={options.scenarioLabels}
                   endpointLabels={options.endpointLabels}
                   endpointRoutes={options.endpointRoutes}

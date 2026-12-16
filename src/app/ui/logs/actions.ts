@@ -28,6 +28,6 @@ export async function countLogsAction(query: unknown): Promise<{ matching: numbe
 export async function clearLogsAction(scope: unknown, query: unknown): Promise<number> {
   if (scope !== 'matching' && scope !== 'all') throw new Error('scope must be "matching" or "all"')
   const deleted = await deleteLogEntries(await getDb(), scope === 'all' ? {} : searchOptions(query))
-  revalidatePath('/logs')
+  revalidatePath('/ui/logs')
   return deleted
 }
