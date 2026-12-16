@@ -2,17 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Check, ChevronRight, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronRight, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
-import { MethodBadge } from '../../components/MethodBadge'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
 import { systemOrigin } from '../system-origin'
 import { profileWasMissing } from './profile-presence'
+import type { LogSearchKey } from './search'
 import type { LogBodyHtml, LogDetailResponse, LogEntryView, LogSummaryView } from './types'
-
-const systemChipClass =
-  'inline-flex min-h-6 max-w-[180px] items-center gap-[5px] rounded-full border border-[rgba(var(--accent-rgb),0.35)] bg-card px-2 py-0.5 text-[0.75rem] font-[650] leading-none text-secondary-foreground no-underline hover:border-[rgba(var(--accent-rgb),0.58)] hover:bg-[var(--accent-tint)] hover:text-foreground'
 
 const errorCodeClass =
   'rounded-full border border-[#d92d20] bg-[rgba(217,45,32,0.12)] px-2 py-px font-mono text-[0.72rem] font-[650] text-[#d92d20]'
@@ -20,12 +17,97 @@ const errorCodeClass =
 const curlButtonClass =
   'inline-flex items-center gap-1.5 bg-card px-2.5 py-1 text-[0.78rem] text-secondary-foreground hover:border-muted-foreground hover:text-foreground'
 
+export function logRowGridClass(showSystem: boolean, showProfile = true): string {
+  const columns = [
+    '14px',
+    '92px',
+    '44px',
+    '52px',
+    'minmax(0,2fr)',
+    ...(showSystem ? ['minmax(0,0.8fr)'] : []),
+    'minmax(0,1.7fr)',
+    ...(showProfile ? ['minmax(0,1fr)'] : []),
+    '64px',
+  ]
+  return `grid items-center gap-x-3 px-3 ${GRID_TEMPLATES[columns.join('_')]}`
+}
+
+// Tailwind only sees class names written out in full, so every combination is spelled here.
+const GRID_TEMPLATES: Record<string, string> = {
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_64px':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_64px]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_64px':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_64px]',
+}
+
+export function LogTableHeader({
+  showSystem,
+  showProfile = true,
+  zoneLabel,
+}: {
+  showSystem: boolean
+  showProfile?: boolean
+  zoneLabel: string
+}) {
+  const cell = 'text-[0.7rem] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
+  return (
+    <div
+      className={`${logRowGridClass(showSystem, showProfile)} border-b border-border bg-background/40 py-2`}
+    >
+      <span />
+      <span className={cell} title={`Times in ${zoneLabel}`}>
+        Time
+      </span>
+      <span className={cell}>Status</span>
+      <span className={cell}>Method</span>
+      <span className={cell}>Path</span>
+      {showSystem && <span className={cell}>System</span>}
+      <span className={cell}>Endpoint · outcome</span>
+      {showProfile && <span className={cell}>Profile</span>}
+      <span className={`${cell} text-right`}>Took</span>
+    </div>
+  )
+}
+
+/**
+ * A date row above the first entry of each day in `timeZone`. Rows show only
+ * the time of day, and the log spans midnight even at its 24-hour default.
+ */
+export function LogDayDivider({
+  entry,
+  previous,
+  timeZone,
+}: {
+  entry: LogSummaryView
+  previous: LogSummaryView | undefined
+  timeZone?: string
+}) {
+  const day = formatTimestamp(new Date(entry.ts), timeZone).slice(0, 10)
+  if (previous && formatTimestamp(new Date(previous.ts), timeZone).slice(0, 10) === day) return null
+  return (
+    <div className="sticky top-0 z-10 border-b border-border bg-background/95 px-3 py-1 font-mono text-[0.7rem] font-semibold tracking-[0.04em] text-muted-foreground backdrop-blur">
+      {day}
+    </div>
+  )
+}
+
+const filterValueClass =
+  'min-w-0 truncate rounded-sm border-0 bg-transparent p-0 text-left hover:underline hover:decoration-muted-foreground/60 hover:underline-offset-2'
+
 export function LogRow({
   entry,
   systemLabels = {},
   systemPorts = {},
   scenarioLabels = {},
+  endpointLabels = {},
   captureSelectorLabels = {},
+  showSystem = false,
+  showProfile = true,
+  onFilter,
   defaultExpanded = false,
   initialDetail,
   initialBodyHtml,
@@ -36,7 +118,13 @@ export function LogRow({
   /** Each system's port, by slug, so a copied cURL targets the port the request arrived on. */
   systemPorts?: Record<string, number>
   scenarioLabels?: Record<string, string>
+  /** Keyed `system/endpoint`. */
+  endpointLabels?: Record<string, string>
   captureSelectorLabels?: Record<string, string>
+  showSystem?: boolean
+  showProfile?: boolean
+  /** Narrows the list to this row's value; omitted where the row isn't part of a filterable list. */
+  onFilter?: (key: LogSearchKey, value: string) => void
   defaultExpanded?: boolean
   initialDetail?: LogEntryView
   initialBodyHtml?: LogBodyHtml
@@ -71,117 +159,184 @@ export function LogRow({
   const isError = entry.outcome === 'error'
   const profileMissing = profileWasMissing(entry)
   const at = new Date(entry.ts)
-  const time = formatTimestamp(at, timeZone)
+  const time = formatTimestamp(at, timeZone).slice(11)
   // The UTC value stays reachable on hover so a row can be matched against the
   // JSON console logs, which emit `@timestamp` in UTC.
   const timeTitle = `${formatTimestamp(at)} UTC`
   const systemLabel = entry.system ? (systemLabels[entry.system] ?? entry.system) : undefined
-  const systemIsFallback = systemLabel === entry.system
   const scenarioLabel = (scenario: string) =>
     entry.system && entry.endpoint
-      ? scenarioLabels[scenarioLabelKey(entry.system, entry.endpoint, scenario)] ?? scenario
+      ? (scenarioLabels[scenarioLabelKey(entry.system, entry.endpoint, scenario)] ?? scenario)
       : scenario
+  const endpointLabel = entry.endpoint
+    ? (endpointLabels[`${entry.system}/${entry.endpoint}`] ?? entry.endpoint)
+    : undefined
+  const status = entry.response?.status
+
+  const filterButton = (
+    key: LogSearchKey,
+    value: string,
+    children: ReactNode,
+    className = '',
+    title?: string,
+  ) =>
+    onFilter ? (
+      <button
+        type="button"
+        className={`${filterValueClass} ${className}`}
+        title={title ?? `Show only ${key}:${value}`}
+        onClick={(e) => {
+          e.stopPropagation()
+          onFilter(key, value)
+        }}
+      >
+        {children}
+      </button>
+    ) : (
+      <span className={`min-w-0 truncate ${className}`} title={title}>
+        {children}
+      </span>
+    )
 
   return (
     <article
-      className={`overflow-hidden rounded-lg border bg-card ${isError ? 'border-[rgba(217,45,32,0.45)]' : 'border-border'}`}
+      className={`group border-b border-border last:border-b-0 ${isError ? 'shadow-[inset_3px_0_0_#d92d20]' : ''} ${expanded ? 'bg-background/40' : ''}`}
     >
-      <button
-        type="button"
-        className="flex w-full flex-wrap items-center gap-2.5 rounded-none border-0 bg-transparent px-3 py-2 text-left text-foreground hover:bg-[var(--accent-tint)]"
+      <div
+        role="button"
+        tabIndex={0}
+        className={`${logRowGridClass(showSystem, showProfile)} cursor-pointer py-[7px] text-[0.84rem] hover:bg-[var(--accent-tint)] focus-visible:bg-[var(--accent-tint)] focus-visible:outline-none`}
         onClick={() => setExpanded(!expanded)}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget) return
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            setExpanded(!expanded)
+          }
+        }}
         aria-expanded={expanded}
       >
         <ChevronRight
-          className={`size-3.5 flex-none text-muted-foreground transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}
+          className={`size-3.5 text-muted-foreground transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}
           aria-hidden="true"
         />
-        <span className="flex-none font-mono text-[0.75rem] text-muted-foreground" title={timeTitle}>
+        <span className="font-mono text-[0.75rem] text-muted-foreground tabular-nums" title={timeTitle}>
           {time}
         </span>
         {entry.kind === 'admin' ? (
           <>
-            <span className="rounded-full border border-[rgba(var(--accent-rgb),0.58)] bg-[var(--accent-tint)] px-[9px] py-0.5 text-[0.72rem] font-[650] uppercase text-[var(--accent-strong)]">
-              admin
+            <span className="font-mono text-[0.78rem] text-muted-foreground">—</span>
+            {filterButton(
+              'is',
+              'admin',
+              'ADMIN',
+              'font-mono text-[0.72rem] font-semibold text-[var(--accent-strong)]',
+            )}
+            <span className="min-w-0 truncate text-secondary-foreground">
+              {entry.trace.adminAction?.replaceAll('_', ' ')}
             </span>
-            <span className="text-[0.85rem] text-secondary-foreground">
-              {entry.trace.adminAction}
-              {entry.trace.adminEndpoint && (
-                <code className="text-[0.8rem] text-muted-foreground"> {entry.trace.adminEndpoint}</code>
-              )}
+            {showSystem && <span />}
+            <span className="min-w-0 truncate font-mono text-[0.78rem] text-muted-foreground">
+              {entry.trace.adminEndpoint}
             </span>
           </>
         ) : (
           <>
-            {entry.system &&
-              systemLabel &&
-              (entry.endpoint ? (
-                <Link
-                  href={`/catalog/${encodeURIComponent(entry.system)}/${encodeURIComponent(entry.endpoint)}`}
-                  className={systemChipClass}
-                  title={`Open ${systemLabel} in catalog`}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <Server className="size-3 flex-none stroke-[2.3] text-[var(--accent-strong)]" aria-hidden="true" />
-                  <span
-                    className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${systemIsFallback ? 'font-mono text-[0.72rem]' : ''}`}
-                  >
-                    {systemLabel}
-                  </span>
-                </Link>
-              ) : (
-                <span className={systemChipClass}>
-                  <Server className="size-3 flex-none stroke-[2.3] text-[var(--accent-strong)]" aria-hidden="true" />
-                  <span
-                    className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap ${systemIsFallback ? 'font-mono text-[0.72rem]' : ''}`}
-                  >
-                    {systemLabel}
-                  </span>
-                </span>
-              ))}
-            {entry.method && <MethodBadge method={entry.method} />}
-            <code className="min-w-0 font-mono text-[0.82rem] text-foreground [overflow-wrap:anywhere]">
-              {entry.path}
-              {entry.query}
-            </code>
-            {entry.trace.scenario && (
-              <span className={scenarioChipClass(entry.trace.scenario)}>
-                {entry.trace.resolver
-                  ? `${entry.trace.resolver.slug} → ${scenarioLabel(entry.trace.scenario)}`
-                  : scenarioLabel(entry.trace.scenario)}
-              </span>
+            {status !== undefined ? (
+              filterButton(
+                'status',
+                String(status),
+                status,
+                `font-mono text-[0.8rem] font-bold tabular-nums ${statusTextClass(status)}`,
+              )
+            ) : (
+              <span className="font-mono text-[0.78rem] text-muted-foreground">—</span>
             )}
-            {entry.error && <span className={errorCodeClass}>{entry.error.code}</span>}
-            {validationAlerts(entry.trace.validation).map((alert) => (
-              <ValidationAlertBadge key={alert.side} alert={alert} />
-            ))}
-            {entry.response && <span className={statusClass(entry.response.status)}>{entry.response.status}</span>}
+            {entry.method ? (
+              filterButton(
+                'method',
+                entry.method,
+                entry.method,
+                'font-mono text-[0.72rem] font-semibold text-muted-foreground',
+              )
+            ) : (
+              <span />
+            )}
+            <code
+              className="min-w-0 truncate bg-transparent p-0 font-mono text-[0.8rem] text-foreground"
+              title={`${entry.path ?? ''}${entry.query ?? ''}`}
+            >
+              {entry.path}
+              <span className="text-muted-foreground">{entry.query}</span>
+            </code>
+            {showSystem &&
+              (entry.system && systemLabel ? (
+                filterButton('system', entry.system, systemLabel, 'text-[0.8rem] text-muted-foreground')
+              ) : (
+                <span />
+              ))}
+            <span className="flex min-w-0 items-center gap-1.5">
+              {entry.endpoint &&
+                endpointLabel &&
+                filterButton(
+                  'endpoint',
+                  entry.endpoint,
+                  endpointLabel,
+                  'flex-none max-w-[55%] text-muted-foreground',
+                )}
+              {entry.endpoint && (entry.error || entry.trace.scenario) && (
+                <span className="flex-none text-muted-foreground/60" aria-hidden="true">
+                  ·
+                </span>
+              )}
+              {entry.error ? (
+                <span className="min-w-0 truncate text-[#d92d20]" title={entry.error.code}>
+                  {entry.error.code.replaceAll('_', ' ')}
+                </span>
+              ) : entry.trace.scenario ? (
+                <span className="min-w-0 truncate text-foreground">
+                  {entry.trace.resolver
+                    ? `${entry.trace.resolver.slug} → ${scenarioLabel(entry.trace.scenario)}`
+                    : entry.trace.scenario === 'real'
+                      ? 'passthrough'
+                      : scenarioLabel(entry.trace.scenario)}
+                </span>
+              ) : null}
+              {validationAlerts(entry.trace.validation).map((alert) => (
+                <ValidationAlertBadge key={alert.side} alert={alert} />
+              ))}
+            </span>
           </>
         )}
-        {entry.profileId && (
-          <span className="ml-auto min-w-0">
-            {profileMissing ? (
-              // No profile to link to — a link here would only ever 404.
-              <span
-                className="inline-flex min-w-0 items-center gap-1.5 font-mono text-[0.75rem] text-muted-foreground [overflow-wrap:anywhere]"
-                title={`No profile "${entry.profileId}" exists — this request was handled by the unmocked-user policy`}
-              >
-                <span className="min-w-0 line-through decoration-muted-foreground/60">
-                  {entry.profileId}
-                </span>
-              </span>
-            ) : (
+        {showProfile && (
+          <span className="flex min-w-0 items-center gap-1">
+            {entry.profileId &&
+              filterButton(
+                'profile',
+                entry.profileId,
+                entry.profileId,
+                `font-mono text-[0.78rem] ${profileMissing ? 'text-muted-foreground line-through decoration-muted-foreground/60' : 'text-secondary-foreground'}`,
+                profileMissing
+                  ? `No profile "${entry.profileId}" exists — handled by the unmocked-user policy. Click to show only its requests.`
+                  : undefined,
+              )}
+            {entry.profileId && !profileMissing && (
               <Link
                 href={`/profiles/${encodeURIComponent(entry.profileId)}`}
-                className="font-mono text-[0.75rem] text-secondary-foreground [overflow-wrap:anywhere] hover:text-foreground"
+                className="flex-none text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
+                title={`Open profile ${entry.profileId}`}
+                aria-label={`Open profile ${entry.profileId}`}
                 onClick={(e) => e.stopPropagation()}
               >
-                {entry.profileId}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </Link>
             )}
           </span>
         )}
-      </button>
+        <span className="text-right font-mono text-[0.75rem] text-muted-foreground tabular-nums">
+          {entry.durationMs !== undefined ? `${entry.durationMs} ms` : ''}
+        </span>
+      </div>
       {expanded &&
         (detail ? (
           <LogDetail
@@ -199,6 +354,12 @@ export function LogRow({
         ))}
     </article>
   )
+}
+
+function statusTextClass(status: number): string {
+  if (status >= 400) return 'text-[#d92d20]'
+  if (status >= 300) return 'text-[var(--warning-text)]'
+  return 'text-[var(--success)]'
 }
 
 function LogDetail({
@@ -705,14 +866,6 @@ function buildCurl(entry: LogEntryView, port: number | undefined): string {
   return parts.join(' \\\n  ')
 }
 
-function scenarioChipClass(scenario: string): string {
-  const base = 'rounded-full border px-[9px] py-0.5 font-mono text-[0.72rem] font-[650]'
-  if (scenario === 'real') return `${base} border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]`
-  if (scenario === 'default')
-    return `${base} border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]`
-  return `${base} border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]`
-}
-
 // Validation shares the status tone convention below: a hard failure reads as
 // an error, a drift warning as a warning, a clean check as a success.
 const failedToneClass = 'border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]'
@@ -793,10 +946,3 @@ function timingView(entry: LogEntryView): { label: 'duration' | 'timing'; value:
   return { label: 'duration', value: `${entry.durationMs} ms` }
 }
 
-// Status tone convention (everywhere): 2xx green, 3xx yellow, 4xx/5xx red.
-function statusClass(status: number): string {
-  const base = 'rounded-full border px-2 py-px font-mono text-[0.75rem] font-bold'
-  if (status >= 400) return `${base} border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]`
-  if (status >= 300) return `${base} border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]`
-  return `${base} border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]`
-}

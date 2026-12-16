@@ -120,8 +120,8 @@ mock server's account of what the fake upstream returned, and why, comes back
 with the rest of the trace.
 
 Pull up every entry for one trace with `GET /api/logs?traceId=<id>` (exact
-match, unlike the log-ID filter's prefix search), documented under [Request
-logs](api.md#request-logs).
+match, unlike the `logId` parameter's prefix search), documented under [Request
+logs](api.md#request-logs), or search `trace:<id>` at `/logs`.
 
 Two headers are read, in order:
 
@@ -168,10 +168,10 @@ and the full JSON field mapping are documented in
 
 ## Browsing and retention
 
-Browse and filter the log at `/logs` (live-updating; filter by profile,
-endpoint, errors, or log ID — and by [schema validation
-outcome](#schema-validation-outcomes) through the API), or from a profile page's
-**Recent activity** card.
+Browse and [search](ui.md#searching-the-log) the log at `/logs`
+(live-updating; search by status, method, endpoint, profile, profile key, log
+ID or trace ID — and by [schema validation outcome](#schema-validation-outcomes)
+through the API), or from a profile page's **Recent activity** card.
 New requests stream in at the top; scroll down to load older entries on demand.
 While you are scrolled into history, new arrivals are held behind a **"N new"**
 button instead of jumping the list — click it to return to the live view.
@@ -180,7 +180,7 @@ syntax highlighting**, in the same palette the [catalog](ui.md#catalog-catalog)
 uses for fixtures. Bodies stored as a raw string — XML, form-encoded, plain text —
 are shown as-is rather than coloured with the wrong grammar.
 Every logged request response carries an `x-mock-log-id` header naming its entry —
-print it on a test failure and paste it into the log-ID filter to jump straight to
+print it on a test failure and paste it into the `/logs` search to jump straight to
 that request's trace. Ignored `/_next/` responses do not carry that header.
 Entries expire after a retention window that defaults to **24 hours** and is
 configurable with `REQUEST_LOG_TTL_DURATION` (a duration string like `30m`,
@@ -190,15 +190,16 @@ and response bodies over 16&nbsp;KB are stored truncated.
 
 ## Timestamps
 
-Every row is stamped with the full date and time down to the millisecond —
-`2026-08-04 21:14:30.421` — rendered in **your browser's timezone**. The zone in
-use is named above the list, as `Times in Asia/Kolkata (GMT+5:30)`, so a reading
-is never ambiguous about which clock it is on. The same label sits on a profile
-page's **Recent activity** card.
+Every row shows its time of day down to the millisecond — `21:14:30.421` —
+rendered in **your browser's timezone**. Hover the **Time** column heading for
+the zone in use, as `Times in Asia/Kolkata (GMT+5:30)`; a profile page's
+**Recent activity** card names it beside its title.
 
-The date is on the row rather than in a day heading because the retention window
-spans midnight even at its 24-hour default: a time of day alone cannot separate
-today's `21:14` from yesterday's.
+A divider row carries the date (`2026-08-04`) above the first entry of each
+day, and stays pinned to the top of the list while you scroll through that day.
+That matters because the retention window spans midnight even at its 24-hour
+default, so a time of day alone can't separate today's `21:14` from
+yesterday's.
 
 Hover a timestamp to read the same instant in **UTC**. That is the value to
 correlate against — [console logs](console-logs.md) print `@timestamp` in UTC,

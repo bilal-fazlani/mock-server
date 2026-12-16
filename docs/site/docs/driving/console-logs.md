@@ -139,7 +139,7 @@ Three naming choices are deliberate and worth knowing:
 
 `mock.logId` is the bridge back to the full request: it is the same value the
 response returns as `x-mock-log-id`, so a line found in Kibana pastes straight
-into the log-ID filter at `/logs` for the headers and bodies, which the
+into the search box at `/logs` for the headers and bodies, which the
 console line never carries.
 
 `trace.id` is the bridge in the other direction — from a failing service's log

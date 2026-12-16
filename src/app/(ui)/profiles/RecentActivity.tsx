@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '../../components/ui/button'
-import { LogRow } from '../logs/LogRow'
+import type { LogLabels } from '../logs/labels'
+import { LogDayDivider, LogRow, LogTableHeader } from '../logs/LogRow'
+import { logsHref, withLogSearchFilter } from '../logs/search'
 import { useTimeZone } from '../logs/use-time-zone'
 import type { LogSummaryView } from '../logs/types'
 
@@ -13,20 +15,15 @@ const LIMIT = 10
 export function RecentActivity({
   profileId,
   initialEntries,
-  systemLabels,
-  systemPorts,
-  scenarioLabels,
-  captureSelectorLabels,
+  labels,
 }: {
   profileId: string
   initialEntries: LogSummaryView[]
-  systemLabels?: Record<string, string>
-  systemPorts?: Record<string, number>
-  scenarioLabels?: Record<string, string>
-  captureSelectorLabels?: Record<string, string>
+  labels?: LogLabels
 }) {
   const [entries, setEntries] = useState(initialEntries)
   const zone = useTimeZone()
+  const showSystem = Object.keys(labels?.systemLabels ?? {}).length > 1
   const entriesRef = useRef(entries)
   useEffect(() => {
     entriesRef.current = entries
@@ -68,7 +65,7 @@ export function RecentActivity({
           </span>
         </div>
         <Button asChild variant="secondary" size="sm">
-          <Link href={`/logs?profile=${encodeURIComponent(profileId)}`}>View all logs</Link>
+          <Link href={logsHref(withLogSearchFilter('', 'profile', profileId))}>View all logs</Link>
         </Button>
       </div>
       {entries.length === 0 ? (
@@ -77,18 +74,22 @@ export function RecentActivity({
           live.
         </p>
       ) : (
-        <div className="flex max-h-[calc(100vh-180px)] flex-col gap-1.5 overflow-y-auto [&>*]:shrink-0">
-          {entries.map((entry) => (
-            <LogRow
-              key={entry.logId}
-              entry={entry}
-              systemLabels={systemLabels}
-              systemPorts={systemPorts}
-              scenarioLabels={scenarioLabels}
-              captureSelectorLabels={captureSelectorLabels}
-              timeZone={zone.id}
-            />
-          ))}
+        <div className="overflow-hidden rounded-md border border-border">
+          <LogTableHeader showSystem={showSystem} showProfile={false} zoneLabel={zone.label} />
+          <div className="flex max-h-[calc(100vh-180px)] flex-col overflow-y-auto [&>*]:shrink-0">
+            {entries.map((entry, index) => (
+              <Fragment key={entry.logId}>
+                <LogDayDivider entry={entry} previous={entries[index - 1]} timeZone={zone.id} />
+                <LogRow
+                  entry={entry}
+                  {...labels}
+                  showSystem={showSystem}
+                  showProfile={false}
+                  timeZone={zone.id}
+                />
+              </Fragment>
+            ))}
+          </div>
         </div>
       )}
     </section>

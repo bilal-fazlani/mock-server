@@ -239,9 +239,26 @@ the browsable form of `GET /api/catalog`.
 
 ## Logs (`/logs`)
 
-The live request log: every request the server received, streaming in at the
-top, filterable by profile, endpoint, errors-only, or a specific log ID, with
-each entry expanding to its full decision trace and captured request/response.
+The live request log: every request the server received, newest first and
+streaming in at the top, as one table. Each row reads across fixed columns:
+
+| Column | Shows |
+| --- | --- |
+| Time | Time of day in your browser's timezone. A divider row marks each new date |
+| Status | The response status, green for 2xx, amber for 3xx, red for 4xx and 5xx |
+| Method | The request method |
+| Path | The request path and query string |
+| System | The catalog system that received it, shown only when the catalog has more than one |
+| Endpoint · outcome | The matched endpoint and the scenario it served (`Create Order · Accepted`), or the error in red (`Create Order · mapping conflict`) |
+| Profile | The resolved profile, struck through when no such profile exists. Hover for a link to the profile |
+| Took | How long the request took, end to end |
+
+A row that ended in an error has a red bar down its left edge. Saving a profile
+or resetting its progress adds an **admin** row (`ADMIN · profile saved`) to the
+same table, with no status or path. **Live** in the toolbar pauses and resumes
+the stream, and the `⋯` menu beside it clears the log, after a confirmation.
+
+Each entry expands to its full decision trace and captured request/response.
 In an expanded entry, the **profile ID** row shows the resolved profile. When
 the endpoint resolves through a profile key, the key it looked up comes first
 (`order-id ord-42 → customer-123`). The **captured** row shows each key the
@@ -255,6 +272,44 @@ and carries UTC on hover. A row backed by a schema flags a failed or drifting
 badge, and lists the offending paths when expanded. An expanded entry shows its log ID in the
 detail footer, and beside it the caller's [distributed-trace
 ID](request-logs.md#distributed-trace-correlation) when the request carried one.
+
+### Searching the log
+
+One search box narrows the list as you type. Plain words are matched anywhere
+in the path, profile ID, log ID, endpoint, error code, error message, trace ID,
+and any profile key the request captured or was looked up by, ignoring case:
+`ord-42` finds the order that captured that key and every later call that used
+it. Request and response bodies aren't searched.
+
+Add `filter:value` terms to narrow further. Every term must match:
+
+| Filter | Matches | Example |
+| --- | --- | --- |
+| `status:` | A full code, or every code starting with a shorter prefix: `4`, `4x` and `4xx` all mean 400–499, and `40` means 400–409 | `status:4xx` |
+| `method:` | The request method, in any case | `method:post` |
+| `endpoint:` | An endpoint slug | `endpoint:create_order` |
+| `profile:` | A profile ID, exactly | `profile:customer-123` |
+| `key:` | A profile key, exactly, in any namespace | `key:ord-42` |
+| `<namespace>:` | A profile key in one namespace your catalog captures | `order-id:ord-42` |
+| `system:` | A system slug | `system:hello-system` |
+| `is:` | `error` for failed requests, `unmatched` for requests no endpoint matched, `admin` for admin rows | `is:unmatched` |
+| `log:` | The start of a log ID, as pasted from an `x-mock-log-id` header | `log:lg_4f2a` |
+| `trace:` | A [distributed-trace ID](request-logs.md#distributed-trace-correlation), exactly | `trace:0af76519…` |
+
+Wrap a value with spaces in quotes: `profile:"customer 123"`. A filter whose
+value can't match anything, such as `status:abc`, empties the list and says why
+under the box, rather than being ignored.
+
+The box suggests filter names as you type, then values for the one you're
+on: your endpoints with their method and path, your profiles, status ranges.
+Arrow keys move through the suggestions, and Tab or a click takes one.
+
+Clicking a status, method, endpoint, system or profile in any row adds it to
+the search.
+
+The search lives in the URL (`/logs?q=status:4xx profile:customer-123`), so a
+filtered view survives a reload and can be shared. A profile page's **View all
+logs** opens the log searched to that profile.
 
 ## Environment (`/environment`)
 
