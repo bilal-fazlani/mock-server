@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic'
 
 const MAX_LIMIT = 200
 
+
 export async function GET(request: Request): Promise<Response> {
   const params = new URL(request.url).searchParams
   const requestedLimit = Number.parseInt(params.get('limit') ?? '', 10)
@@ -18,6 +19,13 @@ export async function GET(request: Request): Promise<Response> {
     validation: parseValidationFilter(params.get('validation')),
     logIdQuery: params.get('logId') || undefined,
     traceId: params.get('traceId') || undefined,
+    status: params.get('status') || undefined,
+    method: params.get('method') || undefined,
+    system: params.get('system') || undefined,
+    kind: params.get('kind') || undefined,
+    text: params.get('text')?.trim() || undefined,
+    key: params.get('key') || undefined,
+    keyNamespace: params.get('namespace') || undefined,
     sinceId: params.get('since') || undefined,
     beforeId: params.get('before') || undefined,
     limit: Number.isFinite(requestedLimit)

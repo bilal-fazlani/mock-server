@@ -1,6 +1,7 @@
 import type { Db } from 'mongodb'
 import type { SchemaIssue } from '../catalog/schema'
 import { escapeRegex } from '../regex'
+import { parseStatusRange } from './status-filter'
 
 export type LogOutcome = 'fixture' | 'passthrough' | 'error'
 
@@ -110,6 +111,8 @@ export function parseValidationFilter(raw: string | null | undefined): Validatio
   return VALIDATION_FILTERS.includes(raw as ValidationFilter) ? (raw as ValidationFilter) : undefined
 }
 
+export const LOG_KINDS: readonly string[] = ['unmatched', 'admin', 'request']
+
 export interface ListLogsOptions {
   profileId?: string
   endpoint?: string
@@ -119,6 +122,18 @@ export interface ListLogsOptions {
   logIdQuery?: string
   /** Exact match against the stored `LogEntry.traceId` (see trace-context.ts). */
   traceId?: string
+  /** A response status: an exact code (`404`) or a class (`4xx`). */
+  status?: string
+  method?: string
+  system?: string
+  /** `unmatched`: requests no endpoint matched. `admin`: admin actions only. Anything else matches nothing. */
+  kind?: string
+  /** Exact match on a profile key the request captured or was resolved through. */
+  key?: string
+  /** Narrows `key` to one profile-key namespace. */
+  keyNamespace?: string
+  /** Case-insensitive substring over path, profile ID, log ID, endpoint, error code, trace ID and profile keys. */
+  text?: string
   sinceId?: string
   beforeId?: string
   limit?: number
@@ -177,6 +192,8 @@ function validationClause(filter: ValidationFilter): Record<string, unknown> {
   }
 }
 
+const MATCH_NOTHING = { logId: { $in: [] } }
+
 async function buildLogFilter(
   collection: import('mongodb').Collection<LogEntry>,
   options: ListLogsOptions,
@@ -196,6 +213,51 @@ async function buildLogFilter(
   // Exact match, unlike logId's prefix search: traceId is copied verbatim from
   // an inbound header (or is 32 hex from traceparent), never typed by hand.
   if (options.traceId) filter.traceId = options.traceId
+  if (options.status?.trim()) {
+    const range = parseStatusRange(options.status)
+    and.push(range ? { 'response.status': { $gte: range.min, $lt: range.max } } : MATCH_NOTHING)
+  }
+  if (options.method) filter.method = options.method.toUpperCase()
+  if (options.system) filter.system = options.system
+  if (options.kind && !LOG_KINDS.includes(options.kind)) and.push(MATCH_NOTHING)
+  if (options.kind === 'admin') filter.kind = 'admin'
+  if (options.kind === 'request') filter.kind = 'request'
+  if (options.kind === 'unmatched') {
+    filter.kind = 'request'
+    and.push({ endpoint: null })
+  }
+  if (options.key) {
+    const namespace = options.keyNamespace
+    and.push({
+      $or: [
+        namespace
+          ? { 'trace.captures': { $elemMatch: { namespace, key: options.key } } }
+          : { 'trace.captures.key': options.key },
+        {
+          'trace.profileResolution.via.key': options.key,
+          ...(namespace && { 'trace.profileResolution.via.namespace': namespace }),
+        },
+      ],
+    })
+  }
+  if (options.text) {
+    const pattern = { $regex: escapeRegex(options.text), $options: 'i' }
+    and.push({
+      $or: [
+        'path',
+        'profileId',
+        'logId',
+        'endpoint',
+        'error.code',
+        'error.message',
+        'traceId',
+        'trace.captures.key',
+        'trace.profileResolution.via.key',
+      ].map((field) => ({
+        [field]: pattern,
+      })),
+    })
+  }
   // Keyset cursors respect the { ts: -1, logId: -1 } sort so entries sharing a
   // millisecond are never skipped. `before` (older) takes precedence over
   // `since` (newer) if both are somehow supplied; the UI only sends one.

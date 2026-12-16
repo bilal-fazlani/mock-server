@@ -168,6 +168,93 @@ describe('log store', () => {
     })
   })
 
+  describe('search filters', () => {
+    beforeEach(async () => {
+      for (const e of [
+        entry({ logId: 'lg_ok', response: { status: 200, headers: {}, body: {}, truncated: false } }),
+        entry({
+          logId: 'lg_order',
+          endpoint: 'create_order',
+          path: '/orders',
+          profileId: 'acme-buyer',
+          response: { status: 201, headers: {}, body: {}, truncated: false },
+          trace: { captures: [{ namespace: 'order-id', key: 'ord-42' }] },
+        }),
+        entry({
+          logId: 'lg_lookup',
+          endpoint: 'order_status',
+          method: 'GET',
+          path: '/orders/ord-42/status',
+          response: { status: 200, headers: {}, body: {}, truncated: false },
+          trace: {
+            profileResolution: {
+              selector: 'profileKey:order-id:path:orderId',
+              value: 'acme-buyer',
+              via: { namespace: 'order-id', key: 'ord-42' },
+            },
+          },
+        }),
+        entry({
+          logId: 'lg_conflict',
+          endpoint: 'create_order',
+          path: '/orders',
+          outcome: 'error',
+          error: { code: 'mapping_conflict', message: 'order-id/ord-42 already mapped to acme-buyer' },
+          response: { status: 409, headers: {}, body: {}, truncated: false },
+        }),
+        entry({
+          logId: 'lg_unmatched',
+          endpoint: undefined,
+          method: 'DELETE',
+          path: '/nowhere',
+          outcome: 'error',
+          error: { code: 'no_match', message: 'no endpoint' },
+          response: { status: 404, headers: {}, body: {}, truncated: false },
+        }),
+        entry({ logId: 'lg_admin', kind: 'admin', method: undefined, path: undefined, endpoint: undefined, trace: { adminAction: 'profile_saved' } }),
+      ]) {
+        await insertLogEntry(db, e)
+      }
+    })
+
+    const ids = async (options: ListLogsOptions) =>
+      (await listLogSummaries(db, options)).map((e) => e.logId).sort()
+
+    it('narrows by an exact status or a status range', async () => {
+      expect(await ids({ status: '409' })).toEqual(['lg_conflict'])
+      expect(await ids({ status: '4xx' })).toEqual(['lg_conflict', 'lg_unmatched'])
+      expect(await ids({ status: '2' })).toEqual(['lg_lookup', 'lg_ok', 'lg_order'])
+      expect(await ids({ status: '20x' })).toEqual(['lg_lookup', 'lg_ok', 'lg_order'])
+    })
+
+    it('matches nothing for a status or kind it does not understand, rather than ignoring it', async () => {
+      expect(await ids({ status: 'abc' })).toEqual([])
+      expect(await ids({ status: '2x4' })).toEqual([])
+      expect(await ids({ kind: 'nope' })).toEqual([])
+    })
+
+    it('narrows by method, system and kind', async () => {
+      expect(await ids({ method: 'get' })).toEqual(['lg_lookup'])
+      expect(await ids({ system: 'other-system' })).toEqual([])
+      expect(await ids({ kind: 'unmatched' })).toEqual(['lg_unmatched'])
+      expect(await ids({ kind: 'admin' })).toEqual(['lg_admin'])
+    })
+
+    it('finds free text in the path, profile, error message and profile keys, ignoring case', async () => {
+      expect(await ids({ text: 'NOWHERE' })).toEqual(['lg_unmatched'])
+      expect(await ids({ text: 'acme' })).toEqual(['lg_conflict', 'lg_order'])
+      expect(await ids({ text: 'ord-42' })).toEqual(['lg_conflict', 'lg_lookup', 'lg_order'])
+      expect(await ids({ text: 'ord.42' })).toEqual([])
+    })
+
+    it('matches a profile key exactly, in any namespace or in one', async () => {
+      expect(await ids({ key: 'ord-42' })).toEqual(['lg_lookup', 'lg_order'])
+      expect(await ids({ key: 'ord-4' })).toEqual([])
+      expect(await ids({ key: 'ord-42', keyNamespace: 'order-id' })).toEqual(['lg_lookup', 'lg_order'])
+      expect(await ids({ key: 'ord-42', keyNamespace: 'event-id' })).toEqual([])
+    })
+  })
+
   describe('validation filter', () => {
     // One entry per distinguishable validation state, so every filter can be
     // asserted against the same fixed set.

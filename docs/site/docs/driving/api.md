@@ -296,6 +296,12 @@ bodies included) when the request sets `include=full`. It can also
 | `validation` | Only entries with a given [schema-validation outcome](request-logs.md#schema-validation-outcomes): `issues` (failed or drifted), `failed`, `drift`, `ok`, or `unchecked`. An unrecognised value is ignored rather than rejected. |
 | `logId` | Match a specific log ID (case-insensitive prefix) |
 | `traceId` | Match a specific [trace ID](request-logs.md#distributed-trace-correlation) (exact match) |
+| `status` | Only entries with this response status: a full code (`404`), or every code under a shorter prefix (`4xx`, `4x`, `4`, `40`). A value that isn't a status matches nothing. |
+| `method` | Only entries for this HTTP method, in any case |
+| `system` | Only entries for this system slug |
+| `kind` | Only `request`, `admin` or `unmatched` entries. Any other value matches nothing. |
+| `text` | Case-insensitive substring in the path, profile ID, log ID, endpoint, error code or message, trace ID, or a captured or looked-up profile key. Bodies aren't searched. |
+| `key` | Only entries that captured this exact [profile key](../building/profiles.md#profile-key-mappings), or resolved their profile through it. Add `namespace` to require one namespace. |
 | `since` / `before` | Cursor bounds (log IDs) for paging |
 | `limit` | Page size, clamped to 1–200 |
 | `include=full` | Return the full entry — captured request and response bodies included — instead of the summary projection. Any other value is ignored. |
