@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { RecentActivity } from '../../src/app/ui/profiles/RecentActivity'
-import type { LogSummaryView } from '../../src/app/ui/logs/types'
+import { RecentActivity } from '../../src/app/(ui)/profiles/RecentActivity'
+import type { LogSummaryView } from '../../src/app/(ui)/logs/types'
 
-// Exactly what `GET /ui/api/logs` returns without `include=full`, and what the
+// Exactly what `GET /api/logs` returns without `include=full`, and what the
 // profile page now renders from: no `request`, response reduced to `{ status }`.
 function summary(overrides: Partial<LogSummaryView> = {}): LogSummaryView {
   return {
@@ -30,23 +30,31 @@ describe('RecentActivity', () => {
       <RecentActivity
         profileId="customer-123"
         initialEntries={[summary(), summary({ logId: 'lg_def456', response: { status: 500 } })]}
-        systemLabels={{ 'hello-system': 'Hello System' }}
-        scenarioLabels={{ 'hello-system/hello_world/failure': 'Failure' }}
+        labels={{
+          systemLabels: { 'hello-system': 'Hello System' },
+          systemPorts: {},
+          endpointLabels: { 'hello-system/hello_world': 'Hello World' },
+          scenarioLabels: { 'hello-system/hello_world/failure': 'Failure' },
+          captureSelectorLabels: {},
+          keyNamespaces: [],
+        }}
       />,
     )
     expect(html.split('<article').length - 1).toBe(2)
     expect(html).toContain('>200<')
     expect(html).toContain('>500<')
     expect(html).toContain('/request-transfer-assessment')
-    expect(html).toContain('Hello System')
+    expect(html).toContain('>Hello World<')
     expect(html).toContain('Failure')
+    expect(html).not.toContain('Hello System')
+    expect(html).not.toContain('>Profile<')
   })
 
   it('links to the profile-filtered logs page and labels the timezone', () => {
     const html = renderToStaticMarkup(
       <RecentActivity profileId="customer 123" initialEntries={[summary()]} />,
     )
-    expect(html).toContain('/ui/logs?profile=customer%20123')
+    expect(html).toContain('/logs?q=profile%3A%22customer%20123%22')
     expect(html).toContain('data-logs-timezone')
     expect(html).toContain('Times in UTC')
   })

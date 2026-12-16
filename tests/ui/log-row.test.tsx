@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { LogRow } from '../../src/app/ui/logs/LogRow'
-import type { LogEntryView } from '../../src/app/ui/logs/types'
+import { LogDayDivider, LogRow } from '../../src/app/(ui)/logs/LogRow'
+import type { LogEntryView } from '../../src/app/(ui)/logs/types'
 
 function entry(overrides: Partial<LogEntryView> = {}): LogEntryView {
   return {
@@ -34,35 +34,57 @@ function countOccurrences(text: string, pattern: string): number {
 }
 
 describe('LogRow', () => {
-  it('renders the collapsed summary line', () => {
+  it('renders the collapsed summary line as plain text in fixed columns', () => {
     const html = renderToStaticMarkup(
       <LogRow
         entry={entry()}
         systemLabels={{ 'hello-system': 'Hello System' }}
+        endpointLabels={{ 'hello-system/hello_world': 'Hello World' }}
         scenarioLabels={{
           'hello-system/hello_world/failure': 'Failure',
         }}
       />,
     )
-    expect(html).toContain('POST')
-    expect(html).toContain('Hello System')
-    expect(html).toContain('href="/ui/catalog/hello-system/hello_world"')
+    expect(html).toContain('>POST<')
     expect(html).toContain('/request-transfer-assessment')
-    expect(html).toContain('customer-123')
-    expect(html).toContain('Failure')
+    expect(html).toContain('>Hello World<')
+    expect(html).toContain('>Failure<')
     expect(html).not.toContain('>failure<')
-    expect(html).toContain('200')
-    expect(html).not.toContain('12 ms')
+    expect(html).toContain('>200<')
+    expect(html).toContain('>customer-123<')
+    expect(html).toContain('>12 ms<')
+    expect(html).not.toContain('rounded-full')
   })
 
-  it('renders the full date and time, not just the time of day', () => {
+  it('shows the system only when asked, and the profile unless told not to', () => {
+    const plain = renderToStaticMarkup(
+      <LogRow entry={entry()} systemLabels={{ 'hello-system': 'Hello System' }} />,
+    )
+    expect(plain).not.toContain('Hello System')
+    expect(plain).toContain('>customer-123<')
+    const tuned = renderToStaticMarkup(
+      <LogRow entry={entry()} systemLabels={{ 'hello-system': 'Hello System' }} showSystem showProfile={false} />,
+    )
+    expect(tuned).toContain('>Hello System<')
+    expect(tuned).not.toContain('>customer-123<')
+  })
+
+  it('renders values as filter buttons only when the list can filter', () => {
+    const filterable = renderToStaticMarkup(<LogRow entry={entry()} onFilter={() => {}} />)
+    expect(filterable).toContain('title="Show only status:200"')
+    expect(filterable).toContain('title="Show only profile:customer-123"')
+    const readOnly = renderToStaticMarkup(<LogRow entry={entry()} />)
+    expect(readOnly).not.toContain('Show only')
+  })
+
+  it('renders the time of day, leaving the date to the list', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} />)
-    expect(html).toContain('2026-07-07 09:14:03.120')
+    expect(html).toContain('>09:14:03.120<')
   })
 
   it('renders the timestamp in the given zone and keeps UTC in the tooltip', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} timeZone="Asia/Tokyo" />)
-    expect(html).toContain('2026-07-07 18:14:03.120')
+    expect(html).toContain('>18:14:03.120<')
     expect(html).toContain('title="2026-07-07 09:14:03.120 UTC"')
   })
 
@@ -96,7 +118,7 @@ describe('LogRow', () => {
 
   it('links the profile ID when the profile exists', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} />)
-    expect(html).toContain('href="/ui/profiles/customer-123"')
+    expect(html).toContain('href="/profiles/customer-123"')
   })
 
   it('does not link a profile the unmocked-user policy stood in for', () => {
@@ -106,7 +128,7 @@ describe('LogRow', () => {
       trace: { scenario: 'default', scenarioSource: 'unmocked_policy' },
     })
     const html = renderToStaticMarkup(<LogRow entry={missing} />)
-    expect(html).not.toContain('href="/ui/profiles/test1"')
+    expect(html).not.toContain('href="/profiles/test1"')
     expect(html).toContain('test1')
     expect(html).toContain('No profile &quot;test1&quot; exists')
   })
@@ -130,7 +152,7 @@ describe('LogRow', () => {
       error: { code: 'profile_not_found', message: 'profile "test1" not found' },
     })
     const html = renderToStaticMarkup(<LogRow entry={rejected} />)
-    expect(html).not.toContain('href="/ui/profiles/test1"')
+    expect(html).not.toContain('href="/profiles/test1"')
   })
 
   it('marks the resolved profile in the trace, but not the selector that found it', () => {
@@ -179,10 +201,10 @@ describe('LogRow', () => {
     expect(html).toContain('failure')
   })
 
-  it('falls back to the system slug when no label is available', () => {
-    const html = renderToStaticMarkup(<LogRow entry={entry()} />)
-    expect(html).toContain('hello-system')
-    expect(html).toContain('href="/ui/catalog/hello-system/hello_world"')
+  it('falls back to the system and endpoint slugs when no label is available', () => {
+    const html = renderToStaticMarkup(<LogRow entry={entry()} showSystem />)
+    expect(html).toContain('>hello-system<')
+    expect(html).toContain('>hello_world<')
   })
 
   it('marks error entries with the error code', () => {
@@ -197,8 +219,10 @@ describe('LogRow', () => {
         })}
       />,
     )
-    expect(html).toContain('mapping_not_found')
-    expect(html).toContain('404')
+    expect(html).toContain('>mapping not found<')
+    expect(html).toContain('title="mapping_not_found"')
+    expect(html).toContain('>404<')
+    expect(html).toContain('shadow-[inset_3px_0_0_#d92d20]')
   })
 
   it('renders admin entries with their action', () => {
@@ -215,8 +239,9 @@ describe('LogRow', () => {
         })}
       />,
     )
-    expect(html).toContain('admin')
-    expect(html).toContain('progress_reset')
+    expect(html).toContain('>ADMIN<')
+    expect(html).toContain('>progress reset<')
+    expect(html).toContain('>hello_world<')
   })
 
   it('shows the decision trace and payloads when expanded', () => {
@@ -572,5 +597,18 @@ describe('LogRow schema validation', () => {
     expect(html).toContain('bad response')
     expect(countOccurrences(html, 'tracking-[0.06em] text-muted-foreground">request<')).toBe(1)
     expect(countOccurrences(html, 'tracking-[0.06em] text-muted-foreground">response<')).toBe(1)
+  })
+})
+
+describe('LogDayDivider', () => {
+  it('dates the first entry of each day in the given zone, and nothing in between', () => {
+    const late = entry({ ts: '2026-07-07T23:30:00.000Z' })
+    const early = entry({ ts: '2026-07-07T01:00:00.000Z' })
+    expect(renderToStaticMarkup(<LogDayDivider entry={late} previous={undefined} />)).toContain('>2026-07-07<')
+    expect(renderToStaticMarkup(<LogDayDivider entry={early} previous={late} />)).toBe('')
+    // 23:30 UTC is already the 8th in Tokyo, 01:00 UTC is still the 7th's morning there.
+    expect(renderToStaticMarkup(<LogDayDivider entry={early} previous={late} timeZone="Asia/Tokyo" />)).toContain(
+      '>2026-07-07<',
+    )
   })
 })

@@ -4,6 +4,7 @@ import { listLogSummaries } from '../../../../lib/logs/store'
 import { getDb, getProfile, getScenarioProgress } from '../../../../lib/profiles/store'
 import type { MockProfile, ScenarioProgress } from '../../../../lib/profiles/store'
 import { getRuntime } from '../../../../lib/runtime'
+import { logLabels } from '../../logs/labels'
 import { toLogSummaryView } from '../../logs/types'
 import { ProfileForm } from '../ProfileForm'
 import { ProfilePageHeader } from '../ProfilePageHeader'
@@ -30,16 +31,6 @@ export default async function ProfileDetailPage({
     // read payloads, and an expanded row fetches its own full entry.
     listLogSummaries(db, { profileId: profile.profileId, limit: 10 }),
   ])
-  const captureSelectorLabels = Object.fromEntries(
-    runtime.catalog.systems.flatMap((s) =>
-      s.endpoints.flatMap((e) =>
-        (e.captureProfileKeys ?? []).map((capture) => [
-          `${s.slug}/${e.slug}/${capture.namespace}`,
-          capture.keySelector,
-        ]),
-      ),
-    ),
-  )
   return (
     <main className="grid gap-4">
       <ProfilePageHeader
@@ -64,18 +55,7 @@ export default async function ProfileDetailPage({
       <RecentActivity
         profileId={profile.profileId}
         initialEntries={recentLogs.map(toLogSummaryView)}
-        systemLabels={Object.fromEntries(runtime.catalog.systems.map((s) => [s.slug, s.displayName]))}
-        scenarioLabels={Object.fromEntries(
-          runtime.catalog.systems.flatMap((s) =>
-            s.endpoints.flatMap((e) =>
-              Object.entries(e.scenarios).map(([scenario, meta]) => [
-                `${s.slug}/${e.slug}/${scenario}`,
-                meta.displayName,
-              ]),
-            ),
-          ),
-        )}
-        captureSelectorLabels={captureSelectorLabels}
+        labels={logLabels(runtime.catalog)}
       />
     </main>
   )

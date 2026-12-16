@@ -1,7 +1,9 @@
-import { listLogSummaries } from '../../../lib/logs/store'
+import { listLogSummaries, type ListLogsOptions } from '../../../lib/logs/store'
 import { getDb, listProfiles } from '../../../lib/profiles/store'
 import { getRuntime } from '../../../lib/runtime'
 import { LogsView } from './LogsView'
+import { logLabels } from './labels'
+import { parseLogSearch, type LogSearch } from './search'
 import { toLogSummaryView } from './types'
 
 export const dynamic = 'force-dynamic'
@@ -9,13 +11,15 @@ export const dynamic = 'force-dynamic'
 export default async function LogsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ profile?: string }>
+  searchParams: Promise<{ q?: string }>
 }) {
-  const { profile } = await searchParams
+  const initialQuery = ((await searchParams).q ?? '').trim()
+  const labels = logLabels(getRuntime().catalog)
+  const search = parseLogSearch(initialQuery, labels.keyNamespaces)
   const db = await getDb()
   const runtime = getRuntime()
   const [entries, profiles] = await Promise.all([
-    listLogSummaries(db, { profileId: profile || undefined }),
+    listLogSummaries(db, logListOptions(search)),
     listProfiles(db, 100),
   ])
   const endpoints = runtime
@@ -28,16 +32,6 @@ export default async function LogsPage({
       })),
     )
     .sort((a, b) => a.displayName.localeCompare(b.displayName))
-  const captureSelectorLabels = Object.fromEntries(
-    runtime.catalog.systems.flatMap((s) =>
-      s.endpoints.flatMap((e) =>
-        (e.captureProfileKeys ?? []).map((capture) => [
-          `${s.slug}/${e.slug}/${capture.namespace}`,
-          capture.keySelector,
-        ]),
-      ),
-    ),
-  )
   return (
     <main className="grid gap-4">
       <h1>Request logs</h1>
@@ -46,21 +40,28 @@ export default async function LogsPage({
         options={{
           profiles: profiles.map((p) => ({ profileId: p.profileId, displayName: p.displayName })),
           endpoints,
-          systemLabels: Object.fromEntries(runtime.catalog.systems.map((s) => [s.slug, s.displayName])),
-          scenarioLabels: Object.fromEntries(
-            runtime.catalog.systems.flatMap((s) =>
-              s.endpoints.flatMap((e) =>
-                Object.entries(e.scenarios).map(([scenario, meta]) => [
-                  `${s.slug}/${e.slug}/${scenario}`,
-                  meta.displayName,
-                ]),
-              ),
-            ),
-          ),
-          captureSelectorLabels,
+          ...labels,
         }}
-        initialProfile={profile ?? ''}
+        initialQuery={initialQuery}
       />
     </main>
   )
+}
+
+function logListOptions(search: LogSearch): ListLogsOptions {
+  const { filters } = search
+  return {
+    profileId: filters.profile,
+    endpoint: filters.endpoint,
+    status: filters.status,
+    method: filters.method,
+    system: filters.system,
+    logIdQuery: filters.log,
+    traceId: filters.trace,
+    key: search.scopedKey?.key ?? filters.key,
+    keyNamespace: search.scopedKey?.namespace,
+    errorsOnly: filters.is === 'error',
+    kind: filters.is && filters.is !== 'error' ? filters.is : undefined,
+    text: search.text || undefined,
+  }
 }
