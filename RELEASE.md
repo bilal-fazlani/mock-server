@@ -120,11 +120,25 @@ gh workflow run publish-npm.yml   --ref vX.Y.Z
 gh workflow run publish-image.yml --ref vX.Y.Z
 ```
 
-`publish-image.yml` moves the `latest` and major image tags only when the ref it is building
+A run against the tag ref uses the workflow **as it was at that tag**. When the image
+publish failed because of the workflow itself — and was fixed on `main` afterwards — run
+`main`'s workflow and name the tag instead. It builds the tagged source under that tag's
+version, so npm and the image stay on the same number:
+
+```bash
+gh workflow run publish-image.yml --ref main -f tag=vX.Y.Z
+```
+
+`publish-image.yml` moves the `latest` and major image tags only when the tag it is building
 **is** the highest non-prerelease release, so re-running an old tag republishes that version's own tags
-without dragging `latest` backwards. Each run states in its job summary whether `latest`
-moved and why. It also refuses to run against a non-tag ref, since the semver tags are
-derived from the ref and there would be nothing to push.
+without dragging `latest` backwards. Each run states in its job summary which tag it
+published and whether `latest` moved and why. It refuses to run without a tag — neither a
+`tag` input nor a tag ref — since every image tag is derived from it and there would be
+nothing to push.
+
+`publish-image.yml` signs in to Docker Hub with the `DOCKERHUB_USERNAME` and
+`DOCKERHUB_TOKEN` repository secrets (a read-only public token is enough) before pulling
+its builder and base images; GitHub's shared runners are otherwise rate-limited.
 
 npm rejects re-publishing an existing version — to redo a broken `X.Y.Z` you must release a new
 version. (You can also always cut a release the fully-manual way by tagging and publishing a

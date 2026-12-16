@@ -3,8 +3,10 @@ name: Publish container image
 # Build and publish images only for releases (keeps CI minutes down):
 #   - Publish a GitHub Release "v1.2.0" -> tag, notes, and a semver-tagged
 #     image (1.2.0, 1.2, 1, latest) are produced together.
-#   - Manual runs are supported for re-publishing a release: dispatch this
-#     workflow against a tag ref (v*) so the semver tags resolve.
+#   - Manual runs re-publish an existing release: dispatch this workflow from
+#     main with the `tag` input (v*). The run uses main's workflow but builds the
+#     tagged source, so a release whose publish failed can be published with a
+#     fixed workflow. Dispatching against the tag ref itself still works too.
 #
 # `latest` and the major tag follow the highest release by semver, not the
 # trigger and not the newest-created release, so a backport cannot take them.
@@ -21,6 +23,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish, e.g. v1.2.0. Defaults to the ref when it is a tag.
+        required: false
+        type: string
 
 env:
   REGISTRY: ghcr.io
@@ -36,15 +43,27 @@ jobs:
       contents: read
     outputs:
       move_latest: ${{ steps.latest.outputs.move }}
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
-      # The semver tags are derived from the ref, so a run against anything but a
-      # tag would build and push nothing. Stop with a message rather than leaving
-      # a green run that published no image.
-      - name: Require a tag ref for a manual run
-        if: github.event_name == 'workflow_dispatch' && github.ref_type != 'tag'
+      # Every image tag is derived from this, so a run without one would build and
+      # push nothing. Stop with a message rather than leaving a green run that
+      # published no image.
+      - name: Resolve the release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "::error::Dispatch this workflow against a release tag (v*), not ${{ github.ref }}."
-          exit 1
+          set -euo pipefail
+          tag=${INPUT_TAG:-}
+          if [ -z "$tag" ] && [ "$REF_TYPE" = tag ]; then tag=$REF_NAME; fi
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]'; then
+            echo "::error::Give a release tag (v*) as the tag input, or dispatch against one; got '${tag}' from ${{ github.ref }}."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Publishing \`$tag\`." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -59,7 +78,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IS_PRERELEASE: ${{ github.event.release.prerelease }}
-          REF_NAME: ${{ github.ref_name }}
+          REF_NAME: ${{ steps.tag.outputs.tag }}
         run: |
           set -euo pipefail
           .github/scripts/release-order.sh "$REF_NAME" >> "$RUNNER_TEMP/order"
@@ -101,6 +120,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.prepare.outputs.tag }}
+
+      - name: Read the tagged commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Compute labels
         id: meta
@@ -108,7 +133,9 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
-            type=semver,pattern={{version}}
+            type=semver,pattern={{version}},value=${{ needs.prepare.outputs.tag }}
+          labels: |
+            org.opencontainers.image.revision=${{ steps.source.outputs.sha }}
 
       # Anonymous Docker Hub pulls from shared runners get rate-limited (429).
       - name: Log in to Docker Hub
@@ -136,7 +163,7 @@ jobs:
           file: ./Dockerfile
           platforms: ${{ matrix.platform }}
           build-args: |
-            GIT_SHA=${{ github.sha }}
+            GIT_SHA=${{ steps.source.outputs.sha }}
           labels: ${{ steps.meta.outputs.labels }}
           outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
 
@@ -177,9 +204,9 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           flavor: latest=false
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}},enable=${{ needs.prepare.outputs.move_latest == 'true' }}
+            type=semver,pattern={{version}},value=${{ needs.prepare.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.prepare.outputs.tag }}
+            type=semver,pattern={{major}},value=${{ needs.prepare.outputs.tag }},enable=${{ needs.prepare.outputs.move_latest == 'true' }}
             type=raw,value=latest,enable=${{ needs.prepare.outputs.move_latest == 'true' }}
 
       # Anonymous Docker Hub pulls from shared runners get rate-limited (429).
