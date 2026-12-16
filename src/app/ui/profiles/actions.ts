@@ -40,16 +40,16 @@ export async function saveProfile(formData: FormData): Promise<void> {
 
   if (formData.has('profileIds')) {
     await setFlash(await saveProfiles(formData, displayName, endpointScenarios))
-    redirect('/ui')
+    redirect('/')
   }
 
   const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
   const db = await getDb()
   const now = new Date()
-  const { created } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
-  await writeAdminLog(db, profileId, 'profile_saved')
+  const { created, changes } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+  await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   await setFlash({ kind: 'saved', at: now.getTime(), profileId, created })
-  redirect('/ui')
+  redirect('/')
 }
 
 async function saveProfiles(
@@ -66,10 +66,9 @@ async function saveProfiles(
   const plan = planBulkSave(ids, existing, parseExistingProfilePolicy(formData.get('existing')))
   let created = 0
   for (const profileId of plan.save) {
-    if ((await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })).created) {
-      created++
-    }
-    await writeAdminLog(db, profileId, 'profile_saved')
+    const saved = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+    if (saved.created) created++
+    await writeAdminLog(db, profileId, 'profile_saved', { changes: saved.changes, created: saved.created })
   }
   return {
     kind: 'bulk',
@@ -96,7 +95,7 @@ export async function deleteProfileAction(formData: FormData): Promise<void> {
 
   await deleteProfile(await getDb(), profileId)
   await setFlash({ kind: 'deleted', at: Date.now(), profileId })
-  redirect('/ui')
+  redirect('/')
 }
 
 export async function resetScenarioProgressAction(
@@ -109,8 +108,8 @@ export async function resetScenarioProgressAction(
   const db = await getDb()
   await resetScenarioProgress(db, profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
-  revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
+  revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
 }
 
 export async function resetDynamicHistoryAction(
@@ -123,8 +122,8 @@ export async function resetDynamicHistoryAction(
   const db = await getDb()
   await resetDynamicHistory(db, 'profile', profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
-  revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
+  revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
 }
 
 export async function loadMoreProfilesAction(after: unknown, query?: unknown): Promise<ProfileRowsPage> {
@@ -147,5 +146,5 @@ export async function findProfileByIdAction(query: unknown): Promise<string | nu
   const profileId = normalizeProfileQuery(query)
   if (!profileId) return null
   const profile = await getProfile(await getDb(), profileId)
-  return profile ? `/ui/profiles/${encodeURIComponent(profile.profileId)}` : null
+  return profile ? `/profiles/${encodeURIComponent(profile.profileId)}` : null
 }

@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb'
 import type { SchemaIssue } from '../catalog/schema'
+import type { ProfileChange } from '../profiles/changes'
 import { escapeRegex } from '../regex'
 import { parseStatusRange } from './status-filter'
 
@@ -71,6 +72,10 @@ export interface LogTraceData {
   upstream?: { url: string; status: number; durationMs: number }
   adminAction?: 'profile_saved' | 'progress_reset'
   adminEndpoint?: string
+  /** What a `profile_saved` entry's save changed. Absent on entries written before it was recorded. */
+  profileChanges?: ProfileChange[]
+  /** Set on a `profile_saved` entry whose save created the profile. */
+  profileCreated?: true
 }
 
 export interface LogEntry {

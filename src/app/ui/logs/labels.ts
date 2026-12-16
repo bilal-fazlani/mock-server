@@ -6,6 +6,10 @@ export interface LogLabels {
   systemPorts: Record<string, number>
   /** Keyed `system/endpoint`: endpoint slugs are only unique within a system. */
   endpointLabels: Record<string, string>
+  /** Each endpoint's method and path, keyed like `endpointLabels`. */
+  endpointRoutes: Record<string, { method: string; path: string }>
+  /** `system/endpoint/scenario` keys of scenarios a resolver serves. */
+  resolverScenarios: string[]
   scenarioLabels: Record<string, string>
   captureSelectorLabels: Record<string, string>
   /** Profile-key namespaces the catalog captures, searchable as `namespace:key`. */
@@ -21,6 +25,15 @@ export function logLabels(catalog: Catalog): LogLabels {
     systemPorts: Object.fromEntries(catalog.systems.map((s) => [s.slug, s.port])),
     endpointLabels: Object.fromEntries(
       endpoints.map(({ system, endpoint }) => [`${system.slug}/${endpoint.slug}`, endpoint.displayName]),
+    ),
+    endpointRoutes: Object.fromEntries(
+      endpoints.map(({ system, endpoint }) => [
+        `${system.slug}/${endpoint.slug}`,
+        { method: endpoint.method, path: endpoint.path },
+      ]),
+    ),
+    resolverScenarios: endpoints.flatMap(({ system, endpoint }) =>
+      endpoint.resolverScenarios.map((slug) => `${system.slug}/${endpoint.slug}/${slug}`),
     ),
     scenarioLabels: Object.fromEntries(
       endpoints.flatMap(({ system, endpoint }) =>

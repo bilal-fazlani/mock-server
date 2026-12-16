@@ -3,6 +3,7 @@ import { parseRequestLogTtlSeconds, profileTtlSeconds, TTL_UNIT_SECONDS } from '
 import { pruneOrphanedHistoryOnce } from '../dynamic/prune'
 import { resolveMongoUri } from '../mongo/embedded'
 import { escapeRegex } from '../regex'
+import { profileChanges, type ProfileChange } from './changes'
 import { startProfileSweeper } from './sweeper'
 
 /**
@@ -379,7 +380,7 @@ export async function upsertProfile(
     ttl?: ProfileTtlRequest
   },
   options: { defaultTtl?: string | null; now?: Date } = {},
-): Promise<{ created: boolean }> {
+): Promise<{ created: boolean; changes: ProfileChange[] }> {
   const now = options.now ?? new Date()
   const collection = db.collection<MockProfile>('mockProfiles')
   let existing = await collection.findOne({ profileId: input.profileId })
@@ -420,7 +421,12 @@ export async function upsertProfile(
       { profileId: input.profileId, expiresAt: { $exists: true } },
       { $unset: { expiresAt: '' } },
     )
-  return { created: result.upsertedCount > 0 }
+  const changes = profileChanges(existing, {
+    displayName: input.displayName ?? existing?.displayName,
+    endpointScenarios: input.endpointScenarios,
+    ttl: ttl ?? undefined,
+  })
+  return { created: result.upsertedCount > 0, changes }
 }
 
 export async function listProfiles(db: Db, limit = 20, now = new Date()): Promise<MockProfile[]> {

@@ -1,4 +1,5 @@
 import type { Db } from 'mongodb'
+import type { ProfileChange } from '../profiles/changes'
 import { writeConsoleLog } from './console'
 import { insertLogEntry, newLogId } from './store'
 
@@ -12,15 +13,23 @@ export async function writeAdminLog(
   db: Db,
   profileId: string,
   adminAction: 'profile_saved' | 'progress_reset',
-  adminEndpoint?: string,
+  details: { endpoint?: string; changes?: ProfileChange[]; created?: boolean } = {},
 ): Promise<void> {
+  const { endpoint, changes, created } = details
+  // A save that changed nothing is not worth a line in the log.
+  if (adminAction === 'profile_saved' && changes?.length === 0) return
   try {
     await insertLogEntry(db, {
       logId: newLogId(),
       ts: new Date(),
       kind: 'admin',
       profileId,
-      trace: { adminAction, ...(adminEndpoint && { adminEndpoint }) },
+      trace: {
+        adminAction,
+        ...(endpoint && { adminEndpoint: endpoint }),
+        ...(changes && { profileChanges: changes }),
+        ...(created && { profileCreated: true }),
+      },
     })
   } catch (err) {
     writeConsoleLog(

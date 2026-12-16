@@ -47,7 +47,7 @@ const jsonReq = (method: string, body: unknown) =>
 
 beforeEach(() => {
   getProfileMock.mockReset()
-  upsertProfileMock.mockReset()
+  upsertProfileMock.mockReset().mockResolvedValue({ created: true, changes: [] })
   deleteProfileMock.mockReset()
   writeAdminLogMock.mockReset()
 })
@@ -70,7 +70,7 @@ describe('GET /ui/api/profiles/{id}', () => {
 
 describe('PUT /ui/api/profiles/{id}', () => {
   it('upserts a validated profile, writes an admin log, and returns the stored profile', async () => {
-    upsertProfileMock.mockResolvedValue(undefined)
+    upsertProfileMock.mockResolvedValue({ created: true, changes: [] })
     getProfileMock.mockResolvedValue({
       profileId: 'c1',
       displayName: 'run',
@@ -91,7 +91,7 @@ describe('PUT /ui/api/profiles/{id}', () => {
       },
       { defaultTtl: '1d' },
     )
-    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'profile_saved')
+    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'profile_saved', { changes: [], created: true })
     expect((await res.json()).endpointScenarios).toEqual({ hello_world: 'failure' })
   })
 
@@ -121,7 +121,7 @@ describe('PUT /ui/api/profiles/{id}', () => {
   })
 
   it('treats a missing endpointScenarios as empty', async () => {
-    upsertProfileMock.mockResolvedValue(undefined)
+    upsertProfileMock.mockResolvedValue({ created: true, changes: [] })
     getProfileMock.mockResolvedValue({ profileId: 'c1', endpointScenarios: {} })
     const res = await route.PUT(jsonReq('PUT', {}), params('c1'))
     expect(res.status).toBe(200)
@@ -135,7 +135,7 @@ describe('PUT /ui/api/profiles/{id}', () => {
 
 describe('PUT /ui/api/profiles/{id} ttl', () => {
   it.each([['1m'], ['2h'], ['365d'], [false]])('passes ttl %j through to the store', async (ttl) => {
-    upsertProfileMock.mockResolvedValue(undefined)
+    upsertProfileMock.mockResolvedValue({ created: true, changes: [] })
     getProfileMock.mockResolvedValue({ profileId: 'c1', endpointScenarios: {} })
     const res = await route.PUT(jsonReq('PUT', { ttl }), params('c1'))
     expect(res.status).toBe(200)
@@ -158,7 +158,7 @@ describe('PUT /ui/api/profiles/{id} ttl', () => {
 
   it('returns the stored ttl and expiresAt', async () => {
     const expiresAt = new Date('2026-10-23T12:00:00Z')
-    upsertProfileMock.mockResolvedValue(undefined)
+    upsertProfileMock.mockResolvedValue({ created: true, changes: [] })
     getProfileMock.mockResolvedValue({ profileId: 'c1', endpointScenarios: {}, ttl: '1d', expiresAt })
     const body = await (await route.PUT(jsonReq('PUT', {}), params('c1'))).json()
     expect(body).toMatchObject({ ttl: '1d', expiresAt: expiresAt.toISOString() })
