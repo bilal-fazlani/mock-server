@@ -1,5 +1,6 @@
 import type { Db } from 'mongodb'
 import type { SchemaIssue } from '../catalog/schema'
+import { escapeRegex } from '../regex'
 
 export type LogOutcome = 'fixture' | 'passthrough' | 'error'
 
@@ -275,6 +276,3 @@ export function newLogId(): string {
   return `lg_${crypto.randomUUID().replaceAll('-', '').slice(0, 12)}`
 }
 
-function escapeRegex(raw: string): string {
-  return raw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}

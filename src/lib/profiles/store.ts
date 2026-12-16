@@ -2,6 +2,7 @@ import { Db, MongoClient, MongoServerError } from 'mongodb'
 import { parseRequestLogTtlSeconds, profileTtlSeconds } from '../config'
 import { pruneOrphanedHistoryOnce } from '../dynamic/prune'
 import { resolveMongoUri } from '../mongo/embedded'
+import { escapeRegex } from '../regex'
 import { startProfileSweeper } from './sweeper'
 
 /**
@@ -149,6 +150,14 @@ export async function ensureIndexes(
     .createIndex(
       { expiresAt: 1 },
       { name: 'mockProfiles_expiresAt', partialFilterExpression: { expiresAt: { $exists: true } } },
+    )
+  // `none` turns off stemming and stop words, so a display name like "The Who"
+  // is searchable word for word.
+  await db
+    .collection('mockProfiles')
+    .createIndex(
+      { profileId: 'text', displayName: 'text' },
+      { name: 'mockProfiles_search_text', default_language: 'none' },
     )
   await db.collection('profileKeyMappings').createIndex({ namespace: 1, key: 1 }, { unique: true })
   await db.collection('profileKeyMappings').createIndex({ profileId: 1 })
@@ -400,36 +409,44 @@ export interface ProfilePageCursor {
 }
 
 /**
- * Live profiles, most recently modified first, one page at a time. `profileId`
- * breaks ties, so a bulk save — which gives every profile in the batch the same
- * `modifiedAt` — still pages without skipping or repeating a row.
+ * Live profiles, most recently modified first, one page at a time, narrowed to
+ * `query` when given. `profileId` breaks ties, so a bulk save — which gives every
+ * profile in the batch the same `modifiedAt` — still pages without skipping or
+ * repeating a row. Each profile carries its latest request-log timestamp, looked
+ * up only for the rows on the page.
  */
 export async function listProfilesPage(
   db: Db,
-  options: { after?: ProfilePageCursor; limit: number; now?: Date },
-): Promise<{ profiles: MockProfile[]; next: ProfilePageCursor | null }> {
+  options: { after?: ProfilePageCursor; limit: number; query?: string; now?: Date },
+): Promise<{ profiles: ProfileListEntry[]; next: ProfilePageCursor | null }> {
   const now = options.now ?? new Date()
-  const { after } = options
-  const filter = after
-    ? {
-        $and: [
-          liveProfileFilter(now),
-          {
-            $or: [
-              { modifiedAt: { $lt: after.modifiedAt } },
-              { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
-            ],
-          },
-        ],
-      }
-    : liveProfileFilter(now)
   const found = await db
     .collection<MockProfile>('mockProfiles')
-    .find(filter, { projection: { _id: 0 } })
-    .sort({ modifiedAt: -1, profileId: 1 })
-    .limit(options.limit + 1)
+    .aggregate<MockProfile & { lastRequest: Array<{ ts: Date }> }>([
+      { $match: profileListFilter(now, options.query, options.after) },
+      { $sort: { modifiedAt: -1, profileId: 1 } },
+      { $limit: options.limit + 1 },
+      {
+        $lookup: {
+          from: 'requestLogs',
+          localField: 'profileId',
+          foreignField: 'profileId',
+          pipeline: [
+            { $match: { kind: 'request' } },
+            { $sort: { ts: -1 } },
+            { $limit: 1 },
+            { $project: { _id: 0, ts: 1 } },
+          ],
+          as: 'lastRequest',
+        },
+      },
+      { $project: { _id: 0 } },
+    ])
     .toArray()
-  const profiles = found.slice(0, options.limit)
+  const profiles = found.slice(0, options.limit).map(({ lastRequest, ...profile }) => ({
+    ...profile,
+    ...(lastRequest[0] && { lastUsedAt: lastRequest[0].ts }),
+  }))
   const last = profiles[profiles.length - 1]
   const next =
     found.length > options.limit && last
@@ -437,6 +454,63 @@ export async function listProfilesPage(
       : null
   return { profiles, next }
 }
+
+/** How many live profiles there are, or how many match `query`. */
+export async function countProfiles(
+  db: Db,
+  options: { query?: string; now?: Date } = {},
+): Promise<number> {
+  return db
+    .collection<MockProfile>('mockProfiles')
+    .countDocuments(profileListFilter(options.now ?? new Date(), options.query))
+}
+
+/** A home-list profile, with when a request last used it if the request log still holds one. */
+export interface ProfileListEntry extends MockProfile {
+  lastUsedAt?: Date
+}
+
+function profileListFilter(now: Date, query: string | undefined, after?: ProfilePageCursor) {
+  const search = query?.trim()
+  return {
+    $and: [
+      liveProfileFilter(now),
+      ...(search ? [profileSearchFilter(search)] : []),
+      ...(after
+        ? [
+            {
+              $or: [
+                { modifiedAt: { $lt: after.modifiedAt } },
+                { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  }
+}
+
+/**
+ * A profile ID prefix (case-sensitive, so the unique index serves it) or whole
+ * words of the ID or display name through the text index. Each word goes in as
+ * a quoted phrase, which makes every word required and disarms `$text` syntax
+ * such as a leading `-` for negation.
+ */
+function profileSearchFilter(query: string) {
+  const words = query
+    .split(/\s+/)
+    .map((word) => word.replaceAll('"', '').replace(/^-+/, ''))
+    .filter(Boolean)
+  return {
+    $or: [
+      { profileId: { $regex: `^${escapeRegex(query)}` } },
+      ...(words.length > 0
+        ? [{ $text: { $search: words.map((word) => `"${word}"`).join(' ') } }]
+        : []),
+    ],
+  }
+}
+
 
 /** IDs of every live profile, or only of those among `among` when given. */
 export async function listProfileIds(

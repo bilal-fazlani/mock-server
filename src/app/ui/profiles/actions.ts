@@ -20,6 +20,7 @@ import { parseEndpointScenarios } from '../../../lib/profiles/form'
 import {
   deleteProfile,
   getDb,
+  getProfile,
   listProfileIds,
   resetScenarioProgress,
   slideProfileExpiryById,
@@ -28,6 +29,7 @@ import {
 import { getRuntime } from '../../../lib/runtime'
 import { implicitScenario } from '../../../lib/scenarios'
 import { loadProfileRows, type ProfileRowsPage } from './list-rows'
+import { normalizeProfileQuery } from './search-query'
 
 export async function saveProfile(formData: FormData): Promise<void> {
   const displayName = String(formData.get('displayName') ?? '').trim() || undefined
@@ -125,7 +127,7 @@ export async function resetDynamicHistoryAction(
   revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
 }
 
-export async function loadMoreProfilesAction(after: unknown): Promise<ProfileRowsPage> {
+export async function loadMoreProfilesAction(after: unknown, query?: unknown): Promise<ProfileRowsPage> {
   const cursor = after as { modifiedAtMs?: unknown; profileId?: unknown } | null
   if (
     typeof cursor?.modifiedAtMs !== 'number' ||
@@ -135,7 +137,15 @@ export async function loadMoreProfilesAction(after: unknown): Promise<ProfileRow
     throw new Error('a profile list cursor is required')
   }
   return loadProfileRows(await getDb(), getRuntime().catalog, {
-    modifiedAtMs: cursor.modifiedAtMs,
-    profileId: cursor.profileId,
+    after: { modifiedAtMs: cursor.modifiedAtMs, profileId: cursor.profileId },
+    query: normalizeProfileQuery(query),
   })
+}
+
+/** The profile page to open when the search box holds exactly a live profile's ID. */
+export async function findProfileByIdAction(query: unknown): Promise<string | null> {
+  const profileId = normalizeProfileQuery(query)
+  if (!profileId) return null
+  const profile = await getProfile(await getDb(), profileId)
+  return profile ? `/ui/profiles/${encodeURIComponent(profile.profileId)}` : null
 }

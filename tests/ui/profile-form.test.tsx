@@ -121,6 +121,14 @@ describe('ProfileForm', () => {
     expect(profileIdInput(html)).not.toContain('required')
   })
 
+  it('prefills a suggested ID on a new profile and leaves it editable', () => {
+    const html = renderToStaticMarkup(
+      <ProfileForm catalog={catalog} passthroughAsDefault={false} initialProfileId="customer-9" />,
+    )
+    expect(profileIdInput(html)).toContain('value="customer-9"')
+    expect(profileIdInput(html)).not.toContain('readOnly')
+  })
+
   it('shows a profile ID copy button only for an existing profile', () => {
     const profile = {
       profileId: 'c1',

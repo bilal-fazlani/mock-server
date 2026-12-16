@@ -13,6 +13,8 @@ function row(profileId: string, modifiedAtMs = 1000, createdAtMs = 500): Profile
     modifiedAtMs,
     createdAtMs,
     expiry: null,
+    lastUsed: null,
+    lastUsedAt: null,
     needsUpdate: false,
   }
 }
@@ -73,5 +75,15 @@ describe('ProfileList', () => {
     const html = render([row('c1')], { kind: 'deleted', at: 1000, profileId: 'gone' })
     expect(html).toContain('Deleted gone.')
     expect(html).not.toMatch(/>(New|Updated)</)
+  })
+
+  it('shows when a request last used each profile, with the exact time on hover', () => {
+    const html = render([
+      { ...row('used'), lastUsed: '5m ago', lastUsedAt: '2026-01-01 09:55 UTC' },
+      row('idle'),
+    ])
+    expect(html).toContain('>Last used<')
+    expect(html).toContain('title="2026-01-01 09:55 UTC">5m ago<')
+    expect(html).toContain('title="No requests in the request log">—<')
   })
 })

@@ -18,10 +18,13 @@ const segmentOff = 'rounded-none border-0 bg-transparent px-3 py-1 text-[0.78rem
 
 export function ProfileIdentityCard({
   profileId,
+  initialProfileId,
   displayName,
 }: {
   /** Set when editing a saved profile: the ID is then read-only. */
   profileId?: string
+  /** A new profile's suggested ID, still editable. */
+  initialProfileId?: string
   displayName?: string
 }) {
   const state = useBulkProfile()
@@ -95,7 +98,7 @@ export function ProfileIdentityCard({
               ref={singleRef}
               id="profileId"
               name="profileId"
-              defaultValue={profileId}
+              defaultValue={profileId ?? initialProfileId}
               readOnly={!!profileId}
               onPaste={(e) => {
                 if (!state || profileId) return

@@ -6,6 +6,7 @@ import {
   advanceScenarioProgress,
   captureProfileKeyMapping,
   clearGlobalMockScenario,
+  countProfiles,
   deleteProfile,
   ensureIndexes,
   getGlobalMockScenario,
@@ -128,6 +129,82 @@ describe('profile store', () => {
     await upsertProfile(db, { profileId: 'a', endpointScenarios: {} })
     await upsertProfile(db, { profileId: 'b', endpointScenarios: {} })
     expect((await listProfilesPage(db, { limit: 2 })).next).toBeNull()
+  })
+
+  describe('searching the list', () => {
+    beforeEach(async () => {
+      await upsertProfile(db, { profileId: 'customer-101', displayName: 'Gold tier', endpointScenarios: {} })
+      await upsertProfile(db, { profileId: 'customer-102', displayName: 'Silver tier', endpointScenarios: {} })
+      await upsertProfile(db, { profileId: 'Partner-7', displayName: 'The Who', endpointScenarios: {} })
+    })
+
+    const ids = async (query: string) =>
+      (await listProfilesPage(db, { limit: 50, query })).profiles.map((p) => p.profileId).sort()
+
+    it('matches the start of a profile ID, case-sensitively', async () => {
+      expect(await ids('customer-10')).toEqual(['customer-101', 'customer-102'])
+      expect(await ids('Partner')).toEqual(['Partner-7'])
+      expect(await ids('ustomer')).toEqual([])
+    })
+
+    it('matches whole words of the display name or ID, ignoring case', async () => {
+      expect(await ids('gold')).toEqual(['customer-101'])
+      expect(await ids('TIER')).toEqual(['customer-101', 'customer-102'])
+      expect(await ids('partner')).toEqual(['Partner-7'])
+      expect(await ids('102')).toEqual(['customer-102'])
+      expect(await ids('the')).toEqual(['Partner-7'])
+      expect(await ids('gol')).toEqual([])
+    })
+
+    it('requires every word, and treats $text syntax and regex characters literally', async () => {
+      expect(await ids('silver tier')).toEqual(['customer-102'])
+      expect(await ids('gold silver')).toEqual([])
+      expect(await ids('-gold')).toEqual(['customer-101'])
+      expect(await ids('"tier')).toEqual(['customer-101', 'customer-102'])
+      expect(await ids('customer.10')).toEqual([])
+      expect(await ids('   ')).toEqual(['Partner-7', 'customer-101', 'customer-102'])
+    })
+
+    it('pages a search with the same cursor as the full list', async () => {
+      const first = await listProfilesPage(db, { limit: 1, query: 'tier' })
+      const second = await listProfilesPage(db, { after: first.next!, limit: 1, query: 'tier' })
+      expect([...first.profiles, ...second.profiles].map((p) => p.profileId).sort()).toEqual([
+        'customer-101',
+        'customer-102',
+      ])
+      expect(second.next).toBeNull()
+    })
+
+    it('counts live profiles, or those a search matches', async () => {
+      const now = new Date()
+      await upsertProfile(
+        db,
+        { profileId: 'customer-gone', endpointScenarios: {}, ttl: '1m' },
+        { now: new Date(now.getTime() - 120_000) },
+      )
+      expect(await countProfiles(db, { now })).toBe(3)
+      expect(await countProfiles(db, { query: 'customer', now })).toBe(2)
+    })
+  })
+
+  it('carries the latest request time of each listed profile, ignoring admin entries', async () => {
+    await db.collection('requestLogs').deleteMany({})
+    await upsertProfile(db, { profileId: 'used', endpointScenarios: {} })
+    await upsertProfile(db, { profileId: 'edited-only', endpointScenarios: {} })
+    await upsertProfile(db, { profileId: 'idle', endpointScenarios: {} })
+    const earlier = new Date('2026-03-01T10:00:00Z')
+    const latest = new Date('2026-03-01T11:00:00Z')
+    await db.collection('requestLogs').insertMany([
+      { logId: 'l1', ts: earlier, kind: 'request', profileId: 'used' },
+      { logId: 'l2', ts: latest, kind: 'request', profileId: 'used' },
+      { logId: 'l3', ts: new Date('2026-03-01T12:00:00Z'), kind: 'admin', profileId: 'used' },
+      { logId: 'l4', ts: latest, kind: 'admin', profileId: 'edited-only' },
+    ])
+
+    const { profiles } = await listProfilesPage(db, { limit: 50 })
+    const lastUsed = Object.fromEntries(profiles.map((p) => [p.profileId, p.lastUsedAt]))
+    expect(lastUsed).toEqual({ used: latest, 'edited-only': undefined, idle: undefined })
+    expect('lastRequest' in profiles[0]).toBe(false)
   })
 
   it('reports whether an upsert created the profile', async () => {
