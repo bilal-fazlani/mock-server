@@ -27,17 +27,52 @@ unset and no badge appears. See [Configuration](../reference/configuration.md).
 
 ## Profiles (`/`)
 
-The home page lists every stored [profile](../building/profiles.md) — ID,
-display name, last modified, and for a profile created through the API, when it
-[expires](../building/profiles.md#profile-expiry) ("Expires in 3h") — with a
-**Create new profile** button. A profile created here never expires. A profile
-whose saved picks reference scenarios the catalog no longer declares is flagged
-with a "needs updating" badge, so catalog drift is visible from the list rather
-than discovered on a `500`.
+The home page lists every stored [profile](../building/profiles.md), with
+the total count beside the heading and a **Create new profile** button. Each
+row shows:
+
+| Column | Shows |
+| --- | --- |
+| Profile ID | Links to the profile's page |
+| Display name | `—` when the profile has none |
+| Modified | When the profile was last saved, in UTC |
+| Expiry | For a profile created through the API, when it [expires](../building/profiles.md#profile-expiry) ("Expires in 3h"). A profile created here never expires |
+| Last used | How long ago the server last logged a request for the profile ("5m ago"); hover for the exact UTC time |
+
+**Last used** is read from the [request log](request-logs.md#browsing-and-retention),
+so it only reaches back as far as the log's retention window (24 hours by
+default, set with `REQUEST_LOG_TTL_DURATION`). A profile with no request in
+that window shows `—`. Saving a profile doesn't count as using it.
+
+A profile whose saved picks reference scenarios the catalog no longer declares
+is flagged with a "needs updating" badge, so catalog drift is visible from the
+list rather than discovered on a `500`.
 
 The list is newest-modified first and loads 50 profiles at a time. With more
 than that, scrolling to the bottom loads the next 50, and "All N profiles
 shown." marks the end once the last one has loaded.
+
+### Finding a profile
+
+The search box above the list narrows it as you type. Press `/` anywhere on
+the page to jump to it, and Escape to clear it. A profile matches when either:
+
+- its **profile ID starts with** what you typed — `customer-10` finds
+  `customer-101` and `customer-102`. This match is case-sensitive.
+- **every word** you typed is a whole word of its display name or ID, in any
+  case — `gold tier` finds a profile named "Gold Tier", and `102` finds
+  `customer-102`, because hyphens and other punctuation split an ID into words.
+  Part of a word doesn't match: `gol` finds nothing.
+
+Matches stay in newest-modified order and load 50 at a time like the full
+list, and a line beside the box counts them ("3 of 214 profiles match"). The
+search is part of the URL (`/?q=gold`), so a filtered list can be bookmarked
+or shared, and Back returns to the previous search.
+
+Press **Enter** to open a profile directly when what you typed is exactly its
+ID. When nothing matches a query with no spaces in it, the empty list offers
+**Create profile "…"**, which opens the new-profile page with that ID already
+filled in.
 
 Saving or deleting a profile brings you back to the list with a banner saying
 what happened: "Created customer-123.", "Saved customer-123." or "Deleted

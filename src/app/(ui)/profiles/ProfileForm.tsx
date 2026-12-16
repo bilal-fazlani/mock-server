@@ -18,6 +18,7 @@ export function ProfileForm({
   scenarioProgress = {},
   formId = 'profile-form',
   env = {},
+  initialProfileId,
 }: {
   catalog: Catalog
   profile?: MockProfile
@@ -26,6 +27,8 @@ export function ProfileForm({
   scenarioProgress?: Record<string, number>
   formId?: string
   env?: Record<string, string | undefined>
+  /** Prefills a new profile's ID field, still editable. */
+  initialProfileId?: string
 }) {
   const stale = profile ? staleScenarios(profile, catalog) : {}
   // Only endpoints that still render a control can be resolved by the user, so
@@ -39,7 +42,11 @@ export function ProfileForm({
   return (
     <>
       <form id={formId} action={saveProfile} className="grid w-full min-w-0 gap-5">
-        <ProfileIdentityCard profileId={profile?.profileId} displayName={profile?.displayName} />
+        <ProfileIdentityCard
+          profileId={profile?.profileId}
+          initialProfileId={initialProfileId}
+          displayName={profile?.displayName}
+        />
         {catalog.systems.map((system) => {
           // Global endpoints are served from the global-mocks store and never
           // consult a profile, so they don't belong in the profile form; a

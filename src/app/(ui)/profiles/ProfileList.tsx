@@ -25,9 +25,11 @@ const markerStyles = {
 export function ProfileList({
   initialRows,
   initialNext,
+  query,
 }: {
   initialRows: ProfileRow[]
   initialNext: ProfileRowCursor | null
+  query?: string
 }) {
   const flash = useProfileFlash()
   const savedAt = flash && flash.kind !== 'deleted' ? flash.at : null
@@ -43,7 +45,7 @@ export function ProfileList({
     loadingRef.current = true
     setLoading(true)
     setFailed(false)
-    loadMoreProfilesAction(next)
+    loadMoreProfilesAction(next, query)
       .then((page) => {
         setRows((current) => {
           const seen = new Set(current.map((row) => row.profileId))
@@ -56,7 +58,7 @@ export function ProfileList({
         loadingRef.current = false
         setLoading(false)
       })
-  }, [next])
+  }, [next, query])
 
   useEffect(() => {
     const sentinel = sentinelRef.current
@@ -81,6 +83,7 @@ export function ProfileList({
               <th className={headerCell}>Display name</th>
               <th className={headerCell}>Modified</th>
               <th className={headerCell}>Expiry</th>
+              <th className={headerCell}>Last used</th>
             </tr>
           </thead>
           <tbody className="[&>tr:last-child>td]:border-b-0">
@@ -136,6 +139,12 @@ export function ProfileList({
                   </td>
                   <td className="border-b border-border px-4 py-3 text-secondary-foreground">
                     {row.expiry ?? '—'}
+                  </td>
+                  <td
+                    className="border-b border-border px-4 py-3 whitespace-nowrap text-secondary-foreground"
+                    title={row.lastUsedAt ?? 'No requests in the request log'}
+                  >
+                    {row.lastUsed ?? '—'}
                   </td>
                 </tr>
               )

@@ -12,6 +12,16 @@ export function formatExpiresIn(expiresAt: Date, now: Date): string {
   return `Expires in ${Math.round(minutes / (24 * 60))}d`
 }
 
+/** `5m ago`: the time since `at` in its largest unit, rounded down. */
+export function formatAgo(at: Date, now: Date): string {
+  const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000)
+  if (minutes < 1) return 'Just now'
+  if (minutes < 60) return `${minutes}m ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours}h ago`
+  return `${Math.floor(hours / 24)}d ago`
+}
+
 /**
  * `YYYY-MM-DD HH:mm:ss.SSS` rendered in `timeZone`, defaulting to UTC.
  *
