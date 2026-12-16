@@ -80,6 +80,7 @@ describe('LogRow', () => {
     const filterable = renderToStaticMarkup(<LogRow entry={entry()} onFilter={() => {}} />)
     expect(filterable).toContain('title="Show only status:200"')
     expect(filterable).toContain('title="Show only profile:customer-123"')
+    expect(filterable).toContain('title="Show only scenario:failure"')
     const readOnly = renderToStaticMarkup(<LogRow entry={entry()} />)
     expect(readOnly).not.toContain('Show only')
   })

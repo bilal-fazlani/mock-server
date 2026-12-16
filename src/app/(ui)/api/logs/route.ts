@@ -24,6 +24,7 @@ export async function GET(request: Request): Promise<Response> {
     system: params.get('system') || undefined,
     kind: params.get('kind') || undefined,
     text: params.get('text')?.trim() || undefined,
+    scenario: params.get('scenario') || undefined,
     key: params.get('key') || undefined,
     keyNamespace: params.get('namespace') || undefined,
     sinceId: params.get('since') || undefined,

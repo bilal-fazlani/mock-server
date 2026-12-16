@@ -298,6 +298,7 @@ Add `filter:value` terms to narrow further. Every term must match:
 | `status:` | A full code, or every code starting with a shorter prefix: `4`, `4x` and `4xx` all mean 400–499, and `40` means 400–409 | `status:4xx` |
 | `method:` | The request method, in any case | `method:post` |
 | `endpoint:` | An endpoint slug | `endpoint:create_order` |
+| `scenario:` | The scenario that served the request, by slug. `default` exists on most endpoints, so pair it with `endpoint:`. `passthrough` finds forwarded requests | `scenario:frozen` |
 | `profile:` | A profile ID, exactly | `profile:customer-123` |
 | `key:` | A profile key, exactly, in any namespace | `key:ord-42` |
 | `<namespace>:` | A profile key in one namespace your catalog captures | `order-id:ord-42` |
@@ -311,11 +312,12 @@ value can't match anything, such as `status:abc`, empties the list and says why
 under the box, rather than being ignored.
 
 The box suggests filter names as you type, then values for the one you're
-on: your endpoints with their method and path, your profiles, status ranges.
+on: your endpoints with their method and path, your profiles, status ranges,
+and scenarios — only that endpoint's when the search already names one.
 Arrow keys move through the suggestions, and Tab or a click takes one.
 
-Clicking a status, method, endpoint, system or profile in any row adds it to
-the search.
+Clicking a status, method, endpoint, scenario, system or profile in any row
+adds it to the search.
 
 The search lives in the URL (`/logs?q=status:4xx profile:customer-123`), so a
 filtered view survives a reload and can be shared. A profile page's **View all

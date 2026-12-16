@@ -1,7 +1,18 @@
 import { parseStatusRange } from '../../../lib/logs/status-filter'
 
 /** Filters the logs search box understands, written `key:value`. */
-export const LOG_SEARCH_KEYS = ['status', 'method', 'endpoint', 'profile', 'key', 'system', 'is', 'log', 'trace'] as const
+export const LOG_SEARCH_KEYS = [
+  'status',
+  'method',
+  'endpoint',
+  'scenario',
+  'profile',
+  'key',
+  'system',
+  'is',
+  'log',
+  'trace',
+] as const
 
 export type LogSearchKey = (typeof LOG_SEARCH_KEYS)[number]
 
@@ -48,6 +59,7 @@ export function logSearchApiParams(search: LogSearch): URLSearchParams {
   const { filters } = search
   if (filters.profile) params.set('profile', filters.profile)
   if (filters.endpoint) params.set('endpoint', filters.endpoint)
+  if (filters.scenario) params.set('scenario', filters.scenario)
   if (filters.status) params.set('status', filters.status)
   if (filters.method) params.set('method', filters.method)
   if (filters.system) params.set('system', filters.system)

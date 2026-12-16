@@ -289,13 +289,16 @@ export function LogRow({
                   {entry.error.code.replaceAll('_', ' ')}
                 </span>
               ) : entry.trace.scenario ? (
-                <span className="min-w-0 truncate text-foreground">
-                  {entry.trace.resolver
+                filterButton(
+                  'scenario',
+                  entry.trace.scenario === 'real' ? 'passthrough' : entry.trace.scenario,
+                  entry.trace.resolver
                     ? `${entry.trace.resolver.slug} → ${scenarioLabel(entry.trace.scenario)}`
                     : entry.trace.scenario === 'real'
                       ? 'passthrough'
-                      : scenarioLabel(entry.trace.scenario)}
-                </span>
+                      : scenarioLabel(entry.trace.scenario),
+                  'text-foreground',
+                )
               ) : null}
               {validationAlerts(entry.trace.validation, entry.error?.code).map((alert) => (
                 <ValidationIcon

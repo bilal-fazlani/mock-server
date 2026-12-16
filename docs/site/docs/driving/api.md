@@ -301,6 +301,7 @@ bodies included) when the request sets `include=full`. It can also
 | `system` | Only entries for this system slug |
 | `kind` | Only `request`, `admin` or `unmatched` entries. Any other value matches nothing. |
 | `text` | Case-insensitive substring in the path, profile ID, log ID, endpoint, error code or message, trace ID, or a captured or looked-up profile key. Bodies aren't searched. |
+| `scenario` | Only entries served by this scenario slug. Slugs repeat across endpoints, so pair it with `endpoint`. `passthrough` is accepted for `real`. |
 | `key` | Only entries that captured this exact [profile key](../building/profiles.md#profile-key-mappings), or resolved their profile through it. Add `namespace` to require one namespace. |
 | `since` / `before` | Cursor bounds (log IDs) for paging |
 | `limit` | Page size, clamped to 1–200 |
