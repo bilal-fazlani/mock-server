@@ -46,8 +46,8 @@ export async function saveProfile(formData: FormData): Promise<void> {
   const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
   const db = await getDb()
   const now = new Date()
-  const { created } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
-  await writeAdminLog(db, profileId, 'profile_saved')
+  const { created, changes } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+  await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   await setFlash({ kind: 'saved', at: now.getTime(), profileId, created })
   redirect('/')
 }
@@ -66,10 +66,9 @@ async function saveProfiles(
   const plan = planBulkSave(ids, existing, parseExistingProfilePolicy(formData.get('existing')))
   let created = 0
   for (const profileId of plan.save) {
-    if ((await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })).created) {
-      created++
-    }
-    await writeAdminLog(db, profileId, 'profile_saved')
+    const saved = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+    if (saved.created) created++
+    await writeAdminLog(db, profileId, 'profile_saved', { changes: saved.changes, created: saved.created })
   }
   return {
     kind: 'bulk',
@@ -109,7 +108,7 @@ export async function resetScenarioProgressAction(
   const db = await getDb()
   await resetScenarioProgress(db, profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
   revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
 }
 
@@ -123,7 +122,7 @@ export async function resetDynamicHistoryAction(
   const db = await getDb()
   await resetDynamicHistory(db, 'profile', profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
   revalidatePath(`/profiles/${encodeURIComponent(profileId)}`)
 }
 

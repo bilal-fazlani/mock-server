@@ -286,6 +286,109 @@ describe('LogRow', () => {
     expect(html).toContain('>hello_world<')
   })
 
+  it('summarises a profile save on its row and lists each change when expanded', () => {
+    const saved = (profileChanges: NonNullable<LogEntryView['trace']['profileChanges']>) =>
+      entry({
+        kind: 'admin',
+        method: undefined,
+        path: undefined,
+        outcome: undefined,
+        request: undefined,
+        response: undefined,
+        trace: { adminAction: 'profile_saved', profileChanges },
+      })
+    const labels = {
+      endpointLabels: { 'hello-system/hello_world': 'Hello World' },
+      scenarioLabels: {
+        'hello-system/hello_world/default': 'Greeting',
+        'hello-system/hello_world/failure': 'Greeting unavailable',
+      },
+    }
+    const one = saved([{ field: 'scenario', endpoint: 'hello_world', from: 'default', to: 'failure' }])
+    // One change or several, the row names what changed and leaves the values to the expanded entry.
+    expect(renderToStaticMarkup(<LogRow entry={one} {...labels} />)).toContain('>Hello World<')
+
+    const many = saved([
+      { field: 'displayName', to: 'Gold' },
+      { field: 'scenario', endpoint: 'hello_world', from: 'failure', to: ['default', 'failure'] },
+      { field: 'ttl', from: '2h' },
+    ])
+    expect(renderToStaticMarkup(<LogRow entry={many} {...labels} />)).toContain('>Display name, Hello World, Expiry<')
+    // An entry from before no-change saves stopped being logged still renders, with nothing to summarise.
+    expect(renderToStaticMarkup(<LogRow entry={saved([])} {...labels} />)).toContain('>profile saved<')
+    expect(renderToStaticMarkup(<LogRow entry={saved([])} {...labels} />)).not.toContain('no changes')
+    expect(renderToStaticMarkup(<LogRow entry={saved([])} {...labels} defaultExpanded initialDetail={saved([])} />)).not.toContain(
+      '>changed<',
+    )
+    const expanded = renderToStaticMarkup(
+      <LogRow
+        entry={many}
+        {...labels}
+        endpointRoutes={{ 'hello-system/hello_world': { method: 'POST', path: '/hello/world' } }}
+        defaultExpanded
+        initialDetail={many}
+      />,
+    )
+    expect(expanded).toContain('>Display name<')
+    expect(expanded).toContain('>None<')
+    // Scenario picks are drawn as the profile page's chips, under the endpoint's method, path and name.
+    expect(expanded).toContain('>/hello/world</code>')
+    expect(expanded).toContain('>Sequence<')
+    expect(countOccurrences(expanded, 'border-[var(--warning-border)] bg-[var(--warning-bg)]')).toBe(1)
+    expect(expanded).toContain('border-[var(--success)] bg-[var(--success-tint)]')
+    expect(expanded).toContain('line-through decoration-muted-foreground/60">Greeting unavailable<')
+    expect(expanded).toContain('>Slides by 2h<')
+    expect(expanded).toContain('>Never expires<')
+  })
+
+  it('offers no expand for an admin row with nothing more to show, keeping its log ID on hover', () => {
+    const reset = entry({
+      kind: 'admin',
+      method: undefined,
+      path: undefined,
+      outcome: undefined,
+      request: undefined,
+      response: undefined,
+      trace: { adminAction: 'progress_reset', adminEndpoint: 'hello_world' },
+    })
+    const html = renderToStaticMarkup(<LogRow entry={reset} defaultExpanded initialDetail={reset} />)
+    expect(html).not.toContain('role="button"')
+    expect(html).not.toContain('lucide-chevron-right')
+    expect(html).toContain('title="lg_abc123"')
+    expect(html).not.toContain('Copy as cURL')
+
+    const saved = { ...reset, trace: { adminAction: 'profile_saved' as const, profileChanges: [{ field: 'displayName' as const, to: 'Gold' }] } }
+    expect(renderToStaticMarkup(<LogRow entry={saved} />)).toContain('role="button"')
+  })
+
+  it('shows a save that created the profile as a creation, with only what it was created with', () => {
+    const created = entry({
+      kind: 'admin',
+      method: undefined,
+      path: undefined,
+      outcome: undefined,
+      request: undefined,
+      response: undefined,
+      trace: {
+        adminAction: 'profile_saved',
+        profileCreated: true,
+        profileChanges: [
+          { field: 'displayName', to: 'Gold' },
+          { field: 'scenario', endpoint: 'hello_world', to: 'failure' },
+        ],
+      },
+    })
+    const row = renderToStaticMarkup(<LogRow entry={created} />)
+    expect(row).toContain('>profile created<')
+    expect(row).not.toContain('2 changes')
+    const expanded = renderToStaticMarkup(<LogRow entry={created} defaultExpanded initialDetail={created} />)
+    expect(expanded).toContain('>created with<')
+    expect(expanded).toContain('>Gold<')
+    expect(expanded).not.toContain('Not picked')
+    expect(expanded).not.toContain('>None<')
+    expect(expanded).not.toContain('aria-label="changed to"')
+  })
+
   it('shows the decision trace and payloads when expanded', () => {
     const full = entry()
     const html = renderToStaticMarkup(

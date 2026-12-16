@@ -5,7 +5,10 @@ import type { Catalog } from '../../src/lib/catalog/types'
 const endpoint = (slug: string, displayName: string, namespaces: string[] = []) => ({
   slug,
   displayName,
-  scenarios: { default: { displayName: `${displayName} default` } },
+  method: 'GET',
+  path: `/${slug}`,
+  scenarios: { default: { displayName: `${displayName} default` }, dynamic: { displayName: 'Dynamic' } },
+  resolverScenarios: ['dynamic'],
   captureProfileKeys: namespaces.map((namespace) => ({ namespace, keySelector: '$.id' })),
 })
 
@@ -26,5 +29,11 @@ describe('logLabels', () => {
 
   it('lists each captured profile-key namespace once, sorted', () => {
     expect(logLabels(catalog).keyNamespaces).toEqual(['order-id', 'parcel-id'])
+  })
+
+  it("carries each endpoint's route and which scenarios a resolver serves", () => {
+    const labels = logLabels(catalog)
+    expect(labels.endpointRoutes['billing/status']).toEqual({ method: 'GET', path: '/status' })
+    expect(labels.resolverScenarios).toEqual(['billing/status/dynamic', 'shipping/status/dynamic'])
   })
 })

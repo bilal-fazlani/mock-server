@@ -18,7 +18,12 @@ upstream URL, status, and latency. The one exception: request paths beginning wi
 request log. Mocked paths sent to the admin port, which answer `404`, are not
 recorded either.
 Profile saves, sequence progress resets, and resolver history resets appear in
-the same stream as admin events.
+the same stream as admin events. A profile save records what it changed under
+`trace.profileChanges`: one entry per changed field, as `field`
+(`displayName`, `scenario` or `ttl`), the `endpoint` for a scenario pick, and
+`from` / `to`, either absent when the value wasn't set. A save that created the
+profile also carries `trace.profileCreated: true`. A save that changes nothing
+writes no admin entry.
 
 When the resolved scenario slug is resolver-backed, the trace's `scenario`
 field is overwritten with the *resolved* slug — the resolver's return value,

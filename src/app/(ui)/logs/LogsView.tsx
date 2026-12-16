@@ -349,6 +349,8 @@ export function LogsView({
                   systemPorts={options.systemPorts}
                   scenarioLabels={options.scenarioLabels}
                   endpointLabels={options.endpointLabels}
+                  endpointRoutes={options.endpointRoutes}
+                  resolverScenarios={options.resolverScenarios}
                   captureSelectorLabels={options.captureSelectorLabels}
                   showSystem={showSystem}
                   onFilter={addFilter}

@@ -207,9 +207,21 @@ describe('profile store', () => {
     expect('lastRequest' in profiles[0]).toBe(false)
   })
 
+  it('reports what an upsert changed', async () => {
+    const first = await upsertProfile(db, { profileId: 'ch', displayName: 'Gold', endpointScenarios: { a: 'default' } })
+    expect(first.changes).toEqual([
+      { field: 'displayName', to: 'Gold' },
+      { field: 'scenario', endpoint: 'a', to: 'default' },
+    ])
+    const second = await upsertProfile(db, { profileId: 'ch', endpointScenarios: { a: 'failure' } })
+    // An omitted display name keeps the stored one, so it is not a change.
+    expect(second.changes).toEqual([{ field: 'scenario', endpoint: 'a', from: 'default', to: 'failure' }])
+    expect((await upsertProfile(db, { profileId: 'ch', endpointScenarios: { a: 'failure' } })).changes).toEqual([])
+  })
+
   it('reports whether an upsert created the profile', async () => {
-    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: true })
-    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toEqual({ created: false })
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toMatchObject({ created: true })
+    expect(await upsertProfile(db, { profileId: 'c1', endpointScenarios: {} })).toMatchObject({ created: false })
   })
 
   it('pages the profile list from an index rather than an in-memory sort', async () => {

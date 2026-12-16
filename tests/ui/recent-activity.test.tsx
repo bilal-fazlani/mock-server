@@ -34,6 +34,8 @@ describe('RecentActivity', () => {
           systemLabels: { 'hello-system': 'Hello System' },
           systemPorts: {},
           endpointLabels: { 'hello-system/hello_world': 'Hello World' },
+          endpointRoutes: {},
+          resolverScenarios: [],
           scenarioLabels: { 'hello-system/hello_world/failure': 'Failure' },
           captureSelectorLabels: {},
           keyNamespaces: [],

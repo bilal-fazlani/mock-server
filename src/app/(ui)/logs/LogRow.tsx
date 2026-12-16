@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import type { ReactNode } from 'react'
+import { Fragment, useEffect, useState } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 import { ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
+import type { ProfileChange } from '../../../lib/profiles/changes'
 import { systemOrigin } from '../system-origin'
 import { profileWasMissing } from './profile-presence'
+import { ProfileChanges } from './ProfileChanges'
 import type { LogSearchKey } from './search'
 import type { LogBodyHtml, LogDetailResponse, LogEntryView, LogSummaryView } from './types'
 
@@ -99,6 +101,8 @@ export function LogRow({
   systemPorts = {},
   scenarioLabels = {},
   endpointLabels = {},
+  endpointRoutes = {},
+  resolverScenarios = [],
   captureSelectorLabels = {},
   showSystem = false,
   showProfile = true,
@@ -115,6 +119,8 @@ export function LogRow({
   scenarioLabels?: Record<string, string>
   /** Keyed `system/endpoint`. */
   endpointLabels?: Record<string, string>
+  endpointRoutes?: Record<string, { method: string; path: string }>
+  resolverScenarios?: string[]
   captureSelectorLabels?: Record<string, string>
   showSystem?: boolean
   showProfile?: boolean
@@ -193,28 +199,40 @@ export function LogRow({
       </span>
     )
 
-  return (
-    <article
-      className={`group border-b border-border last:border-b-0 ${isError ? 'shadow-[inset_3px_0_0_#d92d20]' : ''} ${expanded ? 'bg-background/40' : ''}`}
-    >
-      <div
-        role="button"
-        tabIndex={0}
-        className={`${logRowGridClass(showSystem, showProfile)} cursor-pointer py-[7px] text-[0.84rem] hover:bg-[var(--accent-tint)] focus-visible:bg-[var(--accent-tint)] focus-visible:outline-none`}
-        onClick={() => setExpanded(!expanded)}
-        onKeyDown={(e) => {
+  // An admin entry has nothing to expand to unless it recorded a profile save's changes.
+  const expandable = entry.kind !== 'admin' || (entry.trace.profileChanges?.length ?? 0) > 0
+  const toggle = expandable
+    ? {
+        role: 'button',
+        tabIndex: 0,
+        onClick: () => setExpanded(!expanded),
+        onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
           if (e.target !== e.currentTarget) return
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
             setExpanded(!expanded)
           }
-        }}
-        aria-expanded={expanded}
+        },
+        'aria-expanded': expanded,
+      }
+    : { title: entry.logId }
+
+  return (
+    <article
+      className={`group border-b border-border last:border-b-0 ${isError ? 'shadow-[inset_3px_0_0_#d92d20]' : ''} ${expanded ? 'bg-background/40' : ''}`}
+    >
+      <div
+        {...toggle}
+        className={`${logRowGridClass(showSystem, showProfile)} py-[7px] text-[0.84rem] ${expandable ? 'cursor-pointer hover:bg-[var(--accent-tint)] focus-visible:bg-[var(--accent-tint)] focus-visible:outline-none' : ''}`}
       >
-        <ChevronRight
-          className={`size-3.5 text-muted-foreground transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}
-          aria-hidden="true"
-        />
+        {expandable ? (
+          <ChevronRight
+            className={`size-3.5 text-muted-foreground transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}
+            aria-hidden="true"
+          />
+        ) : (
+          <span />
+        )}
         <span className="font-mono text-[0.75rem] text-muted-foreground tabular-nums" title={timeTitle}>
           {time}
         </span>
@@ -228,11 +246,15 @@ export function LogRow({
               'font-mono text-[0.72rem] font-semibold text-[var(--accent-strong)]',
             )}
             <span className="min-w-0 truncate text-secondary-foreground">
-              {entry.trace.adminAction?.replaceAll('_', ' ')}
+              {entry.trace.profileCreated ? 'profile created' : entry.trace.adminAction?.replaceAll('_', ' ')}
             </span>
             {showSystem && <span />}
-            <span className="min-w-0 truncate font-mono text-[0.78rem] text-muted-foreground">
-              {entry.trace.adminEndpoint}
+            <span className="min-w-0 truncate text-muted-foreground">
+              {entry.trace.adminEndpoint
+                ? endpointLabelBySlug(endpointLabels, entry.trace.adminEndpoint)
+                : entry.trace.profileChanges && !entry.trace.profileCreated
+                  ? changesSummary(entry.trace.profileChanges, endpointLabels)
+                  : null}
             </span>
           </>
         ) : (
@@ -338,6 +360,7 @@ export function LogRow({
         )}
       </div>
       {expanded &&
+        expandable &&
         (detail ? (
           <LogDetail
             entry={detail}
@@ -346,6 +369,9 @@ export function LogRow({
             setCopied={setCopied}
             captureSelectorLabels={captureSelectorLabels}
             scenarioLabels={scenarioLabels}
+            endpointLabels={endpointLabels}
+            endpointRoutes={endpointRoutes}
+            resolverScenarios={resolverScenarios}
             port={entry.system ? systemPorts[entry.system] : undefined}
           />
         ) : (
@@ -370,6 +396,9 @@ function LogDetail({
   setCopied,
   captureSelectorLabels,
   scenarioLabels,
+  endpointLabels,
+  endpointRoutes,
+  resolverScenarios,
   port,
 }: {
   entry: LogEntryView
@@ -378,6 +407,9 @@ function LogDetail({
   setCopied: (v: boolean) => void
   captureSelectorLabels: Record<string, string>
   scenarioLabels: Record<string, string>
+  endpointLabels: Record<string, string>
+  endpointRoutes: Record<string, { method: string; path: string }>
+  resolverScenarios: string[]
   port: number | undefined
 }) {
   const trace = entry.trace
@@ -407,6 +439,17 @@ function LogDetail({
               <span className="text-foreground [overflow-wrap:anywhere]">{entry.error.message}</span>
             </span>
           )}
+        </div>
+      )}
+
+      {entry.trace.profileChanges && entry.trace.profileChanges.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <span className={traceMetaDtTextClass}>{entry.trace.profileCreated ? 'created with' : 'changed'}</span>
+          <ProfileChanges
+            changes={entry.trace.profileChanges}
+            created={entry.trace.profileCreated}
+            labels={{ endpointLabels, endpointRoutes, scenarioLabels, resolverScenarios }}
+          />
         </div>
       )}
 
@@ -869,6 +912,30 @@ function upstreamBaseUrl(url: string): string {
   } catch {
     return url
   }
+}
+
+/** An endpoint's name from its slug alone, as admin entries carry no system. */
+function endpointLabelBySlug(endpointLabels: Record<string, string>, slug: string): string {
+  const key = Object.keys(endpointLabels).find((k) => k.endsWith(`/${slug}`))
+  return key ? endpointLabels[key] : slug
+}
+
+/** What a change is to, in the words the profile page uses. */
+function changeSubject(change: ProfileChange, endpointLabels: Record<string, string>): string {
+  if (change.field === 'displayName') return 'Display name'
+  if (change.field === 'ttl') return 'Expiry'
+  return change.endpoint ? endpointLabelBySlug(endpointLabels, change.endpoint) : 'Scenario'
+}
+
+/**
+ * Which things a save changed, by name, for the collapsed row: the same shape
+ * however many there are. The values themselves are in the expanded entry.
+ */
+function changesSummary(
+  changes: ProfileChange[],
+  endpointLabels: Record<string, string>,
+): string {
+  return changes.map((change) => changeSubject(change, endpointLabels)).join(', ')
 }
 
 interface ScenarioView {

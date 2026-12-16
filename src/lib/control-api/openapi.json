@@ -1144,8 +1144,35 @@
           "adminEndpoint": {
             "type": "string",
             "description": "Set on `kind: \"admin\"` entries only: the endpoint a `progress_reset` was scoped to, absent for a whole-profile reset."
+          },
+          "profileChanges": {
+            "type": "array",
+            "description": "Set on `profile_saved` entries: what the save changed. A save that changes nothing writes no entry. Absent on entries written by servers that did not record changes.",
+            "items": { "$ref": "#/components/schemas/ProfileChange" }
+          },
+          "profileCreated": {
+            "type": "boolean",
+            "const": true,
+            "description": "Set on a `profile_saved` entry whose save created the profile; absent otherwise."
           }
         }
+      },
+      "ProfileChange": {
+        "type": "object",
+        "title": "ProfileChange",
+        "description": "One thing a profile save changed. An absent `from` or `to` means not set: no display name, no pick for the endpoint (so it serves its default), or no expiry.",
+        "properties": {
+          "field": { "type": "string", "enum": ["displayName", "scenario", "ttl"] },
+          "endpoint": { "type": "string", "description": "The endpoint slug, for a `scenario` change." },
+          "from": { "$ref": "#/components/schemas/ProfileChangeValue" },
+          "to": { "$ref": "#/components/schemas/ProfileChangeValue" }
+        },
+        "required": ["field"]
+      },
+      "ProfileChangeValue": {
+        "title": "ProfileChangeValue",
+        "description": "A display name, a `ttl` duration, or a scenario selection: one scenario slug, or a sequence of them.",
+        "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
       },
       "LogPayload": {
         "type": "object",

@@ -65,8 +65,12 @@ export async function putProfile(profileId: string, raw: ProfileUpsert | null): 
       : undefined
 
   const db = await getDb()
-  await upsertProfile(db, { profileId, displayName, endpointScenarios, ttl }, { defaultTtl: profileApiTtl })
-  await writeAdminLog(db, profileId, 'profile_saved')
+  const { changes, created } = await upsertProfile(
+    db,
+    { profileId, displayName, endpointScenarios, ttl },
+    { defaultTtl: profileApiTtl },
+  )
+  await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   return getStoredProfile(db, profileId)
 }
 
@@ -75,7 +79,7 @@ export async function resetProfile(profileId: string, endpoint?: string): Promis
   await resetScenarioProgress(db, profileId, endpoint)
   await resetDynamicHistory(db, 'profile', profileId, endpoint)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpoint)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint })
 }
 
 export async function deleteProfile(profileId: string): Promise<void> {

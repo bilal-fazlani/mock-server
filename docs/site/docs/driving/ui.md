@@ -256,7 +256,18 @@ fixed columns:
 
 A row that ended in an error has a red bar down its left edge. Saving a profile
 or resetting its progress adds an **admin** row (`ADMIN · profile saved`) to the
-same table, with no status or path. **Live** in the toolbar pauses and resumes
+same table, with no status or path. A save's row names what it changed —
+`Display name, Hello World` — and expanding it lists every change, before and
+after: the display name, each endpoint's
+scenario pick, and the expiry. Picks are drawn the way the profile page draws
+them — the endpoint's method, path and name, then the old pick struck through
+and the new one as its usual coloured chip, with numbered steps for a sequence.
+A save that creates a profile reads `profile created` instead, and expands to
+what it was created with, without the "before" side. A save that changes
+nothing adds no row. Admin rows with nothing more to show — a progress reset,
+or a save logged before changes were recorded — don't expand; hover one for its
+log ID.
+**Live** in the toolbar pauses and resumes
 the stream, and the `⋯` menu beside it clears the log, after a confirmation.
 
 Each entry expands to its full decision trace and captured request/response,
