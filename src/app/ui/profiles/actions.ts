@@ -20,6 +20,7 @@ import { parseEndpointScenarios } from '../../../lib/profiles/form'
 import {
   deleteProfile,
   getDb,
+  getProfile,
   listProfileIds,
   resetScenarioProgress,
   slideProfileExpiryById,
@@ -28,6 +29,7 @@ import {
 import { getRuntime } from '../../../lib/runtime'
 import { implicitScenario } from '../../../lib/scenarios'
 import { loadProfileRows, type ProfileRowsPage } from './list-rows'
+import { normalizeProfileQuery } from './search-query'
 
 export async function saveProfile(formData: FormData): Promise<void> {
   const displayName = String(formData.get('displayName') ?? '').trim() || undefined
@@ -44,8 +46,8 @@ export async function saveProfile(formData: FormData): Promise<void> {
   const profileId = String(formData.get('profileId') ?? '').trim() || crypto.randomUUID()
   const db = await getDb()
   const now = new Date()
-  const { created } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
-  await writeAdminLog(db, profileId, 'profile_saved')
+  const { created, changes } = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+  await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   await setFlash({ kind: 'saved', at: now.getTime(), profileId, created })
   redirect('/ui')
 }
@@ -64,10 +66,9 @@ async function saveProfiles(
   const plan = planBulkSave(ids, existing, parseExistingProfilePolicy(formData.get('existing')))
   let created = 0
   for (const profileId of plan.save) {
-    if ((await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })).created) {
-      created++
-    }
-    await writeAdminLog(db, profileId, 'profile_saved')
+    const saved = await upsertProfile(db, { profileId, displayName, endpointScenarios }, { now })
+    if (saved.created) created++
+    await writeAdminLog(db, profileId, 'profile_saved', { changes: saved.changes, created: saved.created })
   }
   return {
     kind: 'bulk',
@@ -107,7 +108,7 @@ export async function resetScenarioProgressAction(
   const db = await getDb()
   await resetScenarioProgress(db, profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
   revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
 }
 
@@ -121,11 +122,11 @@ export async function resetDynamicHistoryAction(
   const db = await getDb()
   await resetDynamicHistory(db, 'profile', profileId, endpointSlug)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpointSlug)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint: endpointSlug })
   revalidatePath(`/ui/profiles/${encodeURIComponent(profileId)}`)
 }
 
-export async function loadMoreProfilesAction(after: unknown): Promise<ProfileRowsPage> {
+export async function loadMoreProfilesAction(after: unknown, query?: unknown): Promise<ProfileRowsPage> {
   const cursor = after as { modifiedAtMs?: unknown; profileId?: unknown } | null
   if (
     typeof cursor?.modifiedAtMs !== 'number' ||
@@ -135,7 +136,15 @@ export async function loadMoreProfilesAction(after: unknown): Promise<ProfileRow
     throw new Error('a profile list cursor is required')
   }
   return loadProfileRows(await getDb(), getRuntime().catalog, {
-    modifiedAtMs: cursor.modifiedAtMs,
-    profileId: cursor.profileId,
+    after: { modifiedAtMs: cursor.modifiedAtMs, profileId: cursor.profileId },
+    query: normalizeProfileQuery(query),
   })
+}
+
+/** The profile page to open when the search box holds exactly a live profile's ID. */
+export async function findProfileByIdAction(query: unknown): Promise<string | null> {
+  const profileId = normalizeProfileQuery(query)
+  if (!profileId) return null
+  const profile = await getProfile(await getDb(), profileId)
+  return profile ? `/ui/profiles/${encodeURIComponent(profile.profileId)}` : null
 }

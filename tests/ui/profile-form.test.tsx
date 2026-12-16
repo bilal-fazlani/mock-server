@@ -102,7 +102,9 @@ describe('ProfileForm', () => {
 
   it('allows the page shell to grow on wide viewports', () => {
     const html = renderToStaticMarkup(<UiLayout>{null}</UiLayout>)
-    expect(html).toContain('<div class="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16">')
+    expect(html).toContain(
+      '<div class="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16 has-[&gt;[data-wide-page]]:max-w-[1920px]">',
+    )
   })
 
   it('allows endpoint cards and paths to shrink on narrow screens', () => {
@@ -119,6 +121,14 @@ describe('ProfileForm', () => {
       <ProfileForm catalog={catalog} passthroughAsDefault={false} />,
     )
     expect(profileIdInput(html)).not.toContain('required')
+  })
+
+  it('prefills a suggested ID on a new profile and leaves it editable', () => {
+    const html = renderToStaticMarkup(
+      <ProfileForm catalog={catalog} passthroughAsDefault={false} initialProfileId="customer-9" />,
+    )
+    expect(profileIdInput(html)).toContain('value="customer-9"')
+    expect(profileIdInput(html)).not.toContain('readOnly')
   })
 
   it('shows a profile ID copy button only for an existing profile', () => {

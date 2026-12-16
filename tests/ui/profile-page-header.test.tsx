@@ -14,9 +14,9 @@ describe('ProfilePageHeader', () => {
     expect(html).toContain('Save profile')
     expect(html).toContain('aria-label="Delete profile"')
     expect(html).toContain('title="Delete profile"')
-    expect(html).toContain('type="hidden"')
-    expect(html).toContain('name="profileId"')
-    expect(html).toContain('value="c1"')
+    // The icon only opens the confirmation; the delete form lives in the dialog.
+    expect(html).toContain('type="button" aria-label="Delete profile"')
+    expect(html).not.toContain('name="profileId"')
   })
 
   it('omits the delete icon for new profiles', () => {

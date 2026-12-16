@@ -1,7 +1,9 @@
 import { Db, MongoClient, MongoServerError } from 'mongodb'
-import { parseRequestLogTtlSeconds, profileTtlSeconds } from '../config'
+import { parseRequestLogTtlSeconds, profileTtlSeconds, TTL_UNIT_SECONDS } from '../config'
 import { pruneOrphanedHistoryOnce } from '../dynamic/prune'
 import { resolveMongoUri } from '../mongo/embedded'
+import { escapeRegex } from '../regex'
+import { profileChanges, type ProfileChange } from './changes'
 import { startProfileSweeper } from './sweeper'
 
 /**
@@ -108,19 +110,22 @@ export class ProfileKeyMappingConflictError extends Error {
 // open their own client. Memoized as a promise so concurrent first callers
 // await one connect() instead of racing to build two clients.
 const globalScope = globalThis as typeof globalThis & {
-  __mockServerMongoClient?: Promise<MongoClient> | null
+  __mockServerMongoDb?: Promise<Db> | null
 }
 
 export async function getDb(): Promise<Db> {
-  if (!globalScope.__mockServerMongoClient) {
-    globalScope.__mockServerMongoClient = connectClient().catch((err) => {
-      // A failed connect must not poison the singleton — clear it so the next
-      // call retries rather than returning the dead rejection.
-      globalScope.__mockServerMongoClient = null
-      throw err
-    })
+  if (!globalScope.__mockServerMongoDb) {
+    globalScope.__mockServerMongoDb = connectClient().then(
+      (client) => client.db(dbName()),
+      (err) => {
+        // A failed connect must not poison the singleton — clear it so the next
+        // call retries rather than returning the dead rejection.
+        globalScope.__mockServerMongoDb = null
+        throw err
+      },
+    )
   }
-  return (await globalScope.__mockServerMongoClient).db(dbName())
+  return globalScope.__mockServerMongoDb
 }
 
 async function connectClient(): Promise<MongoClient> {
@@ -149,6 +154,15 @@ export async function ensureIndexes(
     .createIndex(
       { expiresAt: 1 },
       { name: 'mockProfiles_expiresAt', partialFilterExpression: { expiresAt: { $exists: true } } },
+    )
+  await db.collection('mockProfiles').createIndex({ modifiedAt: -1, profileId: 1 })
+  // `none` turns off stemming and stop words, so a display name like "The Who"
+  // is searchable word for word.
+  await db
+    .collection('mockProfiles')
+    .createIndex(
+      { profileId: 'text', displayName: 'text' },
+      { name: 'mockProfiles_search_text', default_language: 'none' },
     )
   await db.collection('profileKeyMappings').createIndex({ namespace: 1, key: 1 }, { unique: true })
   await db.collection('profileKeyMappings').createIndex({ profileId: 1 })
@@ -288,11 +302,37 @@ export async function getProfileForRequest(
   profileId: string,
   now = new Date(),
 ): Promise<MockProfile | null> {
-  const profile = await getProfile(db, profileId, now)
-  if (profile?.ttl !== undefined) {
-    await slideProfileExpiry(db, profile, now)
+  return db
+    .collection<MockProfile>('mockProfiles')
+    .findOneAndUpdate(
+      { profileId, ...liveProfileFilter(now) },
+      [{ $set: { expiresAt: slidExpiresAtExpr(now) } }],
+      { projection: { _id: 0 }, returnDocument: 'before' },
+    )
+}
+
+// slideProfileExpiry as a pipeline expression: the ttl is parsed server-side so the read and the slide share one round trip.
+function slidExpiresAtExpr(now: Date): Record<string, unknown> {
+  const unitAt = { $subtract: [{ $strLenCP: '$ttl' }, 1] }
+  const count = {
+    $convert: { input: { $substrCP: ['$ttl', 0, unitAt] }, to: 'long', onError: null, onNull: null },
   }
-  return profile
+  const unitMs = {
+    $switch: {
+      branches: Object.entries(TTL_UNIT_SECONDS).map(([unit, seconds]) => ({
+        case: { $eq: [{ $substrCP: ['$ttl', unitAt, 1] }, unit] },
+        then: seconds * 1000,
+      })),
+      default: null,
+    },
+  }
+  return {
+    $cond: [
+      { $and: [{ $eq: [{ $type: '$ttl' }, 'string'] }, { $gt: ['$expiresAt', now] }] },
+      { $max: ['$expiresAt', { $add: [now, { $multiply: [count, unitMs] }] }] },
+      '$expiresAt',
+    ],
+  }
 }
 
 /**
@@ -340,7 +380,7 @@ export async function upsertProfile(
     ttl?: ProfileTtlRequest
   },
   options: { defaultTtl?: string | null; now?: Date } = {},
-): Promise<{ created: boolean }> {
+): Promise<{ created: boolean; changes: ProfileChange[] }> {
   const now = options.now ?? new Date()
   const collection = db.collection<MockProfile>('mockProfiles')
   let existing = await collection.findOne({ profileId: input.profileId })
@@ -381,7 +421,12 @@ export async function upsertProfile(
       { profileId: input.profileId, expiresAt: { $exists: true } },
       { $unset: { expiresAt: '' } },
     )
-  return { created: result.upsertedCount > 0 }
+  const changes = profileChanges(existing, {
+    displayName: input.displayName ?? existing?.displayName,
+    endpointScenarios: input.endpointScenarios,
+    ttl: ttl ?? undefined,
+  })
+  return { created: result.upsertedCount > 0, changes }
 }
 
 export async function listProfiles(db: Db, limit = 20, now = new Date()): Promise<MockProfile[]> {
@@ -400,36 +445,44 @@ export interface ProfilePageCursor {
 }
 
 /**
- * Live profiles, most recently modified first, one page at a time. `profileId`
- * breaks ties, so a bulk save — which gives every profile in the batch the same
- * `modifiedAt` — still pages without skipping or repeating a row.
+ * Live profiles, most recently modified first, one page at a time, narrowed to
+ * `query` when given. `profileId` breaks ties, so a bulk save — which gives every
+ * profile in the batch the same `modifiedAt` — still pages without skipping or
+ * repeating a row. Each profile carries its latest request-log timestamp, looked
+ * up only for the rows on the page.
  */
 export async function listProfilesPage(
   db: Db,
-  options: { after?: ProfilePageCursor; limit: number; now?: Date },
-): Promise<{ profiles: MockProfile[]; next: ProfilePageCursor | null }> {
+  options: { after?: ProfilePageCursor; limit: number; query?: string; now?: Date },
+): Promise<{ profiles: ProfileListEntry[]; next: ProfilePageCursor | null }> {
   const now = options.now ?? new Date()
-  const { after } = options
-  const filter = after
-    ? {
-        $and: [
-          liveProfileFilter(now),
-          {
-            $or: [
-              { modifiedAt: { $lt: after.modifiedAt } },
-              { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
-            ],
-          },
-        ],
-      }
-    : liveProfileFilter(now)
   const found = await db
     .collection<MockProfile>('mockProfiles')
-    .find(filter, { projection: { _id: 0 } })
-    .sort({ modifiedAt: -1, profileId: 1 })
-    .limit(options.limit + 1)
+    .aggregate<MockProfile & { lastRequest: Array<{ ts: Date }> }>([
+      { $match: profileListFilter(now, options.query, options.after) },
+      { $sort: { modifiedAt: -1, profileId: 1 } },
+      { $limit: options.limit + 1 },
+      {
+        $lookup: {
+          from: 'requestLogs',
+          localField: 'profileId',
+          foreignField: 'profileId',
+          pipeline: [
+            { $match: { kind: 'request' } },
+            { $sort: { ts: -1 } },
+            { $limit: 1 },
+            { $project: { _id: 0, ts: 1 } },
+          ],
+          as: 'lastRequest',
+        },
+      },
+      { $project: { _id: 0 } },
+    ])
     .toArray()
-  const profiles = found.slice(0, options.limit)
+  const profiles = found.slice(0, options.limit).map(({ lastRequest, ...profile }) => ({
+    ...profile,
+    ...(lastRequest[0] && { lastUsedAt: lastRequest[0].ts }),
+  }))
   const last = profiles[profiles.length - 1]
   const next =
     found.length > options.limit && last
@@ -437,6 +490,63 @@ export async function listProfilesPage(
       : null
   return { profiles, next }
 }
+
+/** How many live profiles there are, or how many match `query`. */
+export async function countProfiles(
+  db: Db,
+  options: { query?: string; now?: Date } = {},
+): Promise<number> {
+  return db
+    .collection<MockProfile>('mockProfiles')
+    .countDocuments(profileListFilter(options.now ?? new Date(), options.query))
+}
+
+/** A home-list profile, with when a request last used it if the request log still holds one. */
+export interface ProfileListEntry extends MockProfile {
+  lastUsedAt?: Date
+}
+
+function profileListFilter(now: Date, query: string | undefined, after?: ProfilePageCursor) {
+  const search = query?.trim()
+  return {
+    $and: [
+      liveProfileFilter(now),
+      ...(search ? [profileSearchFilter(search)] : []),
+      ...(after
+        ? [
+            {
+              $or: [
+                { modifiedAt: { $lt: after.modifiedAt } },
+                { modifiedAt: after.modifiedAt, profileId: { $gt: after.profileId } },
+              ],
+            },
+          ]
+        : []),
+    ],
+  }
+}
+
+/**
+ * A profile ID prefix (case-sensitive, so the unique index serves it) or whole
+ * words of the ID or display name through the text index. Each word goes in as
+ * a quoted phrase, which makes every word required and disarms `$text` syntax
+ * such as a leading `-` for negation.
+ */
+function profileSearchFilter(query: string) {
+  const words = query
+    .split(/\s+/)
+    .map((word) => word.replaceAll('"', '').replace(/^-+/, ''))
+    .filter(Boolean)
+  return {
+    $or: [
+      { profileId: { $regex: `^${escapeRegex(query)}` } },
+      ...(words.length > 0
+        ? [{ $text: { $search: words.map((word) => `"${word}"`).join(' ') } }]
+        : []),
+    ],
+  }
+}
+
 
 /** IDs of every live profile, or only of those among `among` when given. */
 export async function listProfileIds(
@@ -577,6 +687,21 @@ export async function getProfileKeyMapping(
 // sweeps about once a minute, so without this an orphan keeps winning conflicts —
 // and blocking its key for a real profile — for up to a minute after it expired,
 // which is the exact failure this TTL exists to end.
+// An ephemeral mapping is never unchanged: every capture slides its expiry.
+function claimUnchanged(
+  doc: ProfileKeyMapping,
+  input: ProfileKeyMappingCaptureInput,
+  ttlSeconds: number | null,
+): boolean {
+  return (
+    ttlSeconds === null &&
+    doc.expiresAt === undefined &&
+    doc.profileId === input.profileId &&
+    doc.capturedBy.system === input.capturedBy.system &&
+    doc.capturedBy.endpoint === input.capturedBy.endpoint
+  )
+}
+
 function mappingExpired(doc: ProfileKeyMapping, now: Date): boolean {
   return doc.expiresAt !== undefined && doc.expiresAt.getTime() <= now.getTime()
 }
@@ -634,6 +759,7 @@ export async function captureProfileKeyMapping(
   const existing = await collection.findOne(filter, { projection: { _id: 0 } })
   if (existing) {
     await rejectIfHeld(existing)
+    if (claimUnchanged(existing, input, ttlSeconds)) return
     await claim(existing.profileId)
     return
   }

@@ -29,30 +29,48 @@ const options = {
   ],
 }
 
-describe('LogsView filters', () => {
-  it('renders a profile combobox, endpoint listbox trigger, and log id filter', () => {
+describe('LogsView search', () => {
+  it('renders one search box in place of separate filters, with no status toggles', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[]} options={options} />)
+    expect(html).toContain('aria-label="Search logs"')
+    expect(html).not.toContain('>Unmatched</button>')
+    expect(html).not.toContain('Clear search')
+    expect(html).not.toContain('Filter by profile')
+    expect(html).not.toContain('Filter by log id')
+    expect(html).toContain('No log entries yet')
+  })
+
+  it('starts from the query in the URL', () => {
     const html = renderToStaticMarkup(
-      <LogsView initialEntries={[]} options={options} initialProfile="" />,
+      <LogsView initialEntries={[]} options={options} initialQuery="status:4xx profile:customer-123" />,
     )
-    expect(html).toContain('role="combobox"')
-    expect(html).toContain('placeholder="Filter by profile"')
-    expect(html).toContain('aria-label="Filter by endpoint"')
-    expect(html).toContain('All endpoints')
-    expect(html).toContain('placeholder="Filter by log id"')
-    expect(html).not.toContain('Filter by path')
+    expect(html).toContain('value="status:4xx profile:customer-123"')
+    expect(html).toContain('aria-label="Clear search"')
+    expect(html).toContain('No log entries match this search.')
+  })
+
+  it('says why a filter value can never match', () => {
+    const html = renderToStaticMarkup(
+      <LogsView initialEntries={[]} options={options} initialQuery="status:abc" />,
+    )
+    expect(html).toContain("status:abc isn&#x27;t a status")
+  })
+
+  it('keeps Clear logs out of the toolbar, in the actions menu', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)
+    expect(html).toContain('aria-label="More log actions"')
+    expect(html).not.toContain('Clear all logs')
   })
 })
 
 describe('LogsView timezone', () => {
-  it('labels the zone the timestamps are rendered in, starting at UTC on the server', () => {
-    const html = renderToStaticMarkup(
-      <LogsView initialEntries={[summary('lg_1')]} options={options} initialProfile="" />,
-    )
-    expect(html).toContain('data-logs-timezone')
-    expect(html).toContain('Times in UTC')
+  it('labels the zone on the time column and dates rows with a divider, starting at UTC on the server', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)
+    expect(html).toContain('title="Times in UTC"')
     // The server render must be UTC so the first client render matches it; the
     // browser zone is swapped in after mount by useTimeZone.
-    expect(html).toContain('2026-07-07 09:00:00.000')
+    expect(html).toContain('>2026-07-07<')
+    expect(html).toContain('>09:00:00.000<')
   })
 })
 
@@ -62,7 +80,7 @@ describe('LogsView pagination', () => {
       <LogsView
         initialEntries={[summary('lg_1'), summary('lg_2')]}
         options={options}
-        initialProfile=""
+       
       />,
     )
     expect(html).toContain('data-logs-scroll')
@@ -71,7 +89,7 @@ describe('LogsView pagination', () => {
 
   it('does not render the sentinel when there are no entries', () => {
     const html = renderToStaticMarkup(
-      <LogsView initialEntries={[]} options={options} initialProfile="" />,
+      <LogsView initialEntries={[]} options={options} />,
     )
     expect(html).not.toContain('data-logs-sentinel')
     expect(html).toContain('No log entries yet')

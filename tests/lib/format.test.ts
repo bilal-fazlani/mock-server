@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatExpiresIn, formatTimeZoneLabel, formatTimestamp, formatUtc } from '../../src/lib/format'
+import { formatAgo, formatExpiresIn, formatTimeZoneLabel, formatTimestamp, formatUtc } from '../../src/lib/format'
 
 describe('formatUtc', () => {
   it('formats as YYYY-MM-DD HH:mm UTC', () => {
@@ -65,5 +65,17 @@ describe('formatExpiresIn', () => {
     expect(formatExpiresIn(after(3.4 * 3600_000), now)).toBe('Expires in 3h')
     expect(formatExpiresIn(after(23.6 * 3600_000), now)).toBe('Expires in 1d')
     expect(formatExpiresIn(after(7 * 24 * 3600_000 - 5_000), now)).toBe('Expires in 7d')
+  })
+})
+
+describe('formatAgo', () => {
+  const now = new Date('2026-07-03T12:00:00Z')
+  const before = (ms: number) => new Date(now.getTime() - ms)
+
+  it('rounds down to the largest whole unit', () => {
+    expect(formatAgo(before(30_000), now)).toBe('Just now')
+    expect(formatAgo(before(59 * 60_000), now)).toBe('59m ago')
+    expect(formatAgo(before(119 * 60_000), now)).toBe('1h ago')
+    expect(formatAgo(before(47 * 3_600_000), now)).toBe('1d ago')
   })
 })

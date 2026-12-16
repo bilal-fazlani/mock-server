@@ -1,9 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowUp, Check, ChevronsUpDown, Trash2 } from 'lucide-react'
-import { clearLogsAction } from './actions'
-import { LogRow } from './LogRow'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUp, Search, TriangleAlert } from 'lucide-react'
+import { ClearLogsMenu } from './ClearLogsMenu'
+import { LogDayDivider, LogRow, LogTableHeader } from './LogRow'
 import {
   appendOlder,
   atTop,
@@ -15,14 +15,26 @@ import {
 } from './list-state'
 import type { LogSummaryView } from './types'
 import { Button } from '../../components/ui/button'
+import { Input } from '../../components/ui/input'
+import { SearchClearButton } from '../../components/SearchClearButton'
+import type { LogLabels } from './labels'
+import {
+  invalidLogFilters,
+  LOG_SEARCH_IS_VALUES,
+  LOG_SEARCH_KEYS,
+  logSearchApiParams,
+  logsHref,
+  parseLogSearch,
+  withLogSearchFilter,
+  type LogSearchKey,
+} from './search'
 import { useTimeZone } from './use-time-zone'
 
 const POLL_INTERVAL_MS = 2000
+const SEARCH_DEBOUNCE_MS = 300
+const NO_NAMESPACES: string[] = []
 const MAX_SUGGESTIONS = 8
 
-const filterInputClass = 'px-[9px] py-1.5 text-[0.85rem]'
-const filterToggleClass =
-  'inline-flex items-center gap-1.5 text-[0.85rem] text-secondary-foreground cursor-pointer select-none'
 const comboMenuClass =
   'absolute left-0 top-[calc(100%+6px)] z-30 flex max-h-[340px] w-max min-w-full max-w-[380px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-card p-1.5 shadow-[var(--shadow-card),0_12px_28px_-10px_rgba(0,0,0,0.7)]'
 const comboOptionClass =
@@ -30,7 +42,6 @@ const comboOptionClass =
 const comboOptionLabelClass = 'min-w-0 text-[0.85rem] font-medium text-foreground [overflow-wrap:anywhere]'
 const comboOptionSubClass =
   'col-start-1 min-w-0 font-mono text-[0.72rem] text-muted-foreground [overflow-wrap:anywhere]'
-const comboCheckClass = 'col-start-2 row-span-2 row-start-1 size-[13px] self-center stroke-[2.6] text-secondary-foreground'
 
 export interface ProfileOption {
   profileId: string
@@ -44,35 +55,32 @@ export interface EndpointOption {
   path: string
 }
 
-export interface LogFilterOptions {
+export interface LogFilterOptions extends Partial<LogLabels> {
   profiles: ProfileOption[]
   endpoints: EndpointOption[]
-  systemLabels?: Record<string, string>
-  scenarioLabels?: Record<string, string>
-  captureSelectorLabels?: Record<string, string>
 }
 
 export function LogsView({
   initialEntries,
   options,
-  initialProfile = '',
+  initialQuery = '',
 }: {
   initialEntries: LogSummaryView[]
   options: LogFilterOptions
-  initialProfile?: string
+  initialQuery?: string
 }) {
   const [entries, setEntries] = useState<LogSummaryView[]>(initialEntries)
   const [pending, setPending] = useState<LogSummaryView[]>([])
-  const [profile, setProfile] = useState(initialProfile)
-  const [endpoint, setEndpoint] = useState('')
-  const [errorsOnly, setErrorsOnly] = useState(false)
-  const [logIdQuery, setLogIdQuery] = useState('')
+  const [text, setText] = useState(initialQuery)
+  const [applied, setApplied] = useState(initialQuery)
   const [paused, setPaused] = useState(false)
   const [browsing, setBrowsing] = useState(false)
   const [atFloor, setAtFloor] = useState(false)
   const [capped, setCapped] = useState(false)
 
   const zone = useTimeZone()
+  const namespaces = options.keyNamespaces ?? NO_NAMESPACES
+  const search = useMemo(() => parseLogSearch(applied, namespaces), [applied, namespaces])
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
@@ -90,13 +98,29 @@ export function LogsView({
     browsingRef.current = browsing
   }, [browsing])
 
+  useEffect(() => {
+    const timer = setTimeout(() => setApplied(text.trim()), SEARCH_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [text])
+
+  useEffect(() => {
+    window.history.replaceState(null, '', logsHref(applied))
+  }, [applied])
+
+  const applyNow = useCallback((next: string) => {
+    setText(next)
+    setApplied(next.trim())
+  }, [])
+
+  const addFilter = useCallback(
+    (key: LogSearchKey, value: string | undefined) =>
+      applyNow(withLogSearchFilter(text, key, value, namespaces)),
+    [applyNow, text, namespaces],
+  )
+
   const query = useCallback(
     (extra?: { since?: string; before?: string }) => {
-      const params = new URLSearchParams()
-      if (profile) params.set('profile', profile)
-      if (endpoint) params.set('endpoint', endpoint)
-      if (errorsOnly) params.set('errorsOnly', '1')
-      if (logIdQuery) params.set('logId', logIdQuery)
+      const params = logSearchApiParams(search)
       if (extra?.since) params.set('since', extra.since)
       if (extra?.before) {
         params.set('before', extra.before)
@@ -104,9 +128,8 @@ export function LogsView({
       }
       return `/ui/api/logs?${params}`
     },
-    [profile, endpoint, errorsOnly, logIdQuery],
+    [search],
   )
-
   // Filter change: full refetch, reset to tail.
   useEffect(() => {
     let cancelled = false
@@ -214,71 +237,50 @@ export function LogsView({
     scrollRef.current?.scrollTo({ top: 0 })
   }, [])
 
+  const showSystem = Object.keys(options.systemLabels ?? {}).length > 1
+
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <ProfileFilter
-            profiles={options.profiles}
-            value={profile}
-            onChange={setProfile}
-            initialText={initialProfile}
-          />
-          <EndpointFilter endpoints={options.endpoints} value={endpoint} onChange={setEndpoint} />
-          <input
-            className={filterInputClass}
-            type="search"
-            placeholder="Filter by log id"
-            value={logIdQuery}
-            onChange={(e) => setLogIdQuery(e.target.value.trim())}
-            aria-label="Filter by log id"
-          />
-          <label className={filterToggleClass}>
-            <input
-              type="checkbox"
-              checked={errorsOnly}
-              onChange={(e) => setErrorsOnly(e.target.checked)}
-            />
-            Errors only
-          </label>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[0.78rem] text-muted-foreground" data-logs-timezone>
-            Times in {zone.label}
-          </span>
-          <label className={filterToggleClass}>
-            <input type="checkbox" checked={paused} onChange={(e) => setPaused(e.target.checked)} />
-            Pause
-          </label>
-          <span
-            className={`inline-flex items-center gap-1.5 text-[0.78rem] text-muted-foreground before:size-2 before:rounded-full before:content-[''] ${paused ? 'before:bg-muted-foreground' : 'before:bg-[var(--success)]'}`}
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <LogSearchBox value={text} onChange={setText} onSubmit={applyNow} options={options} />
+        <div className="ml-auto flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setPaused(!paused)}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[0.8rem] text-secondary-foreground hover:text-foreground before:size-2 before:rounded-full before:content-[''] ${paused ? 'before:bg-muted-foreground' : 'before:bg-[var(--success)] before:animate-pulse'}`}
+            title={paused ? 'Resume live updates' : 'Pause live updates'}
           >
-            {paused ? 'paused' : 'live'}
-          </span>
-          <form
-            action={clearLogsAction}
-            onSubmit={() => {
+            {paused ? 'Paused' : 'Live'}
+          </button>
+          <ClearLogsMenu
+            query={applied}
+            onCleared={() => {
               setEntries([])
               setPending([])
               setBrowsing(false)
               setAtFloor(false)
               setCapped(false)
             }}
-          >
-            {profile && <input type="hidden" name="profileId" value={profile} />}
-            <Button type="submit" variant="secondary">
-              <Trash2 className="size-[13px]" aria-hidden="true" />
-              Clear {profile ? 'profile logs' : 'all logs'}
-            </Button>
-          </form>
+          />
         </div>
       </div>
+
+      {invalidLogFilters(search).map((problem) => (
+        <p
+          key={problem}
+          className="m-0 flex items-center gap-1.5 text-[0.82rem] text-[var(--warning-text)]"
+          role="status"
+        >
+          <TriangleAlert className="size-3.5 flex-none" aria-hidden="true" />
+          {problem}
+        </p>
+      ))}
 
       {pending.length > 0 && (
         <Button
           type="button"
           size="sm"
-          className="self-center my-2 rounded-full border border-transparent bg-primary text-primary-foreground text-xs font-semibold hover:bg-[var(--primary-hover)]"
+          className="self-center my-1 rounded-full border border-transparent bg-primary text-primary-foreground text-xs font-semibold hover:bg-[var(--primary-hover)]"
           onClick={jumpToLatest}
         >
           <ArrowUp className="size-[13px]" aria-hidden="true" />
@@ -288,217 +290,255 @@ export function LogsView({
 
       {entries.length === 0 ? (
         <p className="rounded-lg border border-border bg-card px-6 py-6 text-center text-muted-foreground">
-          No log entries yet — send a request to the mock server.
+          {applied
+            ? 'No log entries match this search.'
+            : 'No log entries yet — send a request to the mock server.'}
         </p>
       ) : (
-        <div
-          className="flex max-h-[calc(100vh-180px)] flex-col gap-1.5 overflow-y-auto [&>*]:shrink-0"
-          data-logs-scroll
-          ref={scrollRef}
-          onScroll={onScroll}
-        >
-          {entries.map((entry) => (
-            <LogRow
-              key={entry.logId}
-              entry={entry}
-              systemLabels={options.systemLabels}
-              scenarioLabels={options.scenarioLabels}
-              captureSelectorLabels={options.captureSelectorLabels}
-              timeZone={zone.id}
-            />
-          ))}
-          {capped ? (
-            <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">
-              Showing latest 500 — narrow your filters to see older entries.
-            </p>
-          ) : atFloor ? (
-            <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">Beginning of logs.</p>
-          ) : (
-            <div data-logs-sentinel ref={sentinelRef} className="h-px" aria-hidden="true" />
-          )}
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <LogTableHeader showSystem={showSystem} zoneLabel={zone.label} />
+          <div
+            className="flex max-h-[calc(100vh-210px)] flex-col overflow-y-auto [&>*]:shrink-0"
+            data-logs-scroll
+            ref={scrollRef}
+            onScroll={onScroll}
+          >
+            {entries.map((entry, index) => (
+              <Fragment key={entry.logId}>
+                <LogDayDivider entry={entry} previous={entries[index - 1]} timeZone={zone.id} />
+                <LogRow
+                  entry={entry}
+                  systemLabels={options.systemLabels}
+                  scenarioLabels={options.scenarioLabels}
+                  endpointLabels={options.endpointLabels}
+                  endpointRoutes={options.endpointRoutes}
+                  resolverScenarios={options.resolverScenarios}
+                  captureSelectorLabels={options.captureSelectorLabels}
+                  showSystem={showSystem}
+                  onFilter={addFilter}
+                  timeZone={zone.id}
+                />
+              </Fragment>
+            ))}
+            {capped ? (
+              <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">
+                Showing latest 500 — narrow your search to see older entries.
+              </p>
+            ) : atFloor ? (
+              <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">Beginning of logs.</p>
+            ) : (
+              <div data-logs-sentinel ref={sentinelRef} className="h-px" aria-hidden="true" />
+            )}
+          </div>
         </div>
       )}
     </div>
   )
+}
+
+interface Suggestion {
+  label: string
+  hint?: string
+  insert: string
+}
+
+function suggestionsFor(value: string, options: LogFilterOptions): Suggestion[] {
+  const tokenStart = value.search(/\S*$/)
+  const token = value.slice(tokenStart)
+  const before = value.slice(0, tokenStart)
+  const colon = token.indexOf(':')
+  if (colon === -1) {
+    const partial = token.toLowerCase()
+    const filterKeys = LOG_SEARCH_KEYS.filter((key) => key.startsWith(partial)).map((key) => ({
+      label: `${key}:`,
+      hint: KEY_HINTS[key],
+      insert: `${before}${key}:`,
+    }))
+    const namespaceKeys = (options.keyNamespaces ?? [])
+      .filter((namespace) => namespace.toLowerCase().startsWith(partial))
+      .map((namespace) => ({
+        label: `${namespace}:`,
+        hint: `a captured ${namespace} key`,
+        insert: `${before}${namespace}:`,
+      }))
+    return [...filterKeys, ...namespaceKeys]
+  }
+  const key = token.slice(0, colon).toLowerCase()
+  const partial = token.slice(colon + 1).toLowerCase()
+  const values = valueSuggestions(key, options, before)
+  return values
+    .filter(
+      (v) => v.value.toLowerCase().includes(partial) || (v.hint?.toLowerCase().includes(partial) ?? false),
+    )
+    .slice(0, MAX_SUGGESTIONS)
+    .map((v) => ({
+      label: v.value,
+      hint: v.hint,
+      insert: `${before}${key}:${v.value} `,
+    }))
+}
+
+/** Known values for one filter, for the suggestion list. */
+function valueSuggestions(
+  key: string,
+  options: LogFilterOptions,
+  before: string,
+): Array<{ value: string; hint?: string }> {
+  switch (key) {
+    case 'status':
+      return ['2xx', '3xx', '4xx', '5xx'].map((value) => ({ value }))
+    case 'method':
+      return ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].map((value) => ({ value }))
+    case 'is':
+      return LOG_SEARCH_IS_VALUES.map((value) => ({ value }))
+    case 'scenario':
+      return scenarioSuggestions(options.scenarioLabels ?? {}, parseLogSearch(before).filters.endpoint)
+    case 'endpoint':
+      return options.endpoints.map((e) => ({ value: e.name, hint: `${e.method} ${e.path}` }))
+    case 'profile':
+      return options.profiles.map((p) => ({ value: p.profileId, hint: p.displayName }))
+    case 'system':
+      return Object.entries(options.systemLabels ?? {}).map(([value, hint]) => ({ value, hint }))
+    default:
+      return []
+  }
 }
 
 /**
- * Text filter with suggestions: typing matches profile IDs and display names,
- * but the applied filter is always a profile ID.
+ * Scenario slugs with the names they go by, narrowed to one endpoint's when the
+ * search already names one. A slug like `default` repeats across endpoints.
  */
-function ProfileFilter({
-  profiles,
+function scenarioSuggestions(
+  scenarioLabels: Record<string, string>,
+  endpoint: string | undefined,
+): Array<{ value: string; hint?: string }> {
+  const names = new Map<string, Set<string>>([['passthrough', new Set(['Passthrough'])]])
+  for (const [key, label] of Object.entries(scenarioLabels)) {
+    const [, endpointSlug, slug] = key.split('/')
+    if (endpoint && endpointSlug !== endpoint) continue
+    names.set(slug, (names.get(slug) ?? new Set()).add(label))
+  }
+  return [...names].map(([value, labels]) => ({ value, hint: [...labels].join(', ') }))
+}
+
+const KEY_HINTS: Record<LogSearchKey, string> = {
+  status: '404, 4xx',
+  method: 'GET, POST',
+  endpoint: 'an endpoint',
+  scenario: 'the scenario that served it',
+  profile: 'a profile ID',
+  key: 'a captured or looked-up key, like ord-42',
+  system: 'a system',
+  is: 'error, unmatched, admin',
+  log: 'a log ID',
+  trace: 'a trace ID',
+}
+
+function LogSearchBox({
   value,
   onChange,
-  initialText,
+  onSubmit,
+  options,
 }: {
-  profiles: ProfileOption[]
   value: string
-  onChange: (profileId: string) => void
-  initialText: string
+  onChange: (value: string) => void
+  onSubmit: (value: string) => void
+  options: LogFilterOptions
 }) {
-  const [text, setText] = useState(initialText)
   const [open, setOpen] = useState(false)
+  const [highlight, setHighlight] = useState(0)
+  const [navigated, setNavigated] = useState(false)
+  const inputRef = useRef<HTMLInputElement>(null)
   const wrapRef = useRef<HTMLDivElement>(null)
+  const suggestions = open ? suggestionsFor(value, options) : []
 
   useEffect(() => {
-    if (!open) return
-    const onPointerDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
+    const close = (event: MouseEvent) => {
+      if (!wrapRef.current?.contains(event.target as Node)) setOpen(false)
     }
-    document.addEventListener('mousedown', onPointerDown)
-    return () => document.removeEventListener('mousedown', onPointerDown)
-  }, [open])
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [])
 
-  const lower = text.toLowerCase()
-  const suggestions = (
-    lower
-      ? profiles.filter(
-          (p) =>
-            p.profileId.toLowerCase().includes(lower) ||
-            p.displayName?.toLowerCase().includes(lower),
-        )
-      : profiles
-  ).slice(0, MAX_SUGGESTIONS)
-
-  const apply = (input: string) => {
-    setText(input)
-    const trimmed = input.trim()
-    if (trimmed === '') {
-      onChange('')
-    } else if (profiles.some((p) => p.profileId === trimmed)) {
-      onChange(trimmed)
-    }
+  const pick = (s: Suggestion) => {
+    onChange(s.insert)
+    if (s.insert.endsWith(' ')) onSubmit(s.insert)
+    setHighlight(0)
+    setNavigated(false)
+    inputRef.current?.focus()
   }
-
-  const pick = (p: ProfileOption) => {
-    setText(p.profileId)
-    onChange(p.profileId)
-    setOpen(false)
-  }
-
-  const listboxId = 'log-profile-filter-listbox'
 
   return (
-    <div ref={wrapRef} className="relative min-w-0">
-      <input
-        className={`min-w-[230px] px-[9px] py-1.5 text-[0.85rem] ${value ? 'border-[rgba(var(--accent-rgb),0.58)]' : ''}`}
-        type="text"
-        placeholder="Filter by profile"
-        value={text}
-        onChange={(e) => {
-          apply(e.target.value)
-          setOpen(true)
-        }}
+    <div ref={wrapRef} className="relative min-w-[280px] flex-1 basis-[420px]">
+      <Search
+        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+        aria-hidden="true"
+      />
+      <Input
+        ref={inputRef}
+        type="search"
+        aria-label="Search logs"
+        placeholder="Search path, profile, log ID… or filter: status:4xx profile:a"
+        autoComplete="off"
+        spellCheck={false}
+        value={value}
         onFocus={() => setOpen(true)}
+        onChange={(e) => {
+          onChange(e.target.value)
+          setOpen(true)
+          setHighlight(0)
+          setNavigated(false)
+        }}
         onKeyDown={(e) => {
-          if (e.key === 'Enter' && suggestions.length > 0) {
+          if (e.key === 'ArrowDown' && suggestions.length > 0) {
             e.preventDefault()
-            pick(suggestions[0])
-          } else if (e.key === 'Escape') {
+            setNavigated(true)
+            setHighlight((h) => (h + 1) % suggestions.length)
+          } else if (e.key === 'ArrowUp' && suggestions.length > 0) {
+            e.preventDefault()
+            setNavigated(true)
+            setHighlight((h) => (h - 1 + suggestions.length) % suggestions.length)
+          } else if (e.key === 'Tab' && suggestions.length > 0) {
+            e.preventDefault()
+            pick(suggestions[highlight] ?? suggestions[0])
+          } else if (e.key === 'Enter') {
+            e.preventDefault()
+            if (navigated && suggestions[highlight]) {
+              pick(suggestions[highlight])
+            } else {
+              onSubmit(value)
+              setOpen(false)
+            }
+          } else if (e.key === 'Escape' && open && suggestions.length > 0) {
+            e.preventDefault()
             setOpen(false)
           }
         }}
-        aria-label="Filter by profile"
-        aria-expanded={open}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-controls={listboxId}
+        className="h-9 bg-card pr-9 pl-8 font-mono text-[0.82rem] dark:bg-card"
       />
-      {open && suggestions.length > 0 && (
-        <div id={listboxId} className={comboMenuClass} role="listbox" aria-label="Profiles">
-          {suggestions.map((p) => (
-            <button
-              key={p.profileId}
-              type="button"
-              role="option"
-              aria-selected={p.profileId === value}
-              className={comboOptionClass}
-              onClick={() => pick(p)}
-            >
-              <span className={comboOptionLabelClass}>{p.displayName ?? p.profileId}</span>
-              {p.displayName && <span className={comboOptionSubClass}>{p.profileId}</span>}
-              {p.profileId === value && <Check className={comboCheckClass} aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
+      {value && (
+        <SearchClearButton
+          onClear={() => {
+            onSubmit('')
+            setOpen(false)
+            inputRef.current?.focus()
+          }}
+        />
       )}
-    </div>
-  )
-}
-
-function EndpointFilter({
-  endpoints,
-  value,
-  onChange,
-}: {
-  endpoints: EndpointOption[]
-  value: string
-  onChange: (name: string) => void
-}) {
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const onPointerDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onPointerDown)
-    return () => document.removeEventListener('mousedown', onPointerDown)
-  }, [open])
-
-  const selected = endpoints.find((e) => e.name === value)
-
-  const pick = (name: string) => {
-    onChange(name)
-    setOpen(false)
-  }
-
-  const listboxId = 'log-endpoint-filter-listbox'
-
-  return (
-    <div ref={wrapRef} className="relative min-w-0">
-      <button
-        type="button"
-        className={`inline-flex min-w-[200px] items-center gap-2 px-[9px] py-1.5 text-left text-[0.85rem] hover:border-muted-foreground ${value ? 'border-[rgba(var(--accent-rgb),0.58)]' : ''}`}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-controls={listboxId}
-        aria-label="Filter by endpoint"
-        onClick={() => setOpen(!open)}
-      >
-        <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">
-          {selected ? selected.displayName : 'All endpoints'}
-        </span>
-        <ChevronsUpDown className="ml-auto size-[13px] flex-none text-muted-foreground" aria-hidden="true" />
-      </button>
-      {open && (
-        <div id={listboxId} className={comboMenuClass} role="listbox" aria-label="Endpoints">
-          <button
-            type="button"
-            role="option"
-            aria-selected={value === ''}
-            className={comboOptionClass}
-            onClick={() => pick('')}
-          >
-            <span className={comboOptionLabelClass}>All endpoints</span>
-            {value === '' && <Check className={comboCheckClass} aria-hidden="true" />}
-          </button>
-          {endpoints.map((e) => (
+      {suggestions.length > 0 && (
+        <div className={comboMenuClass} role="listbox">
+          {suggestions.map((s, i) => (
             <button
-              key={e.name}
+              key={s.insert}
               type="button"
               role="option"
-              aria-selected={e.name === value}
-              className={comboOptionClass}
-              onClick={() => pick(e.name)}
+              aria-selected={i === highlight}
+              className={`${comboOptionClass} ${i === highlight ? 'border-border bg-background' : ''}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(s)}
             >
-              <span className={comboOptionLabelClass}>{e.displayName}</span>
-              <span className={comboOptionSubClass}>
-                {e.method.toUpperCase()} {e.path}
-              </span>
-              {e.name === value && <Check className={comboCheckClass} aria-hidden="true" />}
+              <span className={`${comboOptionLabelClass} font-mono`}>{s.label}</span>
+              {s.hint && <span className={comboOptionSubClass}>{s.hint}</span>}
             </button>
           ))}
         </div>

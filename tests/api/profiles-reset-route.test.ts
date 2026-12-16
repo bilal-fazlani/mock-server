@@ -34,7 +34,7 @@ describe('POST /ui/api/profiles/{id}/reset', () => {
     expect(res.status).toBe(204)
     expect(resetScenarioProgressMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'hello_world')
     expect(resetDynamicHistoryMock).toHaveBeenCalledWith(expect.anything(), 'profile', 'c1', 'hello_world')
-    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'progress_reset', 'hello_world')
+    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'progress_reset', { endpoint: 'hello_world' })
   })
 
   it('resets the whole profile when no endpoint and no body', async () => {
@@ -42,7 +42,7 @@ describe('POST /ui/api/profiles/{id}/reset', () => {
     expect(res.status).toBe(204)
     expect(resetScenarioProgressMock).toHaveBeenCalledWith(expect.anything(), 'c1', undefined)
     expect(resetDynamicHistoryMock).toHaveBeenCalledWith(expect.anything(), 'profile', 'c1', undefined)
-    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'progress_reset', undefined)
+    expect(writeAdminLogMock).toHaveBeenCalledWith(expect.anything(), 'c1', 'progress_reset', { endpoint: undefined })
   })
 
   it('treats malformed JSON as a whole-profile reset', async () => {

@@ -8,8 +8,10 @@ const slideProfileExpiryByIdMock = vi.fn()
 const resetScenarioProgressMock = vi.fn()
 const listProfileIdsMock = vi.fn(async (): Promise<string[]> => [])
 const listProfilesPageMock = vi.fn()
+const getProfileMock = vi.fn()
 vi.mock('../../src/lib/profiles/store', () => ({
   listProfilesPage: (...args: unknown[]) => listProfilesPageMock(...args),
+  getProfile: (...args: unknown[]) => getProfileMock(...args),
   listProfileIds: (...args: unknown[]) => listProfileIdsMock(...(args as [])),
   resetScenarioProgress: (...args: unknown[]) => resetScenarioProgressMock(...args),
   slideProfileExpiryById: (...args: unknown[]) => slideProfileExpiryByIdMock(...args),
@@ -73,7 +75,7 @@ vi.mock('../../src/lib/runtime', () => ({
   }),
 }))
 
-const { saveProfile, loadMoreProfilesAction } = await import('../../src/app/ui/profiles/actions')
+const { saveProfile, loadMoreProfilesAction, findProfileByIdAction } = await import('../../src/app/ui/profiles/actions')
 const { deleteProfileAction } = await import('../../src/app/ui/profiles/actions')
 const { resetDynamicHistoryAction, resetScenarioProgressAction } = await import(
   '../../src/app/ui/profiles/actions'
@@ -95,6 +97,7 @@ beforeEach(() => {
   redirectMock.mockClear()
   revalidatePathMock.mockClear()
   listProfilesPageMock.mockReset()
+  getProfileMock.mockReset()
   listProfileIdsMock.mockReset()
   listProfileIdsMock.mockResolvedValue([])
   passthroughAsDefault = false
@@ -305,6 +308,8 @@ describe('loadMoreProfilesAction', () => {
           modifiedAtMs: modifiedAt.getTime(),
           createdAtMs: modifiedAt.getTime(),
           expiry: null,
+          lastUsed: null,
+          lastUsedAt: null,
           needsUpdate: false,
         },
       ],
@@ -312,11 +317,42 @@ describe('loadMoreProfilesAction', () => {
     })
   })
 
+  it('keeps the search query and shows when a request last used the profile', async () => {
+    const modifiedAt = new Date('2026-01-01T10:00:00Z')
+    const lastUsedAt = new Date(Date.now() - 5 * 60_000)
+    listProfilesPageMock.mockResolvedValueOnce({
+      profiles: [{ profileId: 'c9', endpointScenarios: {}, createdAt: modifiedAt, modifiedAt, lastUsedAt }],
+      next: null,
+    })
+    const page = await loadMoreProfilesAction({ modifiedAtMs: 1700, profileId: 'c8' }, '  gold  ')
+    expect(listProfilesPageMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ query: 'gold' }),
+    )
+    expect(page.rows[0]).toMatchObject({ lastUsed: '5m ago' })
+  })
+
   it('rejects a malformed cursor', async () => {
     for (const bad of [null, {}, { modifiedAtMs: 'x', profileId: 'c1' }, { modifiedAtMs: 1 }]) {
       await expect(loadMoreProfilesAction(bad)).rejects.toThrow(/cursor is required/)
     }
     expect(listProfilesPageMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('findProfileByIdAction', () => {
+  it('returns the page of a live profile whose ID is exactly the query', async () => {
+    getProfileMock.mockResolvedValueOnce({ profileId: 'a b/c' })
+    expect(await findProfileByIdAction(' a b/c ')).toBe('/ui/profiles/a%20b%2Fc')
+    expect(getProfileMock).toHaveBeenCalledWith(expect.anything(), 'a b/c')
+  })
+
+  it('returns null when no profile has that ID or the query is blank', async () => {
+    getProfileMock.mockResolvedValueOnce(null)
+    expect(await findProfileByIdAction('missing')).toBeNull()
+    expect(await findProfileByIdAction('   ')).toBeNull()
+    expect(await findProfileByIdAction(42)).toBeNull()
+    expect(getProfileMock).toHaveBeenCalledTimes(1)
   })
 })
 

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mock Server runtime-control API",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "summary": "Drive a running mock server — flip scenarios, manage profiles, reset sequence progress, and read request logs.",
     "description": "The JSON HTTP API behind the mock server's dashboard, served under `/ui/api/*`.\n\nMock endpoints answer at the root (`/…`), so the control API cannot live there without colliding with a mocked route; `/ui` is the reserved admin namespace.\n\n**Local-dev only.** The API is unauthenticated (matching the dashboard) and gives no isolation guarantees — global mocks are a single shared switch that parallel callers can clobber. Use profiles for per-caller isolation. It does not author mocks; you create endpoints and fixtures by writing catalog files.\n\n**Versioning.** `info.version` is this contract's own version, independent of the server build (which `GET /ui/api/health` reports as `version` and `sha`). The contract evolves additively: new routes, new optional request fields, new response fields, and new enum members can appear in any release, so ignore fields you do not recognise. Error bodies are `{ \"error\": string, \"code\": string }` — the envelope is stable and `code` is safe to match on; the `error` message text is not.",
     "license": {
@@ -374,6 +374,69 @@
             "description": "Keep only entries with this exact distributed-trace ID (32 lowercase hex from `traceparent`, or an `x-request-id` verbatim — see `LogEntryCommon.traceId`). Exact match, unlike `logId`'s prefix search.",
             "schema": { "type": "string" },
             "example": "0af7651916cd43dd8448eb211c80319c"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries whose response status matches. A full code (`404`) matches itself; a shorter prefix matches every code that starts with it, with or without trailing `x`s (`4`, `4x` and `4xx` all mean 400–499; `40` and `40x` mean 400–409). A value that isn't a status matches nothing rather than being ignored. Admin entries have no status, so a status filter excludes them.",
+            "schema": { "type": "string", "pattern": "^[1-5][0-9]{0,2}[xX]*$" },
+            "example": "4xx"
+          },
+          {
+            "name": "method",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries for this HTTP method, in any case.",
+            "schema": { "type": "string" },
+            "example": "POST"
+          },
+          {
+            "name": "system",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries for this catalog system slug.",
+            "schema": { "type": "string" },
+            "example": "hello-system"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Keep only one kind of entry: `request` for mock calls, `admin` for control actions, or `unmatched` for requests no endpoint matched. Any other value matches nothing.",
+            "schema": { "type": "string", "enum": ["request", "admin", "unmatched"] }
+          },
+          {
+            "name": "text",
+            "in": "query",
+            "required": false,
+            "description": "Case-insensitive substring searched in the path, profile ID, log ID, endpoint, error code, error message, trace ID, and any profile key the request captured or was resolved through. Request and response bodies are not searched.",
+            "schema": { "type": "string" },
+            "example": "ord-42"
+          },
+          {
+            "name": "scenario",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries served by this scenario slug. Slugs repeat across endpoints, so pair it with `endpoint` to mean one endpoint's scenario. `passthrough` is accepted for `real`.",
+            "schema": { "type": "string" },
+            "example": "failure"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "description": "Keep only entries that captured this exact profile key, or resolved their profile through it.",
+            "schema": { "type": "string" },
+            "example": "ord-42"
+          },
+          {
+            "name": "namespace",
+            "in": "query",
+            "required": false,
+            "description": "With `key`, narrows the match to one profile-key namespace. Ignored without `key`.",
+            "schema": { "type": "string" },
+            "example": "order-id"
           },
           {
             "name": "since",
@@ -1075,8 +1138,35 @@
           "adminEndpoint": {
             "type": "string",
             "description": "Set on `kind: \"admin\"` entries only: the endpoint a `progress_reset` was scoped to, absent for a whole-profile reset."
+          },
+          "profileChanges": {
+            "type": "array",
+            "description": "Set on `profile_saved` entries: what the save changed. A save that changes nothing writes no entry, unless it created the profile. Absent on entries written by servers that did not record changes.",
+            "items": { "$ref": "#/components/schemas/ProfileChange" }
+          },
+          "profileCreated": {
+            "type": "boolean",
+            "const": true,
+            "description": "Set on a `profile_saved` entry whose save created the profile; absent otherwise."
           }
         }
+      },
+      "ProfileChange": {
+        "type": "object",
+        "title": "ProfileChange",
+        "description": "One thing a profile save changed. An absent `from` or `to` means not set: no display name, no pick for the endpoint (so it serves its default), or no expiry.",
+        "properties": {
+          "field": { "type": "string", "enum": ["displayName", "scenario", "ttl"] },
+          "endpoint": { "type": "string", "description": "The endpoint slug, for a `scenario` change." },
+          "from": { "$ref": "#/components/schemas/ProfileChangeValue" },
+          "to": { "$ref": "#/components/schemas/ProfileChangeValue" }
+        },
+        "required": ["field"]
+      },
+      "ProfileChangeValue": {
+        "title": "ProfileChangeValue",
+        "description": "A display name, a `ttl` duration, or a scenario selection: one scenario slug, or a sequence of them.",
+        "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
       },
       "LogPayload": {
         "type": "object",

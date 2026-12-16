@@ -1,8 +1,7 @@
 import Link from 'next/link'
-import { Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { StickyPageHeader } from '../../components/StickyPageHeader'
-import { deleteProfileAction } from './actions'
+import { DeleteProfileButton } from './DeleteProfileButton'
 import { ProfileTitle, SaveProfileButton } from './BulkProfileMode'
 import { MockAllPassthroughButton } from './MockAllPassthroughButton'
 
@@ -36,19 +35,7 @@ export function ProfilePageHeader({
           {formId && passthroughAsDefault && <MockAllPassthroughButton formId={formId} />}
           {formId && <SaveProfileButton formId={formId} />}
           {profileId && (
-            <form action={deleteProfileAction} className="flex">
-              <input type="hidden" name="profileId" value={profileId} />
-              <Button
-                type="submit"
-                variant="outline"
-                size="icon"
-                aria-label="Delete profile"
-                title="Delete profile"
-                className="border-[rgba(217,45,32,0.45)] bg-card text-[#d92d20] hover:border-[#d92d20] hover:bg-[#d92d20] hover:text-white dark:border-[rgba(217,45,32,0.45)] dark:bg-card dark:hover:border-[#d92d20] dark:hover:bg-[#d92d20]"
-              >
-                <Trash2 className="size-4" aria-hidden="true" />
-              </Button>
-            </form>
+            <DeleteProfileButton profileId={profileId} />
           )}
         </div>
       </StickyPageHeader>

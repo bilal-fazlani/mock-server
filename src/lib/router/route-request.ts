@@ -1,5 +1,5 @@
 import { Faker, en } from '@faker-js/faker'
-import { matchPath, parsePathTemplate } from '../catalog/path-template'
+import { matchPath, parsePathTemplate, type PathTemplate } from '../catalog/path-template'
 import { schemaKey, type SchemaIssue, type SchemaRegistry } from '../catalog/schema'
 import {
   extractProfileIdValue,
@@ -120,6 +120,10 @@ function jsonResult(status: number, body: unknown): RouteResult {
     bodyBytes: Buffer.from(JSON.stringify(body)),
   }
 }
+
+// Safe to share across requests only because `faker`/`pick` re-seed it
+// immediately before every draw and rendering is synchronous.
+const SHARED_FAKER = new Faker({ locale: [en] })
 
 function realSleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -288,11 +292,9 @@ export async function routeRequest(
     // the same id (#36). A fresh map each request keeps two requests to one
     // fixture independent — a group name is an author's label, not a seed.
     const uuidGroups = new Map<string, string>()
-    // One seeded Faker instance per request, shared the same way `uuidGroups`
-    // is, so the body and header renders below draw from the same generator
-    // (#15). `fnCtx.seed` is already `${profileId ?? 'none'}:${endpoint.name}` —
+    // `fnCtx.seed` is already `${profileId ?? 'none'}:${endpoint.name}` —
     // reused as-is as the seedMaterial half of each placeholder's seed.
-    const faker = new Faker({ locale: [en] })
+    const faker = SHARED_FAKER
     const seedMaterial = fnCtx.seed
     const opts = { fnCtx, functions, uuid: deps.uuid, uuidGroups, faker, seedMaterial }
     const body = resolveTemplate(fixture.body, ctx, now, placeholders, opts)
@@ -763,9 +765,20 @@ function findEndpoint(
   for (const system of catalog.systems) {
     for (const endpoint of system.endpoints) {
       if (endpoint.method.toUpperCase() !== method.toUpperCase()) continue
-      const pathParams = matchPath(parsePathTemplate(endpoint.path), path)
+      const pathParams = matchPath(pathTemplateFor(endpoint.path), path)
       if (pathParams) return { system, endpoint, pathParams }
     }
   }
   return null
+}
+
+const pathTemplates = new Map<string, PathTemplate>()
+
+function pathTemplateFor(raw: string): PathTemplate {
+  let template = pathTemplates.get(raw)
+  if (!template) {
+    template = parsePathTemplate(raw)
+    pathTemplates.set(raw, template)
+  }
+  return template
 }

@@ -25,6 +25,6 @@ export async function POST(request: Request, { params }: Ctx): Promise<Response>
   await resetScenarioProgress(db, profileId, endpoint)
   await resetDynamicHistory(db, 'profile', profileId, endpoint)
   await slideProfileExpiryById(db, profileId)
-  await writeAdminLog(db, profileId, 'progress_reset', endpoint)
+  await writeAdminLog(db, profileId, 'progress_reset', { endpoint })
   return new Response(null, { status: 204 })
 }

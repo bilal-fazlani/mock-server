@@ -136,6 +136,28 @@ describe('GET /ui/api/logs', () => {
     )
   })
 
+  it('passes the search filters through to the store unchanged', async () => {
+    await listRoute.GET(
+      new Request(
+        'http://x/api/logs?status=4xx&method=POST&system=hello-system&kind=unmatched&text=%20orders%20&scenario=failure&key=ord-42&namespace=order-id',
+      ),
+    )
+
+    expect(listLogSummariesMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        status: '4xx',
+        method: 'POST',
+        system: 'hello-system',
+        kind: 'unmatched',
+        text: 'orders',
+        scenario: 'failure',
+        key: 'ord-42',
+        keyNamespace: 'order-id',
+      }),
+    )
+  })
+
   it('wires traceId through on the include=full path too', async () => {
     await listRoute.GET(
       new Request(

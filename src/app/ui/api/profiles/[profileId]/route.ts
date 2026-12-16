@@ -72,12 +72,12 @@ export async function PUT(request: Request, { params }: Ctx): Promise<Response> 
       : undefined
 
   const db = await getDb()
-  await upsertProfile(
+  const { changes, created } = await upsertProfile(
     db,
     { profileId, displayName, endpointScenarios, ttl },
     { defaultTtl: profileApiTtl },
   )
-  await writeAdminLog(db, profileId, 'profile_saved')
+  await writeAdminLog(db, profileId, 'profile_saved', { changes, created })
   return Response.json(await getProfile(db, profileId))
 }
 

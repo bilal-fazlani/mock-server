@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.16.4](https://github.com/bilal-fazlani/mock-server/compare/v0.16.3...v0.16.4) (2026-12-16)
+
+Backport from 0.22.0 for deployments that cannot use per-system ports.
+
+### Features
+
+* **api:** filter logs by status, method, system, kind, free text and profile key
+* filter logs by the scenario that served each request
+* record what each profile save changed and show it in the logs
+* **ui:** ask before deleting a profile
+* **ui:** clear just the logs a search shows, or all of them, each with its own confirmation
+* **ui:** explain each log entry's scenario on one row, with a link to change it
+* **ui:** give the log table more room on wide screens and drop its duration column
+* **ui:** search the profile list, count profiles and show when each was last used
+* **ui:** search the request log from one box and show it as a dense table
+* **ui:** show captured keys as key/value pills on the logs page
+* **ui:** show profile keys as key from selector on the catalog page
+* **ui:** show schema validation and errors once, as icons, without pills
+* **ui:** shorten the profile id row on the logs page
+
+### Bug Fixes
+
+* always log creating a profile, even one that sets nothing
+* **ui:** align the profile id label with its pills on the logs page
+* **ui:** give search boxes a clear button that matches the app
+
+### Performance Improvements
+
+* **profiles:** cut mongo round trips and index the profile list
+* reuse faker, db handle and parsed path templates across requests
+
 ## [0.16.3](https://github.com/bilal-fazlani/mock-server/compare/v0.16.2...v0.16.3) (2026-12-15)
 
 Backport from 0.21.0 for deployments that cannot use per-system ports.
