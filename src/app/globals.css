@@ -128,6 +128,11 @@
 }
 
 @layer base {
+/* Search boxes draw their own clear button (SearchClearButton). */
+input[type='search']::-webkit-search-cancel-button {
+  appearance: none;
+  display: none;
+}
 * {
   box-sizing: border-box;
   padding: 0;

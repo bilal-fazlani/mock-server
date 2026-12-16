@@ -34,6 +34,7 @@ describe('LogsView search', () => {
     const html = renderToStaticMarkup(<LogsView initialEntries={[]} options={options} />)
     expect(html).toContain('aria-label="Search logs"')
     expect(html).not.toContain('>Unmatched</button>')
+    expect(html).not.toContain('Clear search')
     expect(html).not.toContain('Filter by profile')
     expect(html).not.toContain('Filter by log id')
     expect(html).toContain('No log entries yet')
@@ -44,6 +45,7 @@ describe('LogsView search', () => {
       <LogsView initialEntries={[]} options={options} initialQuery="status:4xx profile:customer-123" />,
     )
     expect(html).toContain('value="status:4xx profile:customer-123"')
+    expect(html).toContain('aria-label="Clear search"')
     expect(html).toContain('No log entries match this search.')
   })
 

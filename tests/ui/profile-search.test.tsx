@@ -12,7 +12,10 @@ describe('ProfileSearch', () => {
     const filled = renderToStaticMarkup(<ProfileSearch query="gold" />)
     expect(filled).toContain('value="gold"')
     expect(filled).not.toContain('<kbd')
-    expect(renderToStaticMarkup(<ProfileSearch query="" />)).toContain('<kbd')
+    expect(filled).toContain('aria-label="Clear search"')
+    const empty = renderToStaticMarkup(<ProfileSearch query="" />)
+    expect(empty).toContain('<kbd')
+    expect(empty).not.toContain('Clear search')
   })
 })
 
