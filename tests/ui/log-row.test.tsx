@@ -52,8 +52,15 @@ describe('LogRow', () => {
     expect(html).not.toContain('>failure<')
     expect(html).toContain('>200<')
     expect(html).toContain('>customer-123<')
-    expect(html).toContain('>12 ms<')
+    expect(html).not.toContain('12 ms')
     expect(html).not.toContain('rounded-full')
+  })
+
+  it('leaves the duration to the expanded entry, even for a response with no body', () => {
+    const empty = entry({ response: { status: 204, headers: {}, body: undefined, truncated: false } })
+    const html = renderToStaticMarkup(<LogRow entry={empty} defaultExpanded initialDetail={empty} />)
+    expect(html).toContain('>12 ms<')
+    expect(html).toContain('No body.')
   })
 
   it('shows the system only when asked, and the profile unless told not to', () => {

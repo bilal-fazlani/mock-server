@@ -24,21 +24,20 @@ export function logRowGridClass(showSystem: boolean, showProfile = true): string
     ...(showSystem ? ['minmax(0,0.8fr)'] : []),
     'minmax(0,1.7fr)',
     ...(showProfile ? ['minmax(0,1fr)'] : []),
-    '64px',
   ]
   return `grid items-center gap-x-3 px-3 ${GRID_TEMPLATES[columns.join('_')]}`
 }
 
 // Tailwind only sees class names written out in full, so every combination is spelled here.
 const GRID_TEMPLATES: Record<string, string> = {
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)_64px]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_64px':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_64px]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_64px':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_64px]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)]',
+  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)':
+    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)]',
 }
 
 export function LogTableHeader({
@@ -65,7 +64,6 @@ export function LogTableHeader({
       {showSystem && <span className={cell}>System</span>}
       <span className={cell}>Endpoint · outcome</span>
       {showProfile && <span className={cell}>Profile</span>}
-      <span className={`${cell} text-right`}>Took</span>
     </div>
   )
 }
@@ -335,9 +333,6 @@ export function LogRow({
             )}
           </span>
         )}
-        <span className="text-right font-mono text-[0.75rem] text-muted-foreground tabular-nums">
-          {entry.durationMs !== undefined ? `${entry.durationMs} ms` : ''}
-        </span>
       </div>
       {expanded &&
         (detail ? (
@@ -784,8 +779,9 @@ function PayloadBlock({
   issues?: ValidationIssues
 }) {
   const hasBody = payload.body !== null && payload.body !== undefined
-  // A bodiless request can still fail validation on its query or headers.
-  if (!hasBody && !validation) return null
+  // A bodiless side still has something to show: a failed check on its query or
+  // headers, or the response's duration, which the collapsed row doesn't carry.
+  if (!hasBody && !validation && !meta) return null
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground">

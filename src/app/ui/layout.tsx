@@ -39,7 +39,7 @@ export default function UiLayout({ children }: Readonly<{ children: React.ReactN
           <ThemeToggle />
         </div>
       </header>
-      <div className="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16">{children}</div>
+      <div className="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16 has-[>[data-wide-page]]:max-w-[1920px]">{children}</div>
     </>
   );
 }
