@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowUpRight, Check, ChevronRight, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
@@ -10,9 +10,6 @@ import { systemOrigin } from '../system-origin'
 import { profileWasMissing } from './profile-presence'
 import type { LogSearchKey } from './search'
 import type { LogBodyHtml, LogDetailResponse, LogEntryView, LogSummaryView } from './types'
-
-const errorCodeClass =
-  'rounded-full border border-[#d92d20] bg-[rgba(217,45,32,0.12)] px-2 py-px font-mono text-[0.72rem] font-[650] text-[#d92d20]'
 
 const curlButtonClass =
   'inline-flex items-center gap-1.5 bg-card px-2.5 py-1 text-[0.78rem] text-secondary-foreground hover:border-muted-foreground hover:text-foreground'
@@ -302,8 +299,13 @@ export function LogRow({
                       : scenarioLabel(entry.trace.scenario)}
                 </span>
               ) : null}
-              {validationAlerts(entry.trace.validation).map((alert) => (
-                <ValidationAlertBadge key={alert.side} alert={alert} />
+              {validationAlerts(entry.trace.validation, entry.error?.code).map((alert) => (
+                <ValidationIcon
+                  key={alert.side}
+                  side={alert.side === 'request' ? 'Request' : 'Response'}
+                  result={alert.result}
+                  total={alert.issues?.total}
+                />
               ))}
             </span>
           </>
@@ -385,23 +387,24 @@ function LogDetail({
     entry.system && entry.endpoint
       ? captureSelectorLabels[captureSelectorLabelKey(entry.system, entry.endpoint, namespace)]
       : undefined
-  const hasTraceFlow = entry.kind === 'request' && !!entry.error
+  const schemaErrorSide = entry.error ? SCHEMA_ERROR_SIDES[entry.error.code] : undefined
+  const hasTraceFlow =
+    entry.kind === 'request' && !!entry.error && !(schemaErrorSide && trace.validation?.[schemaErrorSide])
   const hasTraceMeta =
     trace.upstream ||
     trace.profileResolution ||
     sourceView ||
     trace.resolver ||
     metaTiming ||
-    trace.captures?.length ||
-    trace.validation
+    trace.captures?.length
   return (
     <div className="flex flex-col gap-3 border-t border-border bg-background pb-3.5 pl-9 pr-3.5 pt-3">
       {hasTraceFlow && (
         <div className="flex flex-col gap-1.5">
           {entry.error && (
-            <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
-              <span className={errorCodeClass}>{entry.error.code}</span>
-              <span className="text-secondary-foreground [overflow-wrap:anywhere]">{entry.error.message}</span>
+            <span className="inline-flex items-center gap-1.5 text-[0.85rem]" title={entry.error.code}>
+              <CircleX className="size-3.5 flex-none stroke-[2.4] text-[#d92d20]" aria-hidden="true" />
+              <span className="text-foreground [overflow-wrap:anywhere]">{entry.error.message}</span>
             </span>
           )}
         </div>
@@ -483,40 +486,17 @@ function LogDetail({
               </dd>
             </>
           )}
-          {trace.validation && (
-            <>
-              <dt className={`${traceMetaDtClass} self-start pt-1`}>validation</dt>
-              <dd className="m-0 flex min-w-0 flex-col gap-2">
-                <span className="flex min-w-0 flex-wrap items-center gap-1.5">
-                  {VALIDATION_SIDES.map((side) => {
-                    const result = trace.validation?.[side]
-                    return result ? (
-                      <code key={side} className={validationPillClass(result)}>
-                        {side}: {result}
-                      </code>
-                    ) : null
-                  })}
-                </span>
-                {VALIDATION_SIDES.map((side) => {
-                  const issues = trace.validation?.issues?.[side]
-                  return issues ? (
-                    <ValidationIssueList
-                      key={side}
-                      side={side}
-                      issues={issues}
-                      // Only worth labelling each line when both sides failed.
-                      showSide={bothSidesHaveIssues(trace.validation)}
-                    />
-                  ) : null
-                })}
-              </dd>
-            </>
-          )}
         </dl>
       )}
 
       {entry.request && (
-        <PayloadBlock label="Request" payload={entry.request} html={bodyHtml.request} />
+        <PayloadBlock
+          label="Request"
+          payload={entry.request}
+          html={bodyHtml.request}
+          validation={trace.validation?.request}
+          issues={trace.validation?.issues?.request}
+        />
       )}
       {entry.response && (
         <PayloadBlock
@@ -524,6 +504,8 @@ function LogDetail({
           payload={entry.response}
           meta={timing?.value}
           html={bodyHtml.response}
+          validation={trace.validation?.response}
+          issues={trace.validation?.issues?.response}
         />
       )}
 
@@ -611,6 +593,12 @@ type ValidationSide = 'request' | 'response'
 
 const VALIDATION_SIDES: ValidationSide[] = ['request', 'response']
 
+/** Errors that only report a failed schema check, which that side's heading already shows in full. */
+const SCHEMA_ERROR_SIDES: Record<string, ValidationSide> = {
+  request_schema_invalid: 'request',
+  response_schema_invalid: 'response',
+}
+
 interface ValidationAlert {
   side: ValidationSide
   result: 'failed' | 'drift_warning'
@@ -622,43 +610,16 @@ interface ValidationAlert {
  * something. `ok` and unchecked stay silent — a row that says nothing about
  * validation is a row with nothing to say.
  */
-function validationAlerts(validation: ValidationTrace): ValidationAlert[] {
+function validationAlerts(validation: ValidationTrace, errorCode?: string): ValidationAlert[] {
   return VALIDATION_SIDES.flatMap((side) => {
     const result = validation?.[side]
     if (result !== 'failed' && result !== 'drift_warning') return []
+    if (errorCode && SCHEMA_ERROR_SIDES[errorCode] === side) return []
     return [{ side, result, issues: validation?.issues?.[side] }]
   })
 }
 
-function bothSidesHaveIssues(validation: ValidationTrace): boolean {
-  return !!validation?.issues?.request && !!validation?.issues?.response
-}
-
-function ValidationAlertBadge({ alert }: { alert: ValidationAlert }) {
-  const subject = alert.side === 'request' ? 'Request' : 'Response'
-  const verb =
-    alert.result === 'failed'
-      ? 'does not match the endpoint schema'
-      : 'drifted from the endpoint schema — warning only, the request was not blocked'
-  const total = alert.issues?.total
-  const count = total ? ` — ${total} issue${total === 1 ? '' : 's'}` : ''
-  return (
-    <span className={validationBadgeClass(alert.result)} title={`${subject} ${verb}${count}`}>
-      <TriangleAlert className="size-3 flex-none stroke-[2.4]" aria-hidden="true" />
-      {alert.side === 'request' ? 'req' : 'res'} {alert.result === 'failed' ? 'failed' : 'drift'}
-    </span>
-  )
-}
-
-function ValidationIssueList({
-  side,
-  issues,
-  showSide,
-}: {
-  side: ValidationSide
-  issues: ValidationIssues
-  showSide: boolean
-}) {
+function ValidationIssueList({ side, issues }: { side: ValidationSide; issues: ValidationIssues }) {
   const list = issues.list ?? []
   const hidden = issues.total - list.length
   return (
@@ -668,11 +629,6 @@ function ValidationIssueList({
           key={`${side}:${issue.path}:${issue.message}:${i}`}
           className="flex min-w-0 flex-wrap items-center gap-2"
         >
-          {showSide && (
-            <span className="text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-              {side}
-            </span>
-          )}
           <IssuePathPill path={issue.path} />
           <span className="min-w-0 text-[0.8rem] text-secondary-foreground [overflow-wrap:anywhere]">
             {issue.message}
@@ -815,18 +771,28 @@ function PayloadBlock({
   payload,
   meta,
   html,
+  validation,
+  issues,
 }: {
-  label: string
+  label: 'Request' | 'Response'
   payload: { body: unknown; truncated: boolean; status?: number }
   meta?: string
   /** Shiki markup from the detail route; absent until it arrives, or for string bodies. */
   html?: string
+  /** This side's schema check; absent when none ran. */
+  validation?: ValidationResult
+  issues?: ValidationIssues
 }) {
-  if (payload.body === null || payload.body === undefined) return null
+  const hasBody = payload.body !== null && payload.body !== undefined
+  // A bodiless request can still fail validation on its query or headers.
+  if (!hasBody && !validation) return null
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-        {label}
+        <span className="inline-flex items-center gap-1.5">
+          {validation && <ValidationIcon side={label} result={validation} total={issues?.total} />}
+          {label}
+        </span>
         {meta && (
           <span className="font-mono text-[0.72rem] font-[650] normal-case tracking-normal text-secondary-foreground">
             {meta}
@@ -838,7 +804,10 @@ function PayloadBlock({
           </span>
         )}
       </span>
-      {html ? (
+      {issues && <ValidationIssueList side={label === 'Request' ? 'request' : 'response'} issues={issues} />}
+      {!hasBody ? (
+        <p className="m-0 text-[0.75rem] text-muted-foreground">No body.</p>
+      ) : html ? (
         <div
           className="code-scroll overflow-x-auto rounded-sm border border-border text-[0.76rem] leading-[1.5] [&_pre]:m-0 [&_pre]:inline-block [&_pre]:min-w-full [&_pre]:px-3 [&_pre]:py-2.5"
           dangerouslySetInnerHTML={{ __html: html }}
@@ -849,6 +818,49 @@ function PayloadBlock({
         </pre>
       )}
     </div>
+  )
+}
+
+/** A side's schema-check outcome as an icon before its heading, with the outcome in words on hover. */
+function ValidationIcon({
+  side,
+  result,
+  total,
+}: {
+  side: 'Request' | 'Response'
+  result: ValidationResult
+  total?: number
+}) {
+  const count = total ? ` — ${total} issue${total === 1 ? '' : 's'}` : ''
+  if (result === 'ok') {
+    const label = `${side} matches the endpoint schema`
+    return (
+      <CircleCheck
+        className="size-3.5 flex-none stroke-[2.4] text-[var(--success)]"
+        role="img"
+        aria-label={label}
+      >
+        <title>{label}</title>
+      </CircleCheck>
+    )
+  }
+  if (result === 'failed') {
+    const label = `${side} doesn't match the endpoint schema${count}`
+    return (
+      <CircleX className="size-3.5 flex-none stroke-[2.4] text-[#d92d20]" role="img" aria-label={label}>
+        <title>{label}</title>
+      </CircleX>
+    )
+  }
+  const label = `${side} drifted from the endpoint schema — a warning only, nothing was blocked${count}`
+  return (
+    <TriangleAlert
+      className="size-3.5 flex-none stroke-[2.4] text-[var(--warning-text)]"
+      role="img"
+      aria-label={label}
+    >
+      <title>{label}</title>
+    </TriangleAlert>
   )
 }
 
@@ -864,26 +876,6 @@ function buildCurl(entry: LogEntryView, port: number | undefined): string {
     parts.push(`-d '${body.replaceAll("'", "'\\''")}'`)
   }
   return parts.join(' \\\n  ')
-}
-
-// Validation shares the status tone convention below: a hard failure reads as
-// an error, a drift warning as a warning, a clean check as a success.
-const failedToneClass = 'border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]'
-const driftToneClass =
-  'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]'
-
-function validationBadgeClass(result: 'failed' | 'drift_warning'): string {
-  const base =
-    'inline-flex items-center gap-1 rounded-full border px-[7px] py-px font-mono text-[0.72rem] font-[650]'
-  return `${base} ${result === 'failed' ? failedToneClass : driftToneClass}`
-}
-
-function validationPillClass(result: ValidationResult): string {
-  const base =
-    'inline-flex min-h-[26px] items-center rounded-full border px-2.5 py-[3px] text-[0.75rem] font-[650] [overflow-wrap:anywhere]'
-  if (result === 'failed') return `${base} ${failedToneClass}`
-  if (result === 'drift_warning') return `${base} ${driftToneClass}`
-  return `${base} border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]`
 }
 
 function scenarioLabelKey(system: string, endpoint: string, scenario: string): string {

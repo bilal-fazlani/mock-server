@@ -225,6 +225,39 @@ describe('LogRow', () => {
     expect(html).toContain('shadow-[inset_3px_0_0_#d92d20]')
   })
 
+  it('states an expanded error once, as its message, with the code on hover rather than in a pill', () => {
+    const failed = entry({
+      outcome: 'error',
+      error: { code: 'request_schema_invalid', message: 'request does not match schema' },
+      response: { status: 400, headers: {}, body: {}, truncated: false },
+    })
+    const html = renderToStaticMarkup(<LogRow entry={failed} defaultExpanded initialDetail={failed} />)
+    expect(html).toContain('title="request_schema_invalid"><svg')
+    expect(html).toContain('>request does not match schema<')
+    expect(html).not.toContain('>request_schema_invalid<')
+  })
+
+  it('says a schema failure once: as the row reason and on the heading, not again as an icon or error line', () => {
+    const failed = entry({
+      outcome: 'error',
+      error: { code: 'request_schema_invalid', message: 'request does not match schema' },
+      response: { status: 400, headers: {}, body: {}, truncated: false },
+      trace: {
+        validation: {
+          request: 'failed',
+          issues: { request: { list: [{ path: '/customerId', message: 'must be string' }], total: 1 } },
+        },
+      },
+    })
+    const collapsed = renderToStaticMarkup(<LogRow entry={failed} />)
+    expect(collapsed).toContain('>request schema invalid<')
+    expect(collapsed).not.toContain('endpoint schema')
+    const expanded = renderToStaticMarkup(<LogRow entry={failed} defaultExpanded initialDetail={failed} />)
+    expect(expanded).not.toContain('request does not match schema')
+    expect(countOccurrences(expanded, 'aria-label="Request doesn&#x27;t match the endpoint schema — 1 issue"')).toBe(1)
+    expect(expanded).toContain('must be string')
+  })
+
   it('renders admin entries with their action', () => {
     const html = renderToStaticMarkup(
       <LogRow
@@ -514,7 +547,7 @@ describe('LogRow schema validation', () => {
   const validated = (validation: LogEntryView['trace']['validation']) =>
     entry({ trace: { ...entry().trace, validation } })
 
-  it('badges a collapsed row when either side failed or drifted', () => {
+  it('marks a collapsed row with an icon, not a pill, when either side failed or drifted', () => {
     const html = renderToStaticMarkup(
       <LogRow
         entry={validated({
@@ -524,30 +557,48 @@ describe('LogRow schema validation', () => {
         })}
       />,
     )
-    expect(html).toContain('req failed')
-    expect(html).toContain('res drift')
-    // Tone, not just text: failed reads as an error, drift as a warning.
-    expect(html).toContain('border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]')
-    expect(html).toContain('border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]')
-    expect(html).toContain('3 issues')
+    expect(html).toContain('aria-label="Request doesn&#x27;t match the endpoint schema — 3 issues"')
+    expect(html).toContain('aria-label="Response drifted from the endpoint schema')
+    expect(html).not.toContain('req failed')
+    expect(html).not.toContain('rounded-full')
   })
 
-  it('leaves a collapsed row unbadged when validation passed or never ran', () => {
-    const passed = renderToStaticMarkup(
-      <LogRow entry={validated({ request: 'ok', response: 'ok' })} />,
-    )
-    expect(passed).not.toContain('req failed')
-    expect(passed).not.toContain('req drift')
-    expect(renderToStaticMarkup(<LogRow entry={validated(undefined)} />)).not.toContain('res drift')
+  it('leaves a collapsed row unmarked when validation passed or never ran', () => {
+    const passed = renderToStaticMarkup(<LogRow entry={validated({ request: 'ok', response: 'ok' })} />)
+    expect(passed).not.toContain('endpoint schema')
+    expect(renderToStaticMarkup(<LogRow entry={validated(undefined)} />)).not.toContain('endpoint schema')
   })
 
-  it('colours the detail pills by outcome instead of neutral grey', () => {
-    const full = validated({ request: 'ok', response: 'failed' })
+  it("marks each side's heading with its outcome instead of a separate validation row", () => {
+    const full = validated({ request: 'ok', response: 'failed', issues: { response: { list: [], total: 2 } } })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('request: ok')
-    expect(html).toContain('response: failed')
-    expect(html).toContain('border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]')
-    expect(html).not.toContain('rounded-full border border-border bg-card px-2 py-0.5 text-[0.75rem] text-secondary-foreground')
+    expect(html).toContain('aria-label="Request matches the endpoint schema"')
+    expect(html).toContain('aria-label="Response doesn&#x27;t match the endpoint schema — 2 issues"')
+    expect(html).not.toContain('>validation<')
+    expect(html).not.toContain('request: ok')
+  })
+
+  it('marks a drifted side as a warning, and leaves an unchecked side unmarked', () => {
+    const full = validated({ response: 'drift_warning' })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).toContain('aria-label="Response drifted from the endpoint schema — a warning only, nothing was blocked"')
+    expect(html).not.toContain('aria-label="Request')
+  })
+
+  it("keeps a bodiless request's heading when its query or headers failed validation", () => {
+    const full = entry({
+      request: { headers: {}, body: undefined, truncated: false },
+      trace: {
+        validation: {
+          request: 'failed',
+          issues: { request: { list: [{ path: 'query/limit', message: 'must be <= 100' }], total: 1 } },
+        },
+      },
+    })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).toContain('aria-label="Request doesn&#x27;t match the endpoint schema — 1 issue"')
+    expect(html).toContain('must be &lt;= 100')
+    expect(html).toContain('No body.')
   })
 
   it('renders the issues, splitting parameter paths from body pointers', () => {
@@ -583,7 +634,7 @@ describe('LogRow schema validation', () => {
     expect(html).toContain('+20 more issues')
   })
 
-  it('labels each issue with its side only when both sides have issues', () => {
+  it("lists each side's issues under that side's own heading", () => {
     const both = validated({
       request: 'failed',
       response: 'drift_warning',
@@ -593,10 +644,11 @@ describe('LogRow schema validation', () => {
       },
     })
     const html = renderToStaticMarkup(<LogRow entry={both} defaultExpanded initialDetail={both} />)
-    expect(html).toContain('bad request')
-    expect(html).toContain('bad response')
-    expect(countOccurrences(html, 'tracking-[0.06em] text-muted-foreground">request<')).toBe(1)
-    expect(countOccurrences(html, 'tracking-[0.06em] text-muted-foreground">response<')).toBe(1)
+    const requestHeading = html.indexOf('>Request<')
+    const responseHeading = html.indexOf('>Response<')
+    expect(requestHeading).toBeLessThan(html.indexOf('bad request'))
+    expect(html.indexOf('bad request')).toBeLessThan(responseHeading)
+    expect(responseHeading).toBeLessThan(html.indexOf('bad response'))
   })
 })
 
