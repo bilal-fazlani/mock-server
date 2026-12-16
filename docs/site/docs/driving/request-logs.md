@@ -81,11 +81,15 @@ JSON pointers (`/amount`) or location-prefixed [parameter
 paths](../building/schemas.md#request-parameters) (`query/limit`,
 `header/x-priority`).
 
-In `/logs` a collapsed row carries a compact badge — **req failed**, **res
-drift** — whenever either side failed or drifted, so problems stand out while
-scanning a list; a passing or unchecked request stays unbadged. Expanding the
-row colours each side's outcome and lists its issues, so a drifting `real`
-request finally says which field drifted rather than only that something did.
+In `/logs` a collapsed row carries a red cross when either side failed and an
+amber warning when it drifted, so problems stand out while scanning a list;
+hover the icon for which side and how many issues. A passing or unchecked
+request stays unmarked. Expanding the
+row puts the outcome before the **Request** and **Response** headings — a green
+tick when that side matched its schema, a red cross when it failed, an amber
+warning when it drifted, nothing when it wasn't checked — and lists that side's
+issues right under its heading. A drifting `real` request therefore says which
+field drifted rather than only that something did.
 
 To pull up every entry in one state, filter the log API by outcome —
 `GET /api/logs?validation=drift` and friends, documented under [Request
