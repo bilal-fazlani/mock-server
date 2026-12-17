@@ -1,5 +1,5 @@
-import { Db, MongoClient, MongoServerError } from 'mongodb'
-import { parseRequestLogTtlSeconds, profileTtlSeconds, TTL_UNIT_SECONDS } from '../config'
+import { Db, type Filter, MongoClient, MongoServerError } from 'mongodb'
+import { parseRequestLogTtlSeconds, profileTtlSeconds } from '../config'
 import { pruneOrphanedHistoryOnce } from '../dynamic/prune'
 import { resolveMongoUri } from '../mongo/embedded'
 import { escapeRegex } from '../regex'
@@ -314,71 +314,62 @@ const LAST_USED_RESOLUTION_MS = 60_000
 
 /**
  * A mocked request's profile lookup: also slides the expiry and records when
- * the profile was last used, in the same round trip, on every request.
+ * the profile was last used. A plain read, then an object-form update only when
+ * something moves — DocumentDB rejects pipeline updates.
  */
 export async function getProfileForRequest(
   db: Db,
   profileId: string,
   now = new Date(),
 ): Promise<MockProfile | null> {
-  const recent = new Date(now.getTime() - LAST_USED_RESOLUTION_MS)
-  return db
-    .collection<MockProfile>('mockProfiles')
-    .findOneAndUpdate(
-      { profileId, ...liveProfileFilter(now) },
-      [
-        {
-          $set: {
-            expiresAt: slidExpiresAtExpr(now),
-            lastUsedAt: { $cond: [{ $gte: ['$lastUsedAt', recent] }, '$lastUsedAt', now] },
-          },
-        },
-      ],
-      { projection: PROFILE_PROJECTION, returnDocument: 'before' },
-    )
-}
+  const collection = db.collection<ProfileListEntry>('mockProfiles')
+  const found = await collection.findOne(
+    { profileId, ...liveProfileFilter(now) },
+    { projection: { _id: 0 } },
+  )
+  if (!found) return null
+  const { lastUsedAt, ...profile } = found
 
-// slideProfileExpiry as a pipeline expression: the ttl is parsed server-side so the read and the slide share one round trip.
-function slidExpiresAtExpr(now: Date): Record<string, unknown> {
-  const unitAt = { $subtract: [{ $strLenCP: '$ttl' }, 1] }
-  const count = {
-    $convert: { input: { $substrCP: ['$ttl', 0, unitAt] }, to: 'long', onError: null, onNull: null },
-  }
-  const unitMs = {
-    $switch: {
-      branches: Object.entries(TTL_UNIT_SECONDS).map(([unit, seconds]) => ({
-        case: { $eq: [{ $substrCP: ['$ttl', unitAt, 1] }, unit] },
-        then: seconds * 1000,
-      })),
-      default: null,
-    },
-  }
-  return {
-    $cond: [
-      { $and: [{ $eq: [{ $type: '$ttl' }, 'string'] }, { $gt: ['$expiresAt', now] }] },
-      { $max: ['$expiresAt', { $add: [now, { $multiply: [count, unitMs] }] }] },
-      '$expiresAt',
-    ],
-  }
+  const ttlSeconds =
+    profile.ttl !== undefined && profile.expiresAt !== undefined
+      ? profileTtlSeconds(profile.ttl)
+      : null
+  const slide = ttlSeconds === null ? null : expirySlide(profile, ttlSeconds * 1000, now)
+  const touch =
+    lastUsedAt === undefined || lastUsedAt.getTime() < now.getTime() - LAST_USED_RESOLUTION_MS
+  if (!slide && !touch) return profile
+
+  await collection.updateOne(slide?.filter ?? { profileId, ...liveProfileFilter(now) }, {
+    $max: { ...slide?.max, ...(touch ? { lastUsedAt: now } : {}) },
+  })
+  return profile
 }
 
 /**
- * Restarts a profile's expiry from `now` by its own stored `ttl`. Never adds an expiry, never revives an
- * expired profile, and never pulls an expiry earlier.
+ * Restarts an expiry from `now` by `ttlMs`, matching only while the profile is still live
+ * and its ttl unchanged. Never adds an expiry, never revives an expired profile, and never
+ * pulls an expiry earlier.
  */
+function expirySlide(
+  profile: Pick<MockProfile, 'profileId' | 'ttl'>,
+  ttlMs: number,
+  now: Date,
+): { filter: Filter<MockProfile>; max: { expiresAt: Date } } {
+  return {
+    filter: { profileId: profile.profileId, ttl: profile.ttl, expiresAt: { $gt: now } },
+    max: { expiresAt: new Date(now.getTime() + ttlMs) },
+  }
+}
+
+/** Restarts a profile's expiry from `now` by its own stored `ttl`; see `expirySlide`. */
 export async function slideProfileExpiry(
   db: Db,
   profile: Pick<MockProfile, 'profileId' | 'ttl' | 'expiresAt'>,
   now = new Date(),
 ): Promise<void> {
   if (profile.ttl === undefined || profile.expiresAt === undefined) return
-  const target = new Date(now.getTime() + ttlMs(profile.ttl))
-  await db
-    .collection<MockProfile>('mockProfiles')
-    .updateOne(
-      { profileId: profile.profileId, ttl: profile.ttl, expiresAt: { $gt: now } },
-      { $max: { expiresAt: target } },
-    )
+  const { filter, max } = expirySlide(profile, ttlMs(profile.ttl), now)
+  await db.collection<MockProfile>('mockProfiles').updateOne(filter, { $max: max })
 }
 
 export async function slideProfileExpiryById(

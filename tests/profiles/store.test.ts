@@ -778,3 +778,67 @@ describe('profile search index on DocumentDB', () => {
     expect(createIndex).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('mocked-request profile lookup on DocumentDB', () => {
+  const now = new Date('2026-03-01T10:00:00Z')
+  const HOUR = 3_600_000
+
+  // DocumentDB has no pipeline-form updates, so the fake offers only findOne and an
+  // updateOne that refuses one.
+  function fakeDb(stored: Record<string, unknown> | null) {
+    const findOne = vi.fn().mockResolvedValue(stored)
+    const updateOne = vi.fn(async (_filter: unknown, update: unknown) => {
+      if (Array.isArray(update)) {
+        throw new MongoServerError({ message: 'Unsupported update operation', code: 303 })
+      }
+      return { matchedCount: 1, modifiedCount: 1 }
+    })
+    const db = { collection: () => ({ findOne, updateOne }) } as unknown as Db
+    return { db, findOne, updateOne }
+  }
+
+  it('returns null for a missing profile and writes nothing', async () => {
+    const { db, findOne, updateOne } = fakeDb(null)
+    expect(await getProfileForRequest(db, 'nobody', now)).toBeNull()
+    expect(findOne.mock.calls[0][0]).toEqual({
+      profileId: 'nobody',
+      $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }],
+    })
+    expect(updateOne).not.toHaveBeenCalled()
+  })
+
+  it('serves a permanent profile and advances lastUsedAt at most once a minute', async () => {
+    const permanent = { profileId: 'p', endpointScenarios: {}, createdAt: now, modifiedAt: now }
+    const stale = fakeDb({ ...permanent, lastUsedAt: new Date(now.getTime() - 61_000) })
+    expect(await getProfileForRequest(stale.db, 'p', now)).toEqual(permanent)
+    expect(stale.updateOne.mock.calls).toEqual([
+      [
+        { profileId: 'p', $or: [{ expiresAt: { $exists: false } }, { expiresAt: { $gt: now } }] },
+        { $max: { lastUsedAt: now } },
+      ],
+    ])
+
+    const recent = fakeDb({ ...permanent, lastUsedAt: new Date(now.getTime() - 59_000) })
+    expect(await getProfileForRequest(recent.db, 'p', now)).toEqual(permanent)
+    expect(recent.updateOne).not.toHaveBeenCalled()
+  })
+
+  it('slides a sliding-expiry profile with $max, guarded against a concurrent expiry or ttl change', async () => {
+    const sliding = {
+      profileId: 's',
+      endpointScenarios: {},
+      createdAt: now,
+      modifiedAt: now,
+      ttl: '1h',
+      expiresAt: new Date(now.getTime() + 10 * 60_000),
+    }
+    const { db, updateOne } = fakeDb({ ...sliding, lastUsedAt: new Date(now.getTime() - 10_000) })
+    expect(await getProfileForRequest(db, 's', now)).toEqual(sliding)
+    expect(updateOne.mock.calls).toEqual([
+      [
+        { profileId: 's', ttl: '1h', expiresAt: { $gt: now } },
+        { $max: { expiresAt: new Date(now.getTime() + HOUR) } },
+      ],
+    ])
+  })
+})
