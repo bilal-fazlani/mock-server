@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/bilal-fazlani/mock-server/compare/v0.22.0...v0.22.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ui:** build the profile search index on DocumentDB ([#128](https://github.com/bilal-fazlani/mock-server/issues/128)) ([df57ca6](https://github.com/bilal-fazlani/mock-server/commit/df57ca60ad26c94de58462a1ebfab6178899b83c))
+
 ## [0.22.0](https://github.com/bilal-fazlani/mock-server/compare/v0.21.0...v0.22.0) (2026-12-16)
 
 
