@@ -1,9 +1,12 @@
 # How a ticket lands in this repo; read by the taskboard runner's lander.
 default_branch = "main"
 
-# Run in order after the rebase; each must pass.
+# Run in order after the rebase; each must pass. A review may skip one that
+# nothing the ticket changed can affect: the npm entry for a docs/site-only
+# change, the docs entry for a change outside docs/site.
 test = [
   "npm ci && npm run typecheck && npm test && npm run lint && npm run build && npm run check:prerender && npm run validate:catalog",
+  "cd docs/site && pipenv install --dev --deploy && pipenv run pytest -q && pipenv run zensical build --clean",
 ]
 
 # ff-only, merge or squash
