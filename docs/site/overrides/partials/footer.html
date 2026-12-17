@@ -1,0 +1,43 @@
+{% macro card(target, rel, direction) %}
+  {% set side = "ms-tabbed--right" if rel == "next" else "" %}
+  <a href="{{ target.url | url }}" class="ms-prevnext__link ms-tabbed {{ side }}" rel="{{ rel }}" aria-label="{{ direction }}: {{ target.title | e }}">
+    <span class="ms-tab">{% if rel == "prev" %}← {{ direction | lower }}{% else %}{{ direction | lower }} →{% endif %}</span>
+    <span class="ms-card">
+      <b>{{ target.title }}</b>
+      {% set ns = namespace(section="") %}
+      {% for item in nav.items if item.children %}
+        {% for child in item.children if child.url == target.url %}
+          {% set ns.section = item.title %}
+        {% endfor %}
+      {% endfor %}
+      {% if ns.section %}
+        <small>{{ ns.section }}</small>
+      {% endif %}
+    </span>
+  </a>
+{% endmacro %}
+<footer class="md-footer">
+  {% if "navigation.footer" in features %}
+    {% if page.previous_page or page.next_page %}
+      {% if page.meta and page.meta.hide %}
+        {% set hidden = "hidden" if "footer" in page.meta.hide %}
+      {% endif %}
+      <nav class="ms-prevnext md-grid" aria-label="{{ lang.t('footer') }}" {{ hidden }}>
+        {% if page.previous_page %}
+          {{ card(page.previous_page, "prev", lang.t("footer.previous")) }}
+        {% endif %}
+        {% if page.next_page %}
+          {{ card(page.next_page, "next", lang.t("footer.next")) }}
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      {% include "partials/copyright.html" %}
+      {% if config.extra.social %}
+        {% include "partials/social.html" %}
+      {% endif %}
+    </div>
+  </div>
+</footer>

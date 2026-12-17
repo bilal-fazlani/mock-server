@@ -121,10 +121,6 @@
   box-shadow: none;
 }
 
-[data-md-color-scheme="slate"] .md-logo img {
-  content: url("../assets/mark-dark.svg");
-}
-
 /* headings */
 .md-typeset h1,
 .md-typeset h2,
