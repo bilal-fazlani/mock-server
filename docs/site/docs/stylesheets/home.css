@@ -329,6 +329,16 @@
   text-underline-offset: 3px;
 }
 
+.md-main__inner:has(> .ms-missing) > .md-sidebar--secondary {
+  display: none;
+}
+
+@media (min-width: 76.25em) {
+  .md-main__inner:has(> .ms-missing) > .md-sidebar--primary {
+    display: none;
+  }
+}
+
 /* narrow screens */
 @media (max-width: 960px) {
   .ms-hero {
