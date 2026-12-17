@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.2](https://github.com/bilal-fazlani/mock-server/compare/v0.22.1...v0.22.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ui:** load the profile list on DocumentDB ([#131](https://github.com/bilal-fazlani/mock-server/issues/131)) ([beef29c](https://github.com/bilal-fazlani/mock-server/commit/beef29cc159dd7b2559dbb55e9d8dfef2cab37b6))
+
 ## [0.22.1](https://github.com/bilal-fazlani/mock-server/compare/v0.22.0...v0.22.1) (2026-12-17)
 
 
