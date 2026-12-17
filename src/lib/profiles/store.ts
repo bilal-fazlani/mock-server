@@ -156,14 +156,7 @@ export async function ensureIndexes(
       { name: 'mockProfiles_expiresAt', partialFilterExpression: { expiresAt: { $exists: true } } },
     )
   await db.collection('mockProfiles').createIndex({ modifiedAt: -1, profileId: 1 })
-  // `none` turns off stemming and stop words, so a display name like "The Who"
-  // is searchable word for word.
-  await db
-    .collection('mockProfiles')
-    .createIndex(
-      { profileId: 'text', displayName: 'text' },
-      { name: 'mockProfiles_search_text', default_language: 'none' },
-    )
+  await ensureProfileSearchIndex(db)
   await db.collection('profileKeyMappings').createIndex({ namespace: 1, key: 1 }, { unique: true })
   await db.collection('profileKeyMappings').createIndex({ profileId: 1 })
   // Mappings captured for a profile ID that has no profile document carry an
@@ -194,6 +187,23 @@ export async function ensureIndexes(
   // write no `traceId` at all, so the index skips them rather than carrying a
   // null per row.
   await db.collection('requestLogs').createIndex({ traceId: 1, ts: -1 }, { sparse: true })
+}
+
+const UNSUPPORTED_ON_DOCUMENTDB = 303
+
+// `none` turns off stemming and stop words. DocumentDB rejects it (code 303) and
+// builds only English text indexes, so there search stems, drops stop words and
+// matches any word of the query rather than all of them.
+export async function ensureProfileSearchIndex(db: Db): Promise<void> {
+  const profiles = db.collection('mockProfiles')
+  const keys = { profileId: 'text', displayName: 'text' } as const
+  const options = { name: 'mockProfiles_search_text' }
+  try {
+    await profiles.createIndex(keys, { ...options, default_language: 'none' })
+  } catch (err) {
+    if (!(err instanceof MongoServerError) || err.code !== UNSUPPORTED_ON_DOCUMENTDB) throw err
+    await profiles.createIndex(keys, options)
+  }
 }
 
 // Reconcile the requestLogs { ts: 1 } TTL index to `ttlSeconds`. MongoDB rejects

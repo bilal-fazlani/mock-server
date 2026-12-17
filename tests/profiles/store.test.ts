@@ -1,6 +1,6 @@
-import { Db, MongoClient } from 'mongodb'
+import { Db, MongoClient, MongoServerError } from 'mongodb'
 import { MongoMemoryServer } from 'mongodb-memory-server'
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appendDynamicHistory, getDynamicHistory } from '../../src/lib/dynamic/history-store'
 import {
   advanceScenarioProgress,
@@ -9,6 +9,7 @@ import {
   countProfiles,
   deleteProfile,
   ensureIndexes,
+  ensureProfileSearchIndex,
   getGlobalMockScenario,
   getProfile,
   getProfileKeyMapping,
@@ -727,5 +728,37 @@ describe('dynamicHistory index reconciliation on upgrade', () => {
     await ensureIndexes(upgradeDb)
     const names = (await upgradeDb.collection('dynamicHistory').indexes()).map((i) => i.name)
     expect(names.filter((n) => n === 'dynamicHistory_owner_endpoint_scenario_unique')).toHaveLength(1)
+  })
+})
+
+describe('profile search index on DocumentDB', () => {
+  const keys = { profileId: 'text', displayName: 'text' }
+  const fakeDb = (createIndex: ReturnType<typeof vi.fn>) =>
+    ({ collection: () => ({ createIndex }) }) as unknown as Db
+
+  it('builds the index without stemming or stop words where the server allows it', async () => {
+    const createIndex = vi.fn().mockResolvedValue('mockProfiles_search_text')
+    await ensureProfileSearchIndex(fakeDb(createIndex))
+    expect(createIndex.mock.calls).toEqual([
+      [keys, { name: 'mockProfiles_search_text', default_language: 'none' }],
+    ])
+  })
+
+  it('falls back to the default language when DocumentDB rejects default_language', async () => {
+    const createIndex = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new MongoServerError({ message: 'Field \'default_language\' is currently not supported', code: 303 }),
+      )
+      .mockResolvedValueOnce('mockProfiles_search_text')
+    await ensureProfileSearchIndex(fakeDb(createIndex))
+    expect(createIndex.mock.calls[1]).toEqual([keys, { name: 'mockProfiles_search_text' }])
+  })
+
+  it('fails on any other error instead of building an English index', async () => {
+    const conflict = new MongoServerError({ message: 'Index with name already exists', code: 85 })
+    const createIndex = vi.fn().mockRejectedValue(conflict)
+    await expect(ensureProfileSearchIndex(fakeDb(createIndex))).rejects.toBe(conflict)
+    expect(createIndex).toHaveBeenCalledTimes(1)
   })
 })
