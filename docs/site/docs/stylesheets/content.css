@@ -38,6 +38,7 @@
   font-family: var(--font-sans);
   font-size: 15px;
   line-height: 25px;
+  letter-spacing: 0;
   color: var(--ink);
 }
 
@@ -272,7 +273,7 @@
 
 .md-typeset table:not([class]) th {
   min-width: 0;
-  padding: 0 var(--space-4) 6px 0;
+  padding: 0 var(--space-2) 6px 0;
   font: 500 11px/12px var(--font-mono);
   color: var(--ink-muted);
   vertical-align: bottom;
@@ -280,7 +281,7 @@
 }
 
 .md-typeset table:not([class]) td {
-  padding: 7px var(--space-4) 6px 0;
+  padding: 7px var(--space-2) 6px 0;
   border-top: 0;
   border-bottom: 1px solid var(--rule);
 }
