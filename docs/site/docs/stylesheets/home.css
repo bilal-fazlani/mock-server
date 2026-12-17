@@ -1,0 +1,357 @@
+/* home page and not-found page */
+.ms-home {
+  color: var(--ink);
+  font: 15px/25px var(--font-sans);
+  padding-bottom: var(--space-8);
+}
+
+.ms-home *,
+.ms-home *::before,
+.ms-home *::after {
+  box-sizing: border-box;
+}
+
+.ms-home p {
+  margin: 0;
+}
+
+:where(.ms-home) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.ms-home code {
+  font: 0.9em var(--font-mono);
+  background: var(--chip);
+  border-radius: var(--radius-card);
+  padding: 1px 5px;
+}
+
+.ms-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* headings */
+.ms-display {
+  font: 600 38px/42px var(--font-mono);
+  letter-spacing: -0.05em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.ms-h1 {
+  font: 600 30px/34px var(--font-mono);
+  letter-spacing: -0.04em;
+  margin: 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-h2 {
+  font: 600 22px/28px var(--font-mono);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+/* command box */
+.ms-cmd {
+  display: inline-block;
+  font: 13px/1 var(--font-mono);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  padding: 12px 14px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.ms-cmd::before {
+  content: "$ ";
+  color: var(--ink-muted);
+}
+
+/* index card */
+.ms-index__title {
+  display: block;
+  font: 600 14px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
+  padding: 13px 14px 9px;
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-index__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 14px;
+  font: 13px/var(--line) var(--font-mono);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-index__row span {
+  color: var(--ink-muted);
+}
+
+.ms-index__text {
+  display: block;
+  padding: 10px 14px 14px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-muted);
+}
+
+.ms-hole {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--desk);
+  margin: var(--space-3) auto 0;
+}
+
+.ms-pile .ms-hole {
+  margin-bottom: 9px;
+}
+
+/* bands */
+.ms-band {
+  padding: var(--space-8) var(--space-6) 0;
+}
+
+.ms-band > p {
+  color: var(--ink-muted);
+  margin-top: var(--space-1);
+  max-width: 60ch;
+}
+
+/* hero */
+.ms-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 36px;
+  align-items: center;
+}
+
+.ms-hero .ms-lead {
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 26px;
+  color: var(--ink-muted);
+  max-width: 50ch;
+}
+
+.ms-hero .ms-cmd {
+  margin-top: 18px;
+}
+
+.ms-hero .ms-row {
+  margin-top: 14px;
+}
+
+.ms-pile {
+  position: relative;
+  padding-left: var(--space-3);
+}
+
+.ms-pile::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: var(--space-3);
+  top: 14px;
+  height: 70px;
+  background: var(--card);
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-card);
+}
+
+.ms-pile > * {
+  position: relative;
+}
+
+/* card rows */
+.ms-grid {
+  display: grid;
+  gap: var(--line) var(--space-4);
+  margin-top: 20px;
+  align-items: stretch;
+}
+
+.ms-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ms-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ms-grid .ms-tabbed > .ms-card {
+  flex: 1;
+}
+
+.ms-grid > a.ms-card {
+  display: block;
+}
+
+/* how it works */
+.ms-step {
+  padding: var(--space-3) 14px 14px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--ink-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ms-step pre,
+.ms-step .ms-who {
+  margin: 0;
+  font: 12px/var(--line) var(--font-mono);
+  color: var(--ink);
+  background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  overflow-x: auto;
+}
+
+.ms-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.ms-who i {
+  font-style: normal;
+  color: var(--red);
+}
+
+/* cabinet */
+.ms-cab {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  margin-top: 20px;
+  background: var(--steel-rail);
+  border-radius: var(--radius-cabinet);
+}
+
+.ms-home .ms-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px 17px;
+  background: var(--steel);
+  border-radius: var(--radius-drawer);
+  box-shadow: inset 0 2px 0 var(--steel-hi);
+  color: var(--ink);
+}
+
+.ms-holder {
+  position: relative;
+  display: block;
+  min-width: 0;
+  background: var(--card);
+  border: 1.5px solid var(--chrome);
+  border-radius: var(--radius-tab);
+  padding: 8px 10px 7px;
+}
+
+.ms-holder::before,
+.ms-holder::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--chrome);
+}
+
+.ms-holder::before {
+  left: -11px;
+}
+
+.ms-holder::after {
+  right: -11px;
+}
+
+.ms-holder b {
+  display: block;
+  font: 600 13.5px/1.25 var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ms-holder small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.ms-pull {
+  display: block;
+  align-self: center;
+  width: 56px;
+  height: 13px;
+}
+
+.ms-pull .a {
+  fill: var(--chrome);
+}
+
+.ms-pull .b {
+  fill: var(--chrome-shade);
+}
+
+/* not found */
+.ms-missing {
+  padding: var(--space-8) var(--space-6);
+}
+
+.ms-missing__card {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 16px 18px 14px;
+}
+
+.ms-missing__card p {
+  margin-top: var(--space-3);
+}
+
+.ms-missing__card a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* narrow screens */
+@media (max-width: 960px) {
+  .ms-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-cab,
+  .ms-grid--3,
+  .ms-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .ms-band,
+  .ms-missing {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .ms-cab,
+  .ms-grid--3,
+  .ms-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -87,7 +87,7 @@ python3 -m venv .venv && .venv/bin/pip install zensical
 .venv/bin/zensical serve
 ```
 
-Start with `docs/site/docs/index.md` for the mental model, or
+Start with `docs/site/docs/get-started/concepts.md` for the mental model, or
 `docs/site/docs/get-started/install.md` to install and run.
 
 The published site also serves the guide as markdown for programmatic consumers.

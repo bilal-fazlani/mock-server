@@ -20,8 +20,9 @@ repo_name = "bilal-fazlani/mock-server"
 strict = true
 
 nav = [
-  { "Overview" = "index.md" },
+  { "Home" = "index.md" },
   { "Get started" = [
+    { "Concepts" = "get-started/concepts.md" },
     { "Install & run" = "get-started/install.md" },
     { "Your first mock endpoint" = "get-started/first-mock.md" },
   ] },
@@ -125,8 +126,12 @@ full_output = "llms-full.txt"
 
 # Mirrors nav: a page missing here is silently left out of llms.txt.
 [project.plugins.llmstxt.sections]
-"Overview" = ["index.md"]
-"Get started" = ["get-started/install.md", "get-started/first-mock.md"]
+"Home" = ["index.md"]
+"Get started" = [
+  "get-started/concepts.md",
+  "get-started/install.md",
+  "get-started/first-mock.md",
+]
 "Building mocks" = [
   "building/endpoints.md",
   "building/profiles.md",

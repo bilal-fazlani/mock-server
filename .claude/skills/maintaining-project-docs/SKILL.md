@@ -67,9 +67,10 @@ confirm actual defaults, field names, error text, and edge cases. Then:
 - Update the **`README.md` feature list** when a headline capability lands. It is a
   separate surface and it goes stale silently — code-backed resolvers shipped a 285-line
   guide page and were never added to the README.
-- Update `docs/site/docs/index.md` when the mental model, the concepts table, or the
-  catalog-tree sketch changes. It is the page most readers see first and the easiest to
-  forget.
+- Update `docs/site/docs/get-started/concepts.md` when the mental model, the concepts
+  table, or the catalog-tree sketch changes. It is the first page of the guide and the
+  easiest to forget. The home page (`index.md` with `overrides/home.html`) builds its
+  cabinet drawers from `nav`, so a nav change needs no edit there.
 - Keep cross-links working in both directions: the new content should link to related
   pages, and related pages should link to it.
 

@@ -1,0 +1,101 @@
+{% extends "main.html" %}
+
+{% macro first_leaf(item, field) -%}
+  {%- if item.children -%}{{ first_leaf(item.children | first, field) }}{%- else -%}{{ item[field] }}{%- endif -%}
+{%- endmacro %}
+
+{% macro last_leaf(item) -%}
+  {%- if item.children -%}{{ last_leaf(item.children | last) }}{%- else -%}{{ item.title }}{%- endif -%}
+{%- endmacro %}
+
+{% macro pull() -%}
+  <svg class="ms-pull" viewBox="0 0 56 13" aria-hidden="true"><rect class="b" x="7" width="6" height="8" rx="1"/><rect class="b" x="43" width="6" height="8" rx="1"/><rect class="a" y="5" width="56" height="8" rx="4"/></svg>
+{%- endmacro %}
+
+{% macro drawer(href, name, range) -%}
+  <a class="ms-drawer" href="{{ href }}"><span class="ms-holder"><b>{{ name | e }}</b><small>{{ range | e }}</small></span>{{ pull() }}</a>
+{%- endmacro %}
+
+{% block container %}
+  <div class="md-content ms-home" data-md-component="content">
+    <a id="__skip" tabindex="-1"></a>
+
+    <section class="ms-band ms-hero">
+      <div>
+        <h1 class="ms-display">Mock an API by making a folder.</h1>
+        <p class="ms-lead">One directory per system, one per endpoint, one file per scenario. The server reads the catalog and serves it, with no request-handling code.</p>
+        <span class="ms-cmd">npx @bilal-fazlani/mock-server ./catalog</span>
+        <div class="ms-row">
+          <a class="ms-btn ms-btn--primary" href="{{ 'get-started/install/' | url }}">Get started</a>
+          <a class="ms-btn" href="{{ 'get-started/first-mock/' | url }}">Your first mock endpoint</a>
+        </div>
+      </div>
+      <div class="ms-pile">
+        <div class="ms-tabbed">
+          <span class="ms-tab">hello-system</span>
+          <div class="ms-card">
+            <span class="ms-index__title">hello_world</span>
+            <div class="ms-index__row"><b>default.json</b><span>200</span></div>
+            <div class="ms-index__row"><b>failure.json</b><span>500</span></div>
+            <div class="ms-index__row"><b>by-amount.mjs</b><span>resolver</span></div>
+            <span class="ms-hole"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ms-band">
+      <h2 class="ms-h2">How it works</h2>
+      <div class="ms-grid ms-grid--3">
+        <div class="ms-tabbed">
+          <span class="ms-tab">Make a folder</span>
+          <div class="ms-card ms-step">
+            <pre>catalog/
+└─ hello-system/
+   └─ hello_world/
+      ├─ _endpoint.json
+      └─ default.json</pre>
+            <span>The directory names are the system and the endpoint. Each JSON file is a scenario.</span>
+          </div>
+        </div>
+        <div class="ms-tabbed">
+          <span class="ms-tab">Run it</span>
+          <div class="ms-card ms-step">
+            <pre>$ npx @bilal-fazlani/mock-server \
+    ./catalog</pre>
+            <span>There is no database to set up. An in-memory MongoDB starts on its own, and each system is served on its own port.</span>
+          </div>
+        </div>
+        <div class="ms-tabbed">
+          <span class="ms-tab">Choose who gets what</span>
+          <div class="ms-card ms-step">
+            <div class="ms-who"><span>customer-123</span><i>default</i><span>customer-456</span><i>failure</i><span>customer-789</span><i>real</i></div>
+            <span>A profile stores which scenario each caller receives. <code>real</code> passes the call through to the live upstream.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ms-band">
+      <h2 class="ms-h2">The guide</h2>
+      <p>Six drawers. Each label names the first and last page inside.</p>
+      <nav class="ms-cab" aria-label="The guide">
+        {%- for section in nav.items if section.children %}
+          {{ drawer(first_leaf(section, "url") | url, section.title, first_leaf(section, "title") ~ " – " ~ last_leaf(section)) }}
+        {%- endfor %}
+        {{ drawer("llms.txt" | url, "For agents", "llms.txt – llms-full.txt") }}
+      </nav>
+    </section>
+
+    <section class="ms-band">
+      <h2 class="ms-h2">Drive it from anywhere</h2>
+      <p>Switch scenarios on a running server without touching the catalog.</p>
+      <div class="ms-grid ms-grid--4">
+        <a class="ms-card" href="{{ 'driving/ui/' | url }}"><span class="ms-index__title">The dashboard</span><span class="ms-index__text">Edit profiles and global picks in the browser.</span></a>
+        <a class="ms-card" href="{{ 'driving/api/' | url }}"><span class="ms-index__title">Runtime-control API</span><span class="ms-index__text">Switch scenarios from scripts and CI.</span></a>
+        <a class="ms-card" href="{{ 'driving/mcp/' | url }}"><span class="ms-index__title">MCP server</span><span class="ms-index__text">Let an AI agent drive the mocks.</span></a>
+        <a class="ms-card" href="{{ 'sdk/' | url }}"><span class="ms-index__title">Testing SDKs</span><span class="ms-index__text">Set scenarios from JUnit 5 and Spring Boot tests.</span></a>
+      </div>
+    </section>
+  </div>
+{% endblock %}
