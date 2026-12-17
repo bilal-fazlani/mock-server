@@ -84,6 +84,6 @@ describe('ProfileList', () => {
     ])
     expect(html).toContain('>Last used<')
     expect(html).toContain('title="2026-01-01 09:55 UTC">5m ago<')
-    expect(html).toContain('title="No requests in the request log">—<')
+    expect(html).toContain('title="Not used by a mocked request yet">—<')
   })
 })

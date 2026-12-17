@@ -142,7 +142,7 @@ export function ProfileList({
                   </td>
                   <td
                     className="border-b border-border px-4 py-3 whitespace-nowrap text-secondary-foreground"
-                    title={row.lastUsedAt ?? 'No requests in the request log'}
+                    title={row.lastUsedAt ?? 'Not used by a mocked request yet'}
                   >
                     {row.lastUsed ?? '—'}
                   </td>

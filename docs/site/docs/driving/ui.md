@@ -37,12 +37,14 @@ row shows:
 | Display name | `—` when the profile has none |
 | Modified | When the profile was last saved, in UTC |
 | Expiry | For a profile created through the API, when it [expires](../building/profiles.md#profile-expiry) ("Expires in 3h"). A profile created here never expires |
-| Last used | How long ago the server last logged a request for the profile ("5m ago"); hover for the exact UTC time |
+| Last used | How long ago a mocked request last used the profile ("5m ago"); hover for the UTC time |
 
-**Last used** is read from the [request log](request-logs.md#browsing-and-retention),
-so it only reaches back as far as the log's retention window (24 hours by
-default, set with `REQUEST_LOG_TTL_DURATION`). A profile with no request in
-that window shows `—`. Saving a profile doesn't count as using it.
+**Last used** is stored on the profile each time a mocked request uses it, at
+most once a minute, so it can read up to a minute earlier than the latest
+request. It doesn't come from the [request log](request-logs.md#browsing-and-retention),
+so it outlasts the log's retention window and survives clearing the log. A
+profile no mocked request has used shows `—`; so does a profile from an earlier
+release, until its next request. Saving a profile doesn't count as using it.
 
 A profile whose saved picks reference scenarios the catalog no longer declares
 is flagged with a "needs updating" badge, so catalog drift is visible from the
