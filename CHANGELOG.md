@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.4](https://github.com/bilal-fazlani/mock-server/compare/v0.22.3...v0.22.4) (2026-12-17)
+
+
+### Bug Fixes
+
+* **profiles:** use documentdb-compatible sequence updates ([8af9480](https://github.com/bilal-fazlani/mock-server/commit/8af948015ea33a1903a02ba13f23f49d06f5360a))
+
 ## [0.22.3](https://github.com/bilal-fazlani/mock-server/compare/v0.22.2...v0.22.3) (2026-12-17)
 
 
