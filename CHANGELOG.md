@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.3](https://github.com/bilal-fazlani/mock-server/compare/v0.22.2...v0.22.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* **profiles:** look up a mocked request's profile without a pipeline update ([5efa5f3](https://github.com/bilal-fazlani/mock-server/commit/5efa5f3e8013cb52fe76b12062726f5c8715734a))
+
 ## [0.22.2](https://github.com/bilal-fazlani/mock-server/compare/v0.22.1...v0.22.2) (2026-12-17)
 
 
