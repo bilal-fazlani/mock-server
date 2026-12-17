@@ -7,6 +7,7 @@ extra_css = [
   "stylesheets/navigation.css",
   "stylesheets/home.css",
 ]
+extra_javascript = ["javascripts/placeholders.js"]
 # Describes the product, not the guide: this is the blockquote at the top of
 # /llms.txt, so it is the first sentence a machine reader sees. Every page
 # overrides it with its own front-matter `description`, leaving 404.html as the

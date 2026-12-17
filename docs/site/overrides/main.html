@@ -1,1 +1,7 @@
 {% extends "base.html" %}
+{% block content %}
+  {%- if page and page.ancestors %}
+    <span class="ms-page-tab">{{ (page.ancestors | last).title }}</span>
+  {%- endif %}
+  {{ super() }}
+{% endblock %}
