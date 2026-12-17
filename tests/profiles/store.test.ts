@@ -12,6 +12,7 @@ import {
   ensureProfileSearchIndex,
   getGlobalMockScenario,
   getProfile,
+  getProfileForRequest,
   getProfileKeyMapping,
   getScenarioProgress,
   listGlobalMockScenarios,
@@ -188,24 +189,39 @@ describe('profile store', () => {
     })
   })
 
-  it('carries the latest request time of each listed profile, ignoring admin entries', async () => {
-    await db.collection('requestLogs').deleteMany({})
-    await upsertProfile(db, { profileId: 'used', endpointScenarios: {} })
-    await upsertProfile(db, { profileId: 'edited-only', endpointScenarios: {} })
-    await upsertProfile(db, { profileId: 'idle', endpointScenarios: {} })
-    const earlier = new Date('2026-03-01T10:00:00Z')
-    const latest = new Date('2026-03-01T11:00:00Z')
-    await db.collection('requestLogs').insertMany([
-      { logId: 'l1', ts: earlier, kind: 'request', profileId: 'used' },
-      { logId: 'l2', ts: latest, kind: 'request', profileId: 'used' },
-      { logId: 'l3', ts: new Date('2026-03-01T12:00:00Z'), kind: 'admin', profileId: 'used' },
-      { logId: 'l4', ts: latest, kind: 'admin', profileId: 'edited-only' },
-    ])
+  it('lists when a mocked request last used each profile, to the minute', async () => {
+    const saved = new Date('2026-03-01T09:00:00Z')
+    for (const profileId of ['used', 'edited-only', 'idle']) {
+      await upsertProfile(db, { profileId, endpointScenarios: {} }, { now: saved })
+    }
+    const at = (time: string) => new Date(`2026-03-01T${time}Z`)
+    await getProfileForRequest(db, 'used', at('10:00:00'))
+    await getProfileForRequest(db, 'used', at('10:00:59'))
+    const lastUsed = async () =>
+      Object.fromEntries(
+        (await listProfilesPage(db, { limit: 50, now: saved })).profiles.map((p) => [p.profileId, p.lastUsedAt]),
+      )
+    expect(await lastUsed()).toEqual({ used: at('10:00:00'), 'edited-only': undefined, idle: undefined })
 
-    const { profiles } = await listProfilesPage(db, { limit: 50 })
-    const lastUsed = Object.fromEntries(profiles.map((p) => [p.profileId, p.lastUsedAt]))
-    expect(lastUsed).toEqual({ used: latest, 'edited-only': undefined, idle: undefined })
-    expect('lastRequest' in profiles[0]).toBe(false)
+    await getProfileForRequest(db, 'used', at('10:01:30'))
+    await upsertProfile(db, { profileId: 'edited-only', displayName: 'Edited', endpointScenarios: {} }, { now: saved })
+    expect(await lastUsed()).toEqual({ used: at('10:01:30'), 'edited-only': undefined, idle: undefined })
+  })
+
+  it('keeps last used out of saves, their changes, the sort order and other reads', async () => {
+    const saved = new Date('2026-03-01T09:00:00Z')
+    await upsertProfile(db, { profileId: 'used', endpointScenarios: { a: 'default' } }, { now: saved })
+    await getProfileForRequest(db, 'used', new Date('2026-03-01T10:00:00Z'))
+
+    expect((await getProfile(db, 'used', saved))!.modifiedAt).toEqual(saved)
+    expect('lastUsedAt' in (await getProfile(db, 'used', saved))!).toBe(false)
+    expect('lastUsedAt' in (await listProfiles(db, 20, saved))[0]).toBe(false)
+    expect('lastUsedAt' in (await getProfileForRequest(db, 'used', saved))!).toBe(false)
+
+    const resave = await upsertProfile(db, { profileId: 'used', endpointScenarios: { a: 'default' } }, { now: saved })
+    expect(resave.changes).toEqual([])
+    const [listed] = (await listProfilesPage(db, { limit: 50, now: saved })).profiles
+    expect(listed.lastUsedAt).toEqual(new Date('2026-03-01T10:00:00Z'))
   })
 
   it('reports what an upsert changed', async () => {

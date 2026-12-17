@@ -296,6 +296,9 @@ function ttlMs(ttl: string): number {
   return seconds * 1000
 }
 
+// lastUsedAt is the home list's alone, so the API and MCP shapes stay as they were.
+const PROFILE_PROJECTION = { _id: 0, lastUsedAt: 0 }
+
 export async function getProfile(
   db: Db,
   profileId: string,
@@ -303,21 +306,35 @@ export async function getProfile(
 ): Promise<MockProfile | null> {
   return db
     .collection<MockProfile>('mockProfiles')
-    .findOne({ profileId, ...liveProfileFilter(now) }, { projection: { _id: 0 } })
+    .findOne({ profileId, ...liveProfileFilter(now) }, { projection: PROFILE_PROJECTION })
 }
 
-/** A mocked request's profile lookup: also slides the expiry on every request. */
+/** Last used is kept to the minute, so most requests leave the document unchanged. */
+const LAST_USED_RESOLUTION_MS = 60_000
+
+/**
+ * A mocked request's profile lookup: also slides the expiry and records when
+ * the profile was last used, in the same round trip, on every request.
+ */
 export async function getProfileForRequest(
   db: Db,
   profileId: string,
   now = new Date(),
 ): Promise<MockProfile | null> {
+  const recent = new Date(now.getTime() - LAST_USED_RESOLUTION_MS)
   return db
     .collection<MockProfile>('mockProfiles')
     .findOneAndUpdate(
       { profileId, ...liveProfileFilter(now) },
-      [{ $set: { expiresAt: slidExpiresAtExpr(now) } }],
-      { projection: { _id: 0 }, returnDocument: 'before' },
+      [
+        {
+          $set: {
+            expiresAt: slidExpiresAtExpr(now),
+            lastUsedAt: { $cond: [{ $gte: ['$lastUsedAt', recent] }, '$lastUsedAt', now] },
+          },
+        },
+      ],
+      { projection: PROFILE_PROJECTION, returnDocument: 'before' },
     )
 }
 
@@ -442,7 +459,7 @@ export async function upsertProfile(
 export async function listProfiles(db: Db, limit = 20, now = new Date()): Promise<MockProfile[]> {
   return db
     .collection<MockProfile>('mockProfiles')
-    .find(liveProfileFilter(now), { projection: { _id: 0 } })
+    .find(liveProfileFilter(now), { projection: PROFILE_PROJECTION })
     .sort({ modifiedAt: -1 })
     .limit(limit)
     .toArray()
@@ -458,8 +475,7 @@ export interface ProfilePageCursor {
  * Live profiles, most recently modified first, one page at a time, narrowed to
  * `query` when given. `profileId` breaks ties, so a bulk save — which gives every
  * profile in the batch the same `modifiedAt` — still pages without skipping or
- * repeating a row. Each profile carries its latest request-log timestamp, looked
- * up only for the rows on the page.
+ * repeating a row. Each profile carries when a mocked request last used it.
  */
 export async function listProfilesPage(
   db: Db,
@@ -467,32 +483,12 @@ export async function listProfilesPage(
 ): Promise<{ profiles: ProfileListEntry[]; next: ProfilePageCursor | null }> {
   const now = options.now ?? new Date()
   const found = await db
-    .collection<MockProfile>('mockProfiles')
-    .aggregate<MockProfile & { lastRequest: Array<{ ts: Date }> }>([
-      { $match: profileListFilter(now, options.query, options.after) },
-      { $sort: { modifiedAt: -1, profileId: 1 } },
-      { $limit: options.limit + 1 },
-      {
-        $lookup: {
-          from: 'requestLogs',
-          localField: 'profileId',
-          foreignField: 'profileId',
-          pipeline: [
-            { $match: { kind: 'request' } },
-            { $sort: { ts: -1 } },
-            { $limit: 1 },
-            { $project: { _id: 0, ts: 1 } },
-          ],
-          as: 'lastRequest',
-        },
-      },
-      { $project: { _id: 0 } },
-    ])
+    .collection<ProfileListEntry>('mockProfiles')
+    .find(profileListFilter(now, options.query, options.after), { projection: { _id: 0 } })
+    .sort({ modifiedAt: -1, profileId: 1 })
+    .limit(options.limit + 1)
     .toArray()
-  const profiles = found.slice(0, options.limit).map(({ lastRequest, ...profile }) => ({
-    ...profile,
-    ...(lastRequest[0] && { lastUsedAt: lastRequest[0].ts }),
-  }))
+  const profiles = found.slice(0, options.limit)
   const last = profiles[profiles.length - 1]
   const next =
     found.length > options.limit && last
@@ -511,7 +507,7 @@ export async function countProfiles(
     .countDocuments(profileListFilter(options.now ?? new Date(), options.query))
 }
 
-/** A home-list profile, with when a request last used it if the request log still holds one. */
+/** A home-list profile, with when a mocked request last used it, to the minute. */
 export interface ProfileListEntry extends MockProfile {
   lastUsedAt?: Date
 }
