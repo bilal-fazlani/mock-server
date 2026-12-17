@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.5](https://github.com/bilal-fazlani/mock-server/compare/v0.16.4...v0.16.5) (2026-12-17)
+
+Backport from 0.22.1.
+
+### Bug Fixes
+
+* **ui:** build the profile search index on DocumentDB
+
 ## [0.16.4](https://github.com/bilal-fazlani/mock-server/compare/v0.16.3...v0.16.4) (2026-12-16)
 
 Backport from 0.22.0 for deployments that cannot use per-system ports.
