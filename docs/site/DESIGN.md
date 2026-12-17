@@ -1,0 +1,157 @@
+# Docs design system: the card catalog
+
+The guide looks like a library card catalog. The product calls its folder of mocks a catalog, so every page is an index card: typed in a typewriter face, ruled in pale blue, headed by a red rule and filed behind manila divider tabs. The home page keeps the cards in a steel cabinet. The dark scheme is the same card as microfiche.
+
+This file is not a page of the guide (it sits outside `docs/`). Read it before you add a page, an admonition, a component or a stylesheet rule. Values live in `docs/stylesheets/brand.css`; this file names tokens and never copies their values.
+
+## The four marks
+
+Every page carries all four. A page with none of them is off-brand.
+
+- **The index card.** Content sits on `--card`, outlined 1px in `--edge`, on a `--desk` background. No shadows, no gradients, no textures. There is no shadow token.
+- **The divider tab.** A `--manila` tab on a card's top-left corner names what the card is: its section, its admonition type, its direction. The corner under a tab is square.
+- **The red header rule.** A 2px `--red` line under a card's title. One per card. Only the page's `h1` and the filename of a titled code block get it; section headings never do.
+- **Ruled lines.** 1px `--rule` lines at the `--line` pitch separate rows and run under code.
+
+## Rules
+
+### Words
+
+- The wordmark is `mock-server/`: lowercase, trailing slash, mono 600. In running text write Mock Server.
+- Page titles and descriptions are short and plain. Use sentence case everywhere, including tabs and buttons. Tab labels for types and directions are lowercase: `note`, `tip`, `warning`, `info`, `← previous`, `next →`.
+- Use the product's terms: catalog, system, endpoint, scenario, fixture, resolver, profile. The sections of the home page are drawers.
+- Do not number pages, sections or drawers. There are no call numbers.
+- Play on the card metaphor only where it costs the reader nothing, as the not-found page does. Body text and reference tables never joke. No emoji.
+
+### Colour
+
+- Page background is `--desk`, cards are `--card`, text is `--ink`, secondary text is `--ink-muted`.
+- `--red` is the header rule, stamps and numbers in code. It is never a fill, never a button and never means error or warning.
+- `--link` is for links, JSON keys, the blue stamp and the focus ring. Underline links in running text.
+- `--manila` is for tabs and the highlight behind template placeholders. Text on every tab is `--tab-ink`.
+- Cabinet tokens (`--steel`, `--steel-hi`, `--steel-rail`, `--chrome`, `--chrome-shade`) belong to the home page cabinet. Use them nowhere else.
+- Never use a hex colour outside `brand.css`. See [Where things live](#where-things-live) for the three files that unavoidably hold light-theme values.
+
+### Dark scheme: microfiche
+
+- Tabs never invert: `--manila`, `--tab-tip`, `--tab-warn`, `--tab-info` and `--tab-ink` have one value in both schemes. `--red` only brightens.
+- Cards are film grey, not black, on a darker `--desk`, so a card still reads as a card.
+- Ruled lines dim instead of glowing, and `--edge` drops to slate so outlines do not shout.
+- Change a dark value only under `[data-md-color-scheme="slate"]` in `brand.css`. Never write a `slate` override in another stylesheet to recolour something; add or adjust a token.
+
+### Type
+
+- Headings, labels, tabs, buttons and code are `--font-mono` (IBM Plex Mono). Running text is `--font-sans` (IBM Plex Sans). Use no third family.
+- Running text is left alone: no colour, no mono, no letter-spacing. Character lives in the frame around the text. Mono headings keep their negative tracking.
+- Code sits on a 22px line height equal to `--line`, so each code line lies on a ruled line. Do not change one without the other.
+- `brand.css` imports IBM Plex Mono at weights 500 and 600 itself, because the theme's `font.code` setting loads only 400 and 700. Add a weight there before using one.
+
+### Shape and layout
+
+- Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the cabinet is rounder (`--radius-drawer`, `--radius-cabinet`).
+- Borders do all the separating. Pad a card with `--space-4`, separate blocks inside it with `--space-3`.
+- A card with a tab gets a square top-left corner, or top-right when the tab sits on the right.
+- Stamps are tilted. Nothing else is rotated.
+- Icons are the Lucide outline set the theme ships. Use arrows as text glyphs (← →). Draw no new pictorial icons; the only illustration is the logo mark.
+
+## Where things live
+
+All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by `extra_css` in `zensical.toml`. A later file may depend on an earlier one.
+
+| File | Owns |
+|---|---|
+| `extra.css` | One small table fix. Not a place for new work. |
+| `brand.css` | Every token for both schemes, the mapping of tokens onto the theme's `--md-*` variables, the font import, headings, the focus ring and the shared primitives (`.ms-card`, `.ms-tab`, `.ms-tabbed`, `.ms-btn`). **The only stylesheet that may contain a hex colour.** |
+| `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams. |
+| `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar and back-to-top. |
+| `home.css` | The home page (hero, bands, how it works, cabinet) and the not-found page. |
+
+To recolour or resize anything, change or add a token in `brand.css` and use it; do not type a value into another file.
+
+Hex values also appear, unavoidably, in files that cannot read CSS variables, all fixed to the light scheme: `docs/assets/mark-light.svg`, `mark-dark.svg` and `favicon.svg`, and `layouts/card-catalog.svg` and `layouts/card-catalog.yml` for the social card. When a light token changes, update those by hand.
+
+Templates are in `docs/site/overrides/` (`custom_dir`):
+
+| File | Owns |
+|---|---|
+| `main.html` | Adds the section tab above every page card, from the page's nav section. Extends the theme and calls `super()`. |
+| `home.html` | The home page, selected by `template: home.html` in the front matter of `docs/index.md`. |
+| `404.html` | The not-found page. Its wording is fixed. |
+| `partials/logo.html` | The inline mark and wordmark. It follows the scheme through tokens; the SVG files in `docs/assets/` are for places that cannot inline it. |
+| `partials/nav.html` | Header and drawer navigation without the bare site name. |
+| `partials/footer.html` | Previous and next cards, with the section name under each title. |
+
+Override a theme template only when CSS cannot do the job, and prefer a `{% block %}` that calls `super()` over copying a theme partial: copies drift when the theme is bumped. The theme's own templates are in `site-packages/zensical_ui/templates` of the docs virtualenv. The search dialog renders in a shadow root that page CSS cannot reach; only the `--md-*` variables mapped in `brand.css` style it.
+
+`docs/javascripts/placeholders.js` wraps template placeholders in code blocks (see below).
+
+## Writing a page
+
+### Admonitions
+
+Write `!!! note "Title"` with a short body of a few sentences; longer material belongs in the page. The tab shows the type as a lowercase word, in a colour, so colour is never the only signal. Four tabs exist, and each of the theme's admonition types maps onto one:
+
+| Tab | Colour token | Admonition types |
+|---|---|---|
+| `note` | `--manila` | `note` and any type not listed below |
+| `tip` | `--tab-tip` | `tip`, `hint`, `important`, `success`, `check`, `done` |
+| `warning` | `--tab-warn` | `warning`, `caution`, `attention`, `danger`, `error`, `failure`, `fail`, `missing`, `bug` |
+| `info` | `--tab-info` | `info`, `todo`, `question`, `help`, `faq` |
+
+So a tip admonition's tab is `--tab-tip`, set by the `::before` rule for tip-class admonitions in `content.css`, with the token's value in `brand.css`. To add a type, add it to the matching `:is(...)` list in `content.css`. Never colour a warning with `--red`.
+
+### Code blocks
+
+- Tag every fence with a language.
+- Give a block a filename with a title: ` ```json title="default.json" `. The filename is drawn on the red rule. A snippet with no title omits the header.
+- Long lines scroll sideways. Do not wrap code.
+- Any `{{...}}` in a code block is highlighted automatically as a template placeholder (manila behind `--tab-ink`) by `placeholders.js`, and copy still returns the original text. Do not mark it up by hand. Inline code is not highlighted.
+- In `json` blocks, keys are `--link`, numbers `--red`, strings and punctuation `--ink`.
+
+### Stamps
+
+A stamp is a tilted rubber-stamp label for a rule about a file or field. Write it as inline HTML with one lowercase word:
+
+```html
+<span class="ms-stamp">required</span>
+<span class="ms-stamp ms-stamp--blue">implicit</span>
+```
+
+To mark a file as required, use the red stamp: `<span class="ms-stamp">required</span>` next to the file's name. Use red for a rule the reader must follow and `ms-stamp--blue` for a fact about the system (`implicit`, `optional`, `default`). The text is uppercased by the stylesheet.
+
+Use at most two stamps on a page, and none where the sentence beside it already says the same. No page uses a stamp today; adding one is optional.
+
+### Tables, tabs and the rest
+
+- Tables are rows separated by rules: no zebra stripes, no vertical lines. Keep code in the first column on one line.
+- Content tabs (`=== "Label"`) draw as divider tabs; the selected one is manila.
+- Titles of pages are sentence case; the page's `description` front matter feeds the social card and `og:description`.
+
+## The home page
+
+The home page is `docs/index.md` rendered by `overrides/home.html`. The cabinet is built from `nav` in `zensical.toml`: one drawer per top-level section, labelled with the section name and the titles of its first and last page, and linking to the first page.
+
+- **Adding a page to a section, or a section to nav: no change to the home page.** The drawers, their links and their ranges follow `nav`.
+- **A section must have children** to get a drawer. A lone top-level page gets none.
+- The last drawer, **For agents** (`llms.txt – llms-full.txt`), is written by hand in `home.html`. It is not in `nav`.
+- The page's headline, the three how-it-works cards and the four drive-it cards are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
+- The cabinet appears once, on the home page. Three drawers per row, two on narrow screens.
+
+When you add a nav section, also add its folder to `[project.plugins.social.cards_layout_options.sections]` in `zensical.toml`, or its social cards show the raw folder name on the tab.
+
+## Social cards
+
+Every page's preview image is drawn by the `card-catalog` layout: `layouts/card-catalog.svg` is the static card (paper, ruled lines, red rule, tab, hole) and `layouts/card-catalog.yml` sets the text on it. It is always the light scheme.
+
+- The tab shows a lowercase, hyphenated section name taken from the page's first path segment through the `sections` map in `zensical.toml`; the home page shows `overview`.
+- Title and description truncate with an ellipsis after two lines; `og:description` keeps the full text.
+- The layout engine cannot do these, so do not try: letter-spacing (the title and wordmark run slightly wider than the design), a tab that hugs its label (it is a fixed width), reading the nav section from the page (hence the map), and templated layer size or offset.
+- Add no screenshots or other imagery.
+
+## Logo
+
+The mark is an index card with a manila tab, a red header rule and two ruled lines. Use `mark-light.svg` on light grounds, `mark-dark.svg` on dark ones and `favicon.svg` at 16 to 32px, all in `docs/assets/`. Do not recolour, outline or rotate it. In the header it is inlined by `partials/logo.html`, so it follows the scheme; set the wordmark at the mark's cap height with `--space-2` between them.
+
+## Before you commit a visual change
+
+From `docs/site`, run `uvx zensical build` (strict is on in `zensical.toml`) and `pipenv run pytest -q`. Open the built page in both schemes and at a phone width, since the dark scheme and the drawer are where the rules above get broken.

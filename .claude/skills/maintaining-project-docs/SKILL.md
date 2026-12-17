@@ -87,6 +87,9 @@ confirm actual defaults, field names, error text, and edge cases. Then:
   strict mode (`strict = true` in `zensical.toml`) validates them.
 - Second person, present tense, active voice. No "simply", no "just", no future tense for
   behavior that exists now.
+- **Anything visual** — admonition types, stamps, code-block titles, colours, stylesheets, the
+  home page cabinet — follows `docs/site/DESIGN.md`. Read it before touching a stylesheet or
+  template; it is not a page of the guide.
 
 ## Step 3 — Wire up navigation (the silent failure)
 
