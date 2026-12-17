@@ -1,4 +1,4 @@
-import { Db, MongoClient, MongoServerError } from 'mongodb'
+import { type CommandStartedEvent, Db, MongoClient, MongoServerError } from 'mongodb'
 import { MongoMemoryServer } from 'mongodb-memory-server'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appendDynamicHistory, getDynamicHistory } from '../../src/lib/dynamic/history-store'
@@ -31,7 +31,7 @@ let db: Db
 
 beforeAll(async () => {
   mongod = await MongoMemoryServer.create()
-  client = new MongoClient(mongod.getUri())
+  client = new MongoClient(mongod.getUri(), { monitorCommands: true })
   await client.connect()
   db = client.db('test')
   await ensureIndexes(db)
@@ -540,6 +540,40 @@ describe('scenario progress store', () => {
       Array.from({ length: 10 }, () => advanceScenarioProgress(db, 'c1', 'assess', STEPS)),
     )
     expect([...results].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
+  })
+
+  it('uses object updates when concurrent calls start a reordered sequence', async () => {
+    const updates: unknown[] = []
+    function recordUpdate({ commandName, command }: CommandStartedEvent) {
+      if (commandName === 'findAndModify' && command.findAndModify === 'scenarioProgress') {
+        updates.push(command.update)
+      }
+      if (commandName === 'update' && command.update === 'scenarioProgress') {
+        for (const write of command.updates as { u: unknown }[]) updates.push(write.u)
+      }
+    }
+
+    client.on('commandStarted', recordUpdate)
+    try {
+      await advanceScenarioProgress(db, 'c1', 'assess', STEPS)
+      await advanceScenarioProgress(db, 'c1', 'assess', STEPS)
+      const [before] = await getScenarioProgress(db, 'c1')
+      const reordered = ['review_hold', 'timeout', 'default']
+      const results = await Promise.all(
+        Array.from({ length: 5 }, () => advanceScenarioProgress(db, 'c1', 'assess', reordered)),
+      )
+      expect(results.sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5])
+      expect(await getScenarioProgress(db, 'c1')).toEqual([
+        expect.objectContaining({ steps: reordered, served: 5, createdAt: before.createdAt }),
+      ])
+    } finally {
+      client.off('commandStarted', recordUpdate)
+    }
+
+    expect(updates.length).toBeGreaterThan(0)
+    expect(
+      updates.every((update) => update !== null && typeof update === 'object' && !Array.isArray(update)),
+    ).toBe(true)
   })
 
   it('lists progress for a profile without _id', async () => {

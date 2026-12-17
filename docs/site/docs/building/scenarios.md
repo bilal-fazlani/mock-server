@@ -108,6 +108,8 @@ shows up in the UI — is in [Code-backed scenario resolvers](dynamic.md).
 
 ## Scenario sequences
 
+A sequence works the same way with MongoDB or [Amazon DocumentDB](../get-started/install.md#trusting-a-databases-ca).
+
 A profile's pick for an endpoint doesn't have to be a single scenario — it can be
 an **ordered sequence** of scenarios served call-by-call. The first request that
 endpoint receives for that profile gets step 1, the second gets step 2, and once

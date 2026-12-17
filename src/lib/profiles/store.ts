@@ -615,8 +615,8 @@ export async function advanceScenarioProgress(
   try {
     return await advanceScenarioProgressOnce(db, profileId, endpointSlug, steps)
   } catch (err) {
-    // Two concurrent first calls can both take the upsert-insert path; the
-    // loser lands here and retries as a plain update against the winner's doc.
+    // If another caller has already started these steps, the unique index
+    // rejects our insert. Retry to advance the counter it started.
     if (!(err instanceof MongoServerError) || err.code !== 11000) throw err
     return advanceScenarioProgressOnce(db, profileId, endpointSlug, steps)
   }
@@ -629,28 +629,23 @@ async function advanceScenarioProgressOnce(
   steps: string[],
 ): Promise<number> {
   const now = new Date()
-  const doc = await db.collection<ScenarioProgress>('scenarioProgress').findOneAndUpdate(
-    { profileId, endpointName: endpointSlug },
-    [
-      {
-        $set: {
-          served: {
-            $cond: [
-              { $eq: ['$steps', { $literal: steps }] },
-              { $add: [{ $ifNull: ['$served', 0] }, 1] },
-              1,
-            ],
-          },
-          steps: { $literal: steps },
-          createdAt: { $ifNull: ['$createdAt', now] },
-          modifiedAt: now,
-        },
-      },
-    ],
-    { upsert: true, returnDocument: 'after' },
+  const progress = db.collection<ScenarioProgress>('scenarioProgress')
+  const key = { profileId, endpointName: endpointSlug }
+  const advanced = await progress.findOneAndUpdate(
+    { ...key, steps },
+    { $inc: { served: 1 }, $set: { modifiedAt: now } },
+    { returnDocument: 'after' },
   )
-  if (!doc) throw new Error('scenario progress upsert returned no document')
-  return doc.served
+  if (advanced) return advanced.served
+
+  // DocumentDB requires object updates. Only replace a different sequence so
+  // a concurrent caller cannot reset progress for steps that already started.
+  await progress.updateOne(
+    { ...key, steps: { $ne: steps } },
+    { $set: { steps, served: 1, modifiedAt: now }, $setOnInsert: { createdAt: now } },
+    { upsert: true },
+  )
+  return 1
 }
 
 export async function getScenarioProgress(db: Db, profileId: string): Promise<ScenarioProgress[]> {
