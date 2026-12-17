@@ -83,7 +83,7 @@ confirm actual defaults, field names, error text, and edge cases. Then:
   use `text` with trailing `#` comments.
 - `!!! note` / `!!! warning` admonitions for things that bite, sparingly.
 - Cross-links are relative `.md` paths (`building/fixtures.md#placeholders`), because
-  `--strict` validates them.
+  strict mode (`strict = true` in `zensical.toml`) validates them.
 - Second person, present tense, active voice. No "simply", no "just", no future tense for
   behavior that exists now.
 
@@ -92,7 +92,7 @@ confirm actual defaults, field names, error text, and edge cases. Then:
 **A new page must be added to the `nav` array in `docs/site/zensical.toml`.** This is the
 one mistake the build will not catch for you:
 
-- A broken internal link → `--strict` **fails the build**. Good.
+- A broken internal link → strict mode **fails the build**. Good.
 - A page missing from `nav` → the build reports **"No issues found"**. The page exists at
   its URL, is absent from the sidebar, and nothing tells you. Verified behavior.
 
@@ -108,18 +108,20 @@ is left out of both just as silently.
 From `docs/site/`:
 
 ```bash
-uvx zensical==0.1.7 build -f zensical.toml --clean --strict
+uvx zensical==0.1.7 build -f zensical.toml --clean
 ```
 
-Must print `No issues found`. Takes ~1.5s. The version is pinned to match `Pipfile` —
+Must print `No issues found`. Takes a few seconds (the social cards are most of it). The version is pinned to match `Pipfile` —
 Zensical is beta and unpinned builds may behave differently. (If a `.venv` exists,
 `.venv/bin/zensical build …` works too; `uvx` needs no setup and is the reliable default.)
 
 Then re-read your own diff as a stranger would. If a paragraph only makes sense to someone
 who saw the code change, rewrite it.
 
-Note that CI never builds the docs — `ci.yml` skips runs on docs-only changes. This local
-build is the *only* gate. A broken guide will merge clean.
+Note that CI never builds the docs — `ci.yml` skips runs on docs-only changes. The Netlify
+deploy does build them, and fails on any warning because `strict = true` is set in
+`zensical.toml`, but by then the change has merged: a broken guide merges clean and then
+stops deploying. This local build is the gate that catches it first.
 
 ## When to surface something
 

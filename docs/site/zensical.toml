@@ -10,6 +10,8 @@ site_description = "Mock upstream HTTP services with directories and JSON files 
 site_url = "https://mock-server.bilal-fazlani.com"
 repo_url = "https://github.com/bilal-fazlani/mock-server"
 repo_name = "bilal-fazlani/mock-server"
+# Netlify runs a plain `zensical build`: without this, a broken link deploys.
+strict = true
 
 nav = [
   { "Overview" = "index.md" },
@@ -57,6 +59,7 @@ features = [
   "content.code.select",          # line-selection button on code blocks
   "content.code.copy",            # copy button on code blocks
   "content.code.annotate",        # numbered annotations on code lines
+  "content.action.copy",          # copy-page-as-markdown button (needs llmstxt)
   "navigation.instant",           # SPA-style instant page loading (needs site_url)
   "navigation.instant.prefetch",  # prefetch links on hover
   "navigation.instant.progress",  # loading progress bar for slower loads
@@ -88,6 +91,8 @@ toggle.name = "Switch to dark mode"
 scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
+
+[project.plugins.social]
 
 [project.plugins.llmstxt]
 full_output = "llms-full.txt"
