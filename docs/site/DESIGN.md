@@ -10,7 +10,7 @@ Every page carries all four. A page with none of them is off-brand.
 
 - **The index card.** Content sits on `--card`, outlined 1px in `--edge`, on a `--desk` background. No shadows, no gradients, no textures. There is no shadow token.
 - **The divider tab.** A `--manila` tab on a card's top-left corner names what the card is: its section, its admonition type, its direction. The corner under a tab is square.
-- **The red header rule.** A 2px `--red` line under a card's title. One per card. Only the page's `h1` and the filename of a titled code block get it; section headings never do.
+- **The red header rule.** A 2px `--red` line under a card's title. One per card. On content cards only the page's `h1` and the filename of a titled code block get it; section headings never do. Navigation and the home page reuse it for the current sidebar item, the header and the home and not-found headings (`navigation.css`, `home.css`); do not add it elsewhere.
 - **Ruled lines.** 1px `--rule` lines at the `--line` pitch separate rows and run under code.
 
 ## Rules
@@ -43,7 +43,7 @@ Every page carries all four. A page with none of them is off-brand.
 
 - Headings, labels, tabs, buttons and code are `--font-mono` (IBM Plex Mono). Running text is `--font-sans` (IBM Plex Sans). Use no third family.
 - Running text is left alone: no colour, no mono, no letter-spacing. Character lives in the frame around the text. Mono headings keep their negative tracking.
-- Code sits on a 22px line height equal to `--line`, so each code line lies on a ruled line. Do not change one without the other.
+- Code lines lie on ruled lines: the code line height equals `--line`, and the `repeating-linear-gradient` on `.highlight pre > code` in `content.css` draws the rules at the same pitch with hard-coded lengths. Change `--line`, the code line height and that gradient together.
 - `brand.css` imports IBM Plex Mono at weights 500 and 600 itself, because the theme's `font.code` setting loads only 400 and 700. Add a weight there before using one.
 
 ### Shape and layout
@@ -131,13 +131,14 @@ Use at most two stamps on a page, and none where the sentence beside it already 
 
 The home page is `docs/index.md` rendered by `overrides/home.html`. The cabinet is built from `nav` in `zensical.toml`: one drawer per top-level section, labelled with the section name and the titles of its first and last page, and linking to the first page.
 
-- **Adding a page to a section, or a section to nav: no change to the home page.** The drawers, their links and their ranges follow `nav`.
+- **Adding a page to a section: no change to the home page.** The drawers, their links and their ranges follow `nav`.
+- **Adding or removing a top-level nav section: one edit in `home.html`.** The sentence above the cabinet ("Six drawers. Each label names the first and last page inside.") hard-codes the count, and the build will not catch a stale one. The drawers themselves follow `nav`; count the For agents drawer.
 - **A section must have children** to get a drawer. A lone top-level page gets none.
 - The last drawer, **For agents** (`llms.txt – llms-full.txt`), is written by hand in `home.html`. It is not in `nav`.
 - The page's headline, the three how-it-works cards and the four drive-it cards are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
-- The cabinet appears once, on the home page. Three drawers per row, two on narrow screens.
+- The cabinet appears once, on the home page. Three drawers per row, two at 960px and below, one at 600px and below (`home.css`).
 
-When you add a nav section, also add its folder to `[project.plugins.social.cards_layout_options.sections]` in `zensical.toml`, or its social cards show the raw folder name on the tab.
+When you add a nav section, also add its folder to `[project.plugins.social.cards_layout_options.sections]` in `zensical.toml`, or its social cards show the raw folder name on the tab. Add the section to `[project.plugins.llmstxt.sections]` too, or its pages are missing from `llms.txt`.
 
 ## Social cards
 
