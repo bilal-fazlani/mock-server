@@ -108,6 +108,17 @@ toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
 
 [project.plugins.social]
+# layouts/card-catalog.yml: every preview image is an index card.
+cards_layout = "card-catalog"
+
+# The folder name on each card's tab: a page's first path segment, mapped to
+# its nav section. A folder missing here shows under its own name.
+[project.plugins.social.cards_layout_options.sections]
+"get-started" = "get-started"
+"building" = "building-mocks"
+"driving" = "driving-mocks"
+"sdk" = "testing-sdks"
+"reference" = "reference"
 
 [project.plugins.llmstxt]
 full_output = "llms-full.txt"

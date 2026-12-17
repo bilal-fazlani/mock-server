@@ -1,0 +1,105 @@
+# The social preview image for every page, drawn as one index card from the
+# SocialCard component of the card catalog design. Always the light theme: a
+# layout cannot read the site's CSS variables, so the light token values are
+# typed in here.
+#
+# The card itself (paper, ruled lines, red rule, tab and punched hole) is the
+# static drawing in card-catalog.svg; the layers below set the text on it.
+
+definitions:
+  - &section >-
+    {%- set folder = page.url.split("/") | first -%}
+    {%- if page.is_homepage or not folder -%}
+      overview
+    {%- else -%}
+      {{ layout.sections.get(folder, folder) }}
+    {%- endif -%}
+
+  - &page_title >-
+    {{ page.meta.get("title", page.title) }}
+
+  - &page_description >-
+    {{ page.meta.get("description", config.site_description) | x }}
+
+  - &page_title_with_site_name >-
+    {%- if not page.is_homepage -%}
+      {{ page.meta.get("title", page.title) }} - {{ config.site_name }}
+    {%- else -%}
+      {{ config.site_name }}
+    {%- endif -%}
+
+  - &host >-
+    {{ config.site_url.split("//") | last | trim("/") }}
+
+tags:
+  og:type: website
+  og:title: *page_title_with_site_name
+  og:description: *page_description
+  og:image: "{{ image.url }}"
+  og:image:type: "{{ image.type }}"
+  og:image:width: "{{ image.width }}"
+  og:image:height: "{{ image.height }}"
+  og:url: "{{ page.canonical_url }}"
+  twitter:card: summary_large_image
+  twitter:title: *page_title_with_site_name
+  twitter:description: *page_description
+  twitter:image: "{{ image.url }}"
+
+size: { width: 1200, height: 630 }
+# A text layer's font size is its height / ((lines - 1) * line.height + 1.3):
+# the first line takes IBM Plex's full ascent + descent (1.3em) whatever
+# line.height says. Heights below are worked back from the px sizes in Mock.
+layers:
+  - background:
+      image: layouts/card-catalog.svg
+
+  # Tab label. The tab is a fixed width, sized for the longest section name;
+  # a longer one shrinks rather than spilling out of it.
+  - size: { width: 206, height: 31 }
+    offset: { x: 102, y: 13 }
+    typography:
+      content: *section
+      align: center
+      overflow: shrink
+      color: "#1c2230"
+      line: { amount: 1, height: 1 }
+      font: { family: IBM Plex Mono, style: Medium }
+
+  - size: { width: 54, height: 54 }
+    offset: { x: 78, y: 122 }
+    background:
+      image: docs/assets/mark-light.svg
+
+  - size: { width: 400, height: 49 }
+    offset: { x: 150, y: 124 }
+    typography:
+      content: mock-server/
+      color: "#1c2230"
+      line: { amount: 1, height: 1 }
+      font: { family: IBM Plex Mono, style: SemiBold }
+
+  - size: { width: 1044, height: 170 }
+    offset: { x: 78, y: 278 }
+    typography:
+      content: *page_title
+      overflow: truncate
+      color: "#1c2230"
+      line: { amount: 2, height: 1.06 }
+      font: { family: IBM Plex Mono, style: SemiBold }
+
+  - size: { width: 1044, height: 83 }
+    offset: { x: 78, y: 452 }
+    typography:
+      content: *page_description
+      overflow: truncate
+      color: "#4d586b"
+      line: { amount: 2, height: 1.3 }
+      font: { family: IBM Plex Sans, style: Regular }
+
+  - size: { width: 480, height: 31 }
+    offset: { x: 78, y: 558 }
+    typography:
+      content: *host
+      color: "#4d586b"
+      line: { amount: 1, height: 1 }
+      font: { family: IBM Plex Mono, style: Regular }
