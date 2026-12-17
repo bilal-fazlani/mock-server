@@ -1,0 +1,237 @@
+/* The theme's font setting loads the mono face at 400 and 700 only; labels use 500 and headings 600. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&display=fallback");
+
+:root {
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --line: 22px;
+  --space-6: 28px;
+  --space-8: 40px;
+  --radius-card: 3px;
+  --radius-tab: 4px;
+  --radius-drawer: 5px;
+  --radius-cabinet: 9px;
+}
+
+[data-md-color-scheme="default"] {
+  --desk: #e8edf3;
+  --card: #fdfcf8;
+  --chip: #eef3fa;
+  --ink: #1c2230;
+  --ink-muted: #4d586b;
+  --edge: #1c2230;
+  --rule: #b9d2ee;
+  --red: #d0342a;
+  --link: #1f4fa3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --steel: #cfd9e5;
+  --steel-hi: #e9eff6;
+  --steel-rail: #a9b8ca;
+  --chrome: #55667c;
+  --chrome-shade: #3d4b5d;
+}
+
+[data-md-color-scheme="slate"] {
+  --desk: #0b1017;
+  --card: #141b26;
+  --chip: #1e2938;
+  --ink: #e4eaf3;
+  --ink-muted: #97a5ba;
+  --edge: #5b6f8f;
+  --rule: #253a5c;
+  --red: #ff7163;
+  --link: #8fb9f3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --steel: #1b2535;
+  --steel-hi: #2a3a52;
+  --steel-rail: #0e141d;
+  --chrome: #8fa1ba;
+  --chrome-shade: #62738c;
+}
+
+/* tokens onto the theme's variables */
+[data-md-color-scheme="default"],
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--link);
+  --md-primary-fg-color--light: var(--link);
+  --md-primary-fg-color--dark: var(--link);
+  --md-primary-bg-color: var(--card);
+  --md-primary-bg-color--light: var(--ink-muted);
+  --md-accent-fg-color: var(--link);
+  --md-accent-fg-color--transparent: color-mix(in srgb, var(--link) 10%, transparent);
+  --md-accent-bg-color: var(--card);
+  --md-accent-bg-color--light: var(--ink-muted);
+
+  --md-default-fg-color: var(--ink);
+  --md-default-fg-color--light: var(--ink-muted);
+  --md-default-fg-color--lighter: color-mix(in srgb, var(--ink-muted) 60%, transparent);
+  --md-default-fg-color--lightest: var(--rule);
+  --md-default-bg-color: var(--desk);
+  --md-default-bg-color--light: color-mix(in srgb, var(--desk) 70%, transparent);
+  --md-default-bg-color--lighter: color-mix(in srgb, var(--desk) 30%, transparent);
+  --md-default-bg-color--lightest: color-mix(in srgb, var(--desk) 12%, transparent);
+
+  --md-typeset-color: var(--ink);
+  --md-typeset-a-color: var(--link);
+  --md-typeset-table-color: var(--rule);
+  --md-typeset-table-color--light: color-mix(in srgb, var(--rule) 25%, transparent);
+
+  --md-code-fg-color: var(--ink);
+  --md-code-bg-color: var(--chip);
+  --md-code-bg-color--light: color-mix(in srgb, var(--chip) 70%, transparent);
+  --md-code-bg-color--lighter: color-mix(in srgb, var(--chip) 30%, transparent);
+  --md-code-hl-number-color: var(--red);
+  --md-code-hl-name-color: var(--ink);
+
+  --md-admonition-fg-color: var(--ink);
+  --md-admonition-bg-color: var(--card);
+
+  --md-footer-fg-color: var(--ink);
+  --md-footer-fg-color--light: var(--ink-muted);
+  --md-footer-fg-color--lighter: var(--ink-muted);
+  --md-footer-bg-color: var(--card);
+  --md-footer-bg-color--dark: var(--card);
+
+  --md-shadow-z1: none;
+  --md-shadow-z2: none;
+  --md-shadow-z3: none;
+}
+
+.md-header {
+  color: var(--ink);
+  background-color: var(--card);
+  border-bottom: 1px solid var(--edge);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.md-header--shadow {
+  box-shadow: none;
+}
+
+[data-md-color-scheme="slate"] .md-logo img {
+  content: url("../assets/mark-dark.svg");
+}
+
+/* headings */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.md-typeset h1 {
+  font-size: 30px;
+  line-height: 34px;
+  letter-spacing: -0.04em;
+}
+
+.md-typeset h2 {
+  font-size: 22px;
+  line-height: 28px;
+  letter-spacing: -0.04em;
+}
+
+.md-typeset h3 {
+  font-size: 17px;
+  line-height: 24px;
+  letter-spacing: -0.03em;
+}
+
+/* focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+label:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+/* card */
+.ms-card {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+}
+
+/* divider tab */
+.ms-tab {
+  display: inline-block;
+  background: var(--manila);
+  color: var(--tab-ink);
+  font: 500 11px/1 var(--font-mono);
+  padding: 6px 9px 5px;
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+}
+
+.ms-tab--tip {
+  background: var(--tab-tip);
+}
+
+.ms-tab--warn {
+  background: var(--tab-warn);
+}
+
+.ms-tab--info {
+  background: var(--tab-info);
+}
+
+/* tabbed wrapper */
+.ms-tabbed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.ms-tabbed > .ms-card {
+  width: 100%;
+  border-top-left-radius: 0;
+}
+
+.ms-tabbed--right {
+  align-items: flex-end;
+}
+
+.ms-tabbed--right > .ms-card {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: 0;
+}
+
+/* button */
+.md-typeset .ms-btn,
+.ms-btn {
+  display: inline-block;
+  font: 500 13px/1 var(--font-mono);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  padding: 11px 15px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.md-typeset .ms-btn--primary,
+.ms-btn--primary {
+  background: var(--ink);
+  color: var(--desk);
+  border-color: var(--ink);
+}
