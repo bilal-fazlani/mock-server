@@ -8,15 +8,9 @@
   # `zensical` needs no `pipenv run` prefix — a console script carries a shebang
   # pointing into the virtualenv.
   #
-  # `python build_llms.py` gets no such treatment: bare `python` resolves to the
-  # system interpreter, which cannot see the virtualenv's site-packages. Without
-  # `pipenv run` the build dies on `ModuleNotFoundError: No module named 'yaml'`
-  # after Zensical has already reported success.
-  #
-  # build_llms.py writes /llms.txt and the raw per-page markdown into the same
-  # output directory, after Zensical has produced the HTML. It runs second
-  # because Zensical renders any .md left in docs/ rather than copying it.
-  command = "zensical build && pipenv run python build_llms.py"
+  # The llmstxt plugin (zensical.toml) writes /llms.txt, /llms-full.txt and a
+  # markdown copy of every page alongside the HTML.
+  command = "zensical build"
   # Relative to `base`: Zensical writes its static output to docs/site/site.
   publish = "site"
   # Skip the build unless something under docs/site/ actually changed, so
@@ -38,9 +32,9 @@
   # Pin the interpreter so builds are reproducible (Pipfile requires the same).
   PYTHON_VERSION = "3.14"
 
-# The machine-readable routes written by build_llms.py. RFC 7763 registers
+# The per-page markdown written by the llmstxt plugin. RFC 7763 registers
 # text/markdown; RFC 7764's `variant` parameter is deliberately omitted, since
-# the content is CommonMark plus Zensical admonitions rather than a registered
+# the content is CommonMark plus GitHub-style alerts rather than a registered
 # variant. No browser renders text/markdown inline, so these URLs download
 # instead of displaying — correct for the payload, if inconvenient to spot-check
 # by hand.
@@ -53,5 +47,10 @@
 # the llmstxt.org convention (and robots.txt before it).
 [[headers]]
   for = "/llms.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+
+[[headers]]
+  for = "/llms-full.txt"
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"

@@ -105,20 +105,23 @@ reported at startup.
 
 ## Reading these docs as a machine
 
-Every page here is also served as raw markdown, at the same path with a `.md`
-suffix — `/sdk/junit.md` alongside `/sdk/junit/`. Links between pages are
-preserved, so you can crawl the whole guide as markdown without touching the
-HTML.
+Every page here is also served as markdown, as `index.md` inside the page's own
+URL — `/sdk/junit/index.md` alongside `/sdk/junit/`. Links between pages are
+absolute URLs to those markdown copies, so you can crawl the whole guide as
+markdown without touching the HTML.
 
-[`/llms.txt`](https://mock-server.bilal-fazlani.com/llms.txt) indexes every page
-with a one-line description, following the
-[llms.txt convention](https://llmstxt.org). Point a coding agent at it and it
-fetches only the pages it needs:
+[`/llms.txt`](https://mock-server.bilal-fazlani.com/llms.txt) indexes every page,
+grouped by section, following the [llms.txt convention](https://llmstxt.org).
+Point a coding agent at it and it fetches only the pages it needs:
 
 ```bash
 curl https://mock-server.bilal-fazlani.com/llms.txt
-curl https://mock-server.bilal-fazlani.com/building/templating.md
+curl https://mock-server.bilal-fazlani.com/building/templating/index.md
 ```
+
+To load the whole guide in one request, fetch
+[`/llms-full.txt`](https://mock-server.bilal-fazlani.com/llms-full.txt): every
+page's markdown concatenated in reading order.
 
 ## Where to go next
 

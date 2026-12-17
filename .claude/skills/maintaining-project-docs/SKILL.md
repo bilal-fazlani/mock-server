@@ -99,16 +99,20 @@ one mistake the build will not catch for you:
 So after adding a page, confirm it by eye in the `nav` block. Nav labels are reader-facing
 prose ("Code-backed resolvers"), not filenames.
 
+**Add it to `[project.plugins.llmstxt.sections]` too**, in the same position as in `nav`.
+That list decides what `/llms.txt` and `/llms-full.txt` contain, and a page missing from it
+is left out of both just as silently.
+
 ## Step 4 — Verify
 
 From `docs/site/`:
 
 ```bash
-uvx zensical==0.0.52 build -f zensical.toml --clean --strict
+uvx zensical==0.1.7 build -f zensical.toml --clean --strict
 ```
 
 Must print `No issues found`. Takes ~1.5s. The version is pinned to match `Pipfile` —
-Zensical is alpha and unpinned builds may behave differently. (If a `.venv` exists,
+Zensical is beta and unpinned builds may behave differently. (If a `.venv` exists,
 `.venv/bin/zensical build …` works too; `uvx` needs no setup and is the reliable default.)
 
 Then re-read your own diff as a stranger would. If a paragraph only makes sense to someone

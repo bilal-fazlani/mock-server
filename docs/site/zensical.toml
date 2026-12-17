@@ -88,3 +88,41 @@ toggle.name = "Switch to dark mode"
 scheme = "slate"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to light mode"
+
+[project.plugins.llmstxt]
+full_output = "llms-full.txt"
+
+# Mirrors nav: a page missing here is silently left out of llms.txt.
+[project.plugins.llmstxt.sections]
+"Overview" = ["index.md"]
+"Get started" = ["get-started/install.md", "get-started/first-mock.md"]
+"Building mocks" = [
+  "building/endpoints.md",
+  "building/profiles.md",
+  "building/scenarios.md",
+  "building/dynamic.md",
+  "building/fixtures.md",
+  "building/templating.md",
+  "building/schemas.md",
+  "building/validate.md",
+]
+"Driving mocks" = [
+  "driving/ui.md",
+  "driving/api.md",
+  "driving/mcp.md",
+  "driving/dev-and-ci.md",
+  "driving/request-logs.md",
+  "driving/console-logs.md",
+]
+"Testing SDKs" = [
+  "sdk/index.md",
+  "sdk/java-quickstart.md",
+  "sdk/junit.md",
+  "sdk/spring-boot.md",
+  "sdk/testcontainers-client.md",
+]
+"Reference" = [
+  "reference/configuration.md",
+  "reference/request-lifecycle.md",
+  "reference/gotchas.md",
+]

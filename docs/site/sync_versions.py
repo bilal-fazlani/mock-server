@@ -6,11 +6,9 @@ existed, all fifteen were hand-typed prose that nothing kept current. They were
 two releases behind on the day this was written.
 
 Rewriting the markdown in place, rather than substituting at build time, is what
-keeps `zensical serve`, the pages as browsed on GitHub, and the raw `.md` routes
-build_llms.py serves all saying the same thing, and makes each bump a diff
-somebody can read. Zensical has no plugin or hook system either way (see
-build_llms.py), so a script is the only option; this one just runs before the
-build instead of after it.
+keeps `zensical serve`, the pages as browsed on GitHub, and the `.md` routes
+the llmstxt plugin publishes all saying the same thing, and makes each bump a
+diff somebody can read.
 
 **Every rule below is anchored on meaning, never on a bare version shape.** A
 coordinate is recognised by its groupId, an image tag by the call that takes it.
