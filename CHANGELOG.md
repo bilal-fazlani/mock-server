@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.16.6](https://github.com/bilal-fazlani/mock-server/compare/v0.16.5...v0.16.6) (2026-12-17)
+
+Backport from 0.22.2.
+
+### Bug Fixes
+
+* **ui:** load the profile list on DocumentDB
+
 ## [0.16.5](https://github.com/bilal-fazlani/mock-server/compare/v0.16.4...v0.16.5) (2026-12-17)
 
 Backport from 0.22.1.
