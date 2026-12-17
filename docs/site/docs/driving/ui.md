@@ -64,6 +64,13 @@ the page to jump to it, and Escape to clear it. A profile matches when either:
   `customer-102`, because hyphens and other punctuation split an ID into words.
   Part of a word doesn't match: `gol` finds nothing.
 
+!!! note "On Amazon DocumentDB, word matches are looser"
+    DocumentDB builds only English text indexes, so the second rule changes there:
+    a profile matches when **any** word you typed is a word of its display name
+    or ID (`silver tier` also finds "Gold tier"). Words are matched by stem, so
+    `tier` finds "Bronze tiers", and common English words such as `the` find
+    nothing. Profile ID prefixes match as above.
+
 Matches stay in newest-modified order and load 50 at a time like the full
 list, and a line beside the box counts them ("3 of 214 profiles match"). The
 search is part of the URL (`/?q=gold`), so a filtered list can be bookmarked
