@@ -251,7 +251,7 @@
     border-bottom: 1px solid var(--rule);
   }
 
-  .md-nav--primary .md-nav__list .md-nav__item:last-child > a.md-nav__link,
+  .md-nav--primary .md-nav__list .md-nav__item:last-child > a.md-nav__link:not(.md-nav__link--active),
   .md-nav--primary > .md-nav__list > .md-nav__item:not(.md-nav__item--section) > .md-nav__link {
     border-bottom: 0;
   }
