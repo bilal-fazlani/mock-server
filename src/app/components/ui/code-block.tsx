@@ -25,10 +25,11 @@ function CodeBlockHead({ name, children }: { name: string; children?: React.Reac
   )
 }
 
-async function copyText(value: string) {
+async function copyText(value: string): Promise<boolean> {
   try {
     if (!navigator.clipboard?.writeText) throw new Error("Clipboard API unavailable")
     await navigator.clipboard.writeText(value)
+    return true
   } catch {
     const textarea = document.createElement("textarea")
     textarea.value = value
@@ -37,13 +38,19 @@ async function copyText(value: string) {
     textarea.style.opacity = "0"
     document.body.append(textarea)
     textarea.select()
-    document.execCommand("copy")
+    const copied = document.execCommand("copy")
     textarea.remove()
+    return copied
   }
 }
 
 function CopyCodeButton({ code, name }: { code: string; name: string }) {
   const [copied, setCopied] = React.useState(false)
+  React.useEffect(() => {
+    if (!copied) return
+    const timer = setTimeout(() => setCopied(false), 1500)
+    return () => clearTimeout(timer)
+  }, [copied])
   return (
     <Button
       type="button"
@@ -51,10 +58,9 @@ function CopyCodeButton({ code, name }: { code: string; name: string }) {
       size="icon-sm"
       aria-label={copied ? `Copied ${name}` : `Copy ${name}`}
       title={copied ? "Copied" : "Copy"}
-      className="-my-[6px] -mr-2 ml-auto"
+      className="-mt-[6px] -mr-2 -mb-[5px] ml-auto"
       onClick={async () => {
-        await copyText(code)
-        setCopied(true)
+        if (await copyText(code)) setCopied(true)
       }}
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
