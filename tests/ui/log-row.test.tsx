@@ -377,8 +377,9 @@ describe('LogRow', () => {
       />,
     )
     expect(html).toContain('>changed<')
-    expect(html).toMatch(/<span class="text-ink-muted">None<\/span>/)
-    expect(html).toMatch(/<span class="text-ink-muted">Not picked<\/span>/)
+    expect(html).toContain('>None</span>')
+    expect(html).toContain('>Not picked</span>')
+    expect(html).not.toMatch(/data-was="true"[^>]*>(?:(?!data-slot).)*(None|Not picked)</)
     expect(html).toMatch(/data-tone="live" data-picked="true"[^>]*><svg[^>]*lucide-globe[^>]*>.*?<\/svg><span[^>]*>Passthrough</)
     expect(html).toMatch(/data-tone="changed" data-was="true"[^>]*><svg[^>]*lucide-file-code[^>]*>.*?<\/svg><span[^>]*>dynamic</)
   })
@@ -666,6 +667,34 @@ describe('LogRow', () => {
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
     expect(html).not.toContain('>Request<')
     expect(html).toContain('>Response · 12 ms<')
+  })
+
+  it('draws a logged body as written, never marking {{…}} as a placeholder', () => {
+    const full = entry({ request: { headers: {}, body: 'hello {{name}}', truncated: false } })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).toContain('hello {{name}}')
+    expect(html).not.toContain('data-placeholder')
+  })
+
+  it('keeps the icon of a Passthrough or resolver step in a sequence, beside its number', () => {
+    const seq = entry({
+      kind: 'admin',
+      method: undefined,
+      path: undefined,
+      outcome: undefined,
+      request: undefined,
+      response: undefined,
+      trace: {
+        adminAction: 'profile_saved',
+        profileChanges: [{ field: 'scenario', endpoint: 'hello_world', to: ['real', 'dynamic', 'failure'] }],
+      },
+    })
+    const html = renderToStaticMarkup(
+      <LogRow entry={seq} resolverScenarios={['hello-system/hello_world/dynamic']} defaultExpanded initialDetail={seq} />,
+    )
+    expect(html).toMatch(/>1<\/span><svg[^>]*lucide-globe/)
+    expect(html).toMatch(/>2<\/span><svg[^>]*lucide-file-code/)
+    expect(html).toMatch(/>3<\/span><span[^>]*>failure</)
   })
 
   it('flags truncated payloads', () => {

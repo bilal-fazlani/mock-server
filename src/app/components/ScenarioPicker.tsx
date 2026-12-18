@@ -63,7 +63,8 @@ export function ScenarioSlot({
 /**
  * A scenario shown, not offered: the picker's chip at 28px, not clickable. A
  * picked chip carries its state colour; one that was replaced is crossed out.
- * A sequence step shows its number in place of the hole.
+ * A sequence step shows its number in place of a fixture's hole, and beside
+ * a resolver's or Passthrough's icon.
  */
 export function ScenarioChip({
   kind,
@@ -91,13 +92,12 @@ export function ScenarioChip({
         picked && ['font-semibold text-tab-ink', choicePicked[tone]],
       )}
     >
-      {step !== undefined ? (
+      {step !== undefined && (
         <span className="-ml-0.5 grid size-[18px] flex-none place-content-center rounded-[50%] border border-solid border-current font-mono text-[10px] leading-none font-semibold">
           {step}
         </span>
-      ) : (
-        <ScenarioSlot kind={kind} picked={picked} small />
       )}
+      {(step === undefined || kind !== 'fixture') && <ScenarioSlot kind={kind} picked={picked} small />}
       <span className={cn('min-w-0 [overflow-wrap:anywhere]', was && 'line-through')}>{children}</span>
     </span>
   )

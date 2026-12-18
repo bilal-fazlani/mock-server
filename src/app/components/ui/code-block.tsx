@@ -68,7 +68,14 @@ function CopyCodeButton({ code, name }: { code: string; name: string }) {
   )
 }
 
-function PlainCode({ code }: { code: string }) {
+function PlainCode({ code, placeholders }: { code: string; placeholders: boolean }) {
+  if (!placeholders) {
+    return (
+      <pre>
+        <code>{code}</code>
+      </pre>
+    )
+  }
   return (
     <pre>
       <code>
@@ -89,18 +96,21 @@ function PlainCode({ code }: { code: string }) {
 /**
  * Code typed on a ruled card. `html` is `highlight()`'s markup for `code`;
  * without it the code is shown plain. A block with a `fileName` has a header
- * with a copy button, which copies `code` as written.
+ * with a copy button, which copies `code` as written. `placeholders={false}`
+ * leaves `{{…}}` unmarked, for code that is not a template, such as a logged body.
  */
 function CodeBlock({
   code,
   html,
   fileName,
+  placeholders = true,
   className,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   code: string
   html?: string
   fileName?: string
+  placeholders?: boolean
 }) {
   return (
     <div data-slot="code-block" className={cn(codeBlockClass, className)} {...props}>
@@ -113,7 +123,7 @@ function CodeBlock({
         <div className={preClass} dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
         <div className={preClass}>
-          <PlainCode code={code} />
+          <PlainCode code={code} placeholders={placeholders} />
         </div>
       )}
     </div>

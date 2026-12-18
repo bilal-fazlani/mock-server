@@ -770,6 +770,7 @@ function PayloadBlock({
         <CodeBlock
           code={typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body, null, 2)}
           html={html}
+          placeholders={false}
         />
       ) : (
         <p className="m-0 font-sans text-small text-ink-muted">No body.</p>
