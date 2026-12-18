@@ -1,6 +1,6 @@
 'use client'
 
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
@@ -123,6 +123,7 @@ export function LogRow({
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded)
   const [sliding, setSliding] = useState<'out' | 'in' | null>(null)
+  const drawer = useRef<HTMLDivElement>(null)
   const [typed, setTyped] = useState(false)
   const toggle = () => {
     setSliding(expanded ? 'in' : 'out')
@@ -133,6 +134,19 @@ export function LogRow({
   const [detail, setDetail] = useState<LogEntryView | null>(initialDetail ?? null)
   const [bodyHtml, setBodyHtml] = useState<LogBodyHtml>(initialBodyHtml ?? {})
   const [detailError, setDetailError] = useState(false)
+
+  // Not onAnimationEnd: with no animation to run it never fires, and a closed entry would stay on the page.
+  useEffect(() => {
+    if (!sliding) return
+    let cancelled = false
+    const running = drawer.current?.getAnimations() ?? []
+    void Promise.allSettled(running.map((animation) => animation.finished)).then(() => {
+      if (!cancelled) setSliding(null)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [sliding])
 
   // Fetch the full entry (payloads) the first time the row opens.
   useEffect(() => {
@@ -337,6 +351,7 @@ export function LogRow({
         <tr data-slot="table-detail">
           <td colSpan={columns} className="border-b border-solid border-edge p-0">
             <div
+              ref={drawer}
               data-sliding={sliding ?? undefined}
               inert={!expanded}
               className={cn(
@@ -345,7 +360,6 @@ export function LogRow({
                 sliding === 'out' && 'animate-pull-out',
                 sliding === 'in' && 'animate-push-in',
               )}
-              onAnimationEnd={(e) => e.target === e.currentTarget && setSliding(null)}
             >
               <div
                 className={cn(
