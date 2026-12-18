@@ -16,6 +16,7 @@
   --radius-drawer: 5px;
   --radius-cabinet: 9px;
   --radius-window: 11px;
+  --ease-land: cubic-bezier(0.2, 0.8, 0.3, 1);
   --font-window: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   --window-close: #ff5f57;
   --window-minimise: #febc2e;

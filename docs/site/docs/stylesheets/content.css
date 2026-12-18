@@ -293,6 +293,7 @@
 
 /* content tabs */
 .md-typeset .tabbed-labels {
+  align-items: flex-end;
   gap: var(--space-1);
   box-shadow: none;
 }
@@ -335,6 +336,7 @@
 .md-typeset .tabbed-set > input:nth-child(8):checked ~ .tabbed-labels > :nth-child(8),
 .md-typeset .tabbed-set > input:nth-child(9):checked ~ .tabbed-labels > :nth-child(9),
 .md-typeset .tabbed-set > input:nth-child(10):checked ~ .tabbed-labels > :nth-child(10) {
+  padding-bottom: 9px;
   color: var(--tab-ink);
   background: var(--manila);
 }

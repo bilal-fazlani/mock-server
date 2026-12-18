@@ -12,8 +12,8 @@
   <svg class="ms-pull" viewBox="0 0 56 13" aria-hidden="true"><rect class="b" x="7" width="6" height="8" rx="1"/><rect class="b" x="43" width="6" height="8" rx="1"/><rect class="a" y="5" width="56" height="8" rx="4"/></svg>
 {%- endmacro %}
 
-{% macro drawer(href, name, range) -%}
-  <a class="ms-drawer" href="{{ href }}"><span class="ms-holder"><b>{{ name | e }}</b><small>{{ range | e }}</small></span>{{ pull() }}</a>
+{% macro drawer(href, name, range, filed) -%}
+  <a class="ms-slot" href="{{ href }}"><span class="ms-filed" aria-hidden="true">{% for title in filed %}<span>{{ title | e }}</span>{% endfor %}</span><span class="ms-drawer"><span class="ms-holder"><b>{{ name | e }}</b><small>{{ range | e }}</small></span>{{ pull() }}</span></a>
 {%- endmacro %}
 
 {% block container %}
@@ -31,13 +31,33 @@
         </div>
       </div>
       <div class="ms-pile">
-        <div class="ms-tabbed">
-          <span class="ms-tab">hello-system</span>
+        <div class="ms-pile__card" style="--at: 0">
+          <button type="button" class="ms-tab" aria-pressed="true">hello_world</button>
           <div class="ms-card">
-            <span class="ms-index__title">hello_world</span>
+            <span class="ms-index__title">hello-system/hello_world</span>
             <div class="ms-index__row"><b>default.json</b><span>200</span></div>
             <div class="ms-index__row"><b>failure.json</b><span>500</span></div>
             <div class="ms-index__row"><b>by-amount.mjs</b><span>resolver</span></div>
+            <span class="ms-hole"></span>
+          </div>
+        </div>
+        <div class="ms-pile__card" style="--at: 1">
+          <button type="button" class="ms-tab" aria-pressed="false">account_balance</button>
+          <div class="ms-card">
+            <span class="ms-index__title">hello-system/account_balance</span>
+            <div class="ms-index__row"><b>default.json</b><span>200</span></div>
+            <div class="ms-index__row"><b>pending.json</b><span>200</span></div>
+            <div class="ms-index__row"><b>dynamic.mjs</b><span>resolver</span></div>
+            <span class="ms-hole"></span>
+          </div>
+        </div>
+        <div class="ms-pile__card" style="--at: 2">
+          <button type="button" class="ms-tab" aria-pressed="false">create_order</button>
+          <div class="ms-card">
+            <span class="ms-index__title">hello-system/create_order</span>
+            <div class="ms-index__row"><b>default.json</b><span>201</span></div>
+            <div class="ms-index__row"><b>rejected.json</b><span>422</span></div>
+            <div class="ms-index__row"><b>timeout.json</b><span>504</span></div>
             <span class="ms-hole"></span>
           </div>
         </div>
@@ -81,9 +101,9 @@
       <p>Six drawers. Each label names the first and last page inside.</p>
       <nav class="ms-cab" aria-label="The guide">
         {%- for section in nav.items if section.children %}
-          {{ drawer(first_leaf(section, "url") | url, section.title, first_leaf(section, "title") ~ " – " ~ last_leaf(section)) }}
+          {{ drawer(first_leaf(section, "url") | url, section.title, first_leaf(section, "title") ~ " – " ~ last_leaf(section), section.children[1:3] | map(attribute="title")) }}
         {%- endfor %}
-        {{ drawer("llms.txt" | url, "For agents", "llms.txt – llms-full.txt") }}
+        {{ drawer("llms.txt" | url, "For agents", "llms.txt – llms-full.txt", ["llms.txt", "llms-full.txt"]) }}
       </nav>
     </section>
 

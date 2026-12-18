@@ -158,27 +158,6 @@
   margin-top: 14px;
 }
 
-.ms-pile {
-  position: relative;
-  padding-left: var(--space-3);
-}
-
-.ms-pile::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: var(--space-3);
-  top: 14px;
-  height: 70px;
-  background: var(--card);
-  border: 1px solid var(--ink-muted);
-  border-radius: var(--radius-card);
-}
-
-.ms-pile > * {
-  position: relative;
-}
-
 /* card rows */
 .ms-grid {
   display: grid;

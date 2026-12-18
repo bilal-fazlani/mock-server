@@ -1,0 +1,227 @@
+/* Motion. Every state is drawn with or without it: movement is only added inside no-preference. */
+
+/* drawers: the slot stays put, so a drawer sliding out never leaves the pointer */
+.ms-home .ms-slot {
+  position: relative;
+  z-index: 0;
+  display: block;
+  background: var(--chrome-shade);
+  border-radius: var(--radius-drawer);
+}
+
+.ms-home .ms-slot .ms-drawer {
+  position: relative;
+  height: 100%;
+  box-shadow: inset 0 2px 0 var(--steel-hi), 0 5px 0 var(--steel-rail);
+}
+
+.ms-filed {
+  position: absolute;
+  inset: 5px 14px auto;
+  height: 34px;
+  overflow: hidden;
+}
+
+.ms-filed span {
+  position: absolute;
+  inset: 0 5px auto;
+  height: 40px;
+  padding: 2px 8px;
+  overflow: hidden;
+  font: 500 10px/11px var(--font-mono);
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  transform: translateY(16px);
+}
+
+.ms-filed span + span {
+  inset: 13px 0 auto;
+}
+
+@media (hover: hover) {
+  .ms-home .ms-slot:hover {
+    z-index: 2;
+  }
+
+  .ms-home .ms-slot:hover .ms-drawer {
+    transform: translateY(34px);
+  }
+
+  .ms-home .ms-slot:hover .ms-filed span {
+    transform: none;
+  }
+}
+
+.ms-home .ms-slot:focus-visible {
+  z-index: 2;
+}
+
+.ms-home .ms-slot:focus-visible .ms-drawer {
+  transform: translateY(34px);
+}
+
+.ms-home .ms-slot:focus-visible .ms-filed span {
+  transform: none;
+}
+
+/* the pile of cards beside the headline: --at is a card's place from the front */
+.ms-pile {
+  display: grid;
+  padding: 18px 0 0;
+}
+
+.ms-pile__card {
+  --at: 0;
+  grid-area: 1 / 1;
+  z-index: calc(3 - var(--at));
+  transform: translateY(calc(var(--at) * -9px));
+  pointer-events: none;
+}
+
+.ms-pile__card > * {
+  pointer-events: auto;
+}
+
+.ms-pile__card .ms-tab {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: max-content;
+  margin: 0 0 -1px;
+  padding-bottom: 6px;
+  cursor: pointer;
+}
+
+.ms-pile__card:nth-child(2) .ms-tab {
+  margin-left: 32%;
+}
+
+.ms-pile__card:nth-child(3) .ms-tab {
+  margin-left: auto;
+}
+
+.ms-pile__card .ms-tab:not([aria-pressed="true"]) {
+  color: var(--ink-muted);
+  background: var(--card);
+}
+
+.ms-pile__card .ms-tab:not([aria-pressed="true"]):hover {
+  color: var(--ink);
+}
+
+@media (max-width: 600px) {
+  .ms-pile__card .ms-tab {
+    padding-inline: 6px;
+    font-size: 10px;
+  }
+}
+
+/* the window a turned page slides across, laid over the page by motion.js */
+.ms-turn {
+  position: fixed;
+  z-index: 3;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.ms-turn > .md-content__inner {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ms-home .ms-slot .ms-drawer,
+  .ms-filed span {
+    transition: transform 240ms var(--ease-land);
+  }
+
+  /* A closing drawer stays over its neighbours until it is home. */
+  .ms-home .ms-slot:not(:hover, :focus-visible) {
+    transition: z-index 0s 240ms;
+  }
+
+  .md-typeset .tabbed-labels > label {
+    transition: color 150ms, padding-bottom 130ms var(--ease-land);
+  }
+
+  .md-typeset .ms-copied {
+    animation: ms-carbon 380ms;
+  }
+
+  .md-logo:is(:hover, :focus-visible) .ms-mark__tab {
+    animation: ms-mark-tab 170ms var(--ease-land) both;
+  }
+
+  .md-logo:is(:hover, :focus-visible) .ms-mark__rule {
+    animation: ms-mark-rule 130ms linear 90ms both;
+  }
+
+  .md-logo:is(:hover, :focus-visible) .ms-mark__lines {
+    animation: ms-mark-rule 130ms linear 170ms both;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    animation: ms-film 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+/* A carbon sheet drawn as hard-edged shadows of the block it was copied from. */
+@keyframes ms-carbon {
+  0%,
+  100% {
+    box-shadow: 0 0 0 -1px var(--tab-info), 0 0 0 0 var(--link);
+  }
+
+  0% {
+    animation-timing-function: var(--ease-land);
+  }
+
+  50%,
+  70% {
+    box-shadow: 8px -8px 0 -1px var(--tab-info), 8px -8px 0 0 var(--link);
+  }
+
+  70% {
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+}
+
+@keyframes ms-mark-tab {
+  from {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ms-mark-rule {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ms-film {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}

@@ -54,6 +54,24 @@ Every page carries all four. A page with none of them is off-brand.
 - Stamps are tilted. Nothing else is rotated.
 - Icons are the Lucide outline set the theme ships. Use arrows as text glyphs (← →). Draw no new pictorial icons; the only illustration is the logo mark. Screenshots of the dashboard are not illustration: they follow [Screenshots](#screenshots).
 
+### Motion
+
+Things move as the objects they are drawn as. The movement is short and heavy and stops dead: nothing springs, floats or drifts. The reader causes every one of them; nothing plays on page load and nothing loops.
+
+| What | Movement |
+|---|---|
+| A cabinet drawer, hovered or focused | Slides out of its slot and shows two of the cards filed in it |
+| A tab in the pile of cards beside the home page's headline | Pulls its card up and drops it in front |
+| Previous and next | The front page card slides away to show the one behind, or comes back over it |
+| The selected content tab | Stands taller than its neighbours |
+| Copy on a code block | A `--tab-info` carbon sheet slides out from behind the block |
+| The scheme button | The new scheme slides across like a sheet of film |
+| The mark, hovered | Its tab pops up and its rules are drawn again |
+
+- About 200ms for one movement, 300ms at most. `--ease-land` is the curve for anything that arrives.
+- Draw every state without movement first. Transitions and animations go inside `prefers-reduced-motion: no-preference` in `motion.css`, and `motion.js` checks the same setting, so a reader who asks for less gets the same states at once.
+- Instant navigation replaces the page without reloading it. Listen on `document`, or subscribe to `document$`; a listener on an element is lost at the first link.
+
 ## Where things live
 
 All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by `extra_css` in `zensical.toml`. A later file may depend on an earlier one.
@@ -65,6 +83,7 @@ All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by
 | `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams, screenshots. |
 | `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar and back-to-top. |
 | `home.css` | The home page (hero, bands, how it works, cabinet) and the not-found page. |
+| `motion.css` | Everything that moves, and the parts of the home page built to move: the drawer slots and the pile of cards. |
 
 To recolour or resize anything, change or add a token in `brand.css` and use it; do not type a value into another file.
 
@@ -83,7 +102,7 @@ Templates are in `docs/site/overrides/` (`custom_dir`):
 
 Override a theme template only when CSS cannot do the job, and prefer a `{% block %}` that calls `super()` over copying a theme partial: copies drift when the theme is bumped. The theme's own templates are in `site-packages/zensical_ui/templates` of the docs virtualenv. The search dialog renders in a shadow root that page CSS cannot reach; only the `--md-*` variables mapped in `brand.css` style it.
 
-`docs/javascripts/placeholders.js` wraps template placeholders in code blocks (see below).
+`docs/javascripts/placeholders.js` wraps template placeholders in code blocks (see below). `docs/javascripts/motion.js` runs the movements CSS cannot start by itself (see [Motion](#motion)).
 
 ## Writing a page
 
@@ -157,13 +176,13 @@ Shots are WebP files in `docs/assets/screenshots/`, named `<shot>-light.webp` an
 
 ## The home page
 
-The home page is `docs/index.md` rendered by `overrides/home.html`. The cabinet is built from `nav` in `zensical.toml`: one drawer per top-level section, labelled with the section name and the titles of its first and last page, and linking to the first page.
+The home page is `docs/index.md` rendered by `overrides/home.html`. The cabinet is built from `nav` in `zensical.toml`: one drawer per top-level section, labelled with the section name and the titles of its first and last page, and linking to the first page. The cards that show when a drawer opens are the section's second and third pages.
 
 - **Adding a page to a section: no change to the home page.** The drawers, their links and their ranges follow `nav`.
 - **Adding or removing a top-level nav section: one edit in `home.html`.** The sentence above the cabinet ("Six drawers. Each label names the first and last page inside.") hard-codes the count, and the build will not catch a stale one. The drawers themselves follow `nav`; count the For agents drawer.
 - **A section must have children** to get a drawer. A lone top-level page gets none.
 - The last drawer, **For agents** (`llms.txt – llms-full.txt`), is written by hand in `home.html`. It is not in `nav`.
-- The page's headline, the three how-it-works cards and the four drive-it cards are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
+- The page's headline, the pile of three endpoint cards beside it, the three how-it-works cards and the four drive-it cards are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
 - The cabinet appears once, on the home page. Three drawers per row, two at 960px and below, one at 600px and below (`home.css`).
 
 When you add a nav section, also add its folder to `[project.plugins.social.cards_layout_options.sections]` in `zensical.toml`, or its social cards show the raw folder name on the tab. Add the section to `[project.plugins.llmstxt.sections]` too, or its pages are missing from `llms.txt`.
