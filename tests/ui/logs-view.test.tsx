@@ -63,6 +63,36 @@ describe('LogsView search', () => {
   })
 })
 
+describe('LogsView page', () => {
+  it('is one page card under the Logs tab, wide, with the zone beside the title', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)
+    expect(html).toContain('data-wide-page="true"')
+    expect(html).toMatch(/data-slot="tab"[^>]*>Logs</)
+    expect(html).toMatch(/<h1[^>]*>Request logs<span[^>]*><span data-logs-timezone="true">Times in UTC</)
+    expect(html).toContain('placeholder="Search path, profile, log ID… or status:4xx"')
+  })
+
+  it('shows Live as a pressed button with a dot and the word', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[]} options={options} />)
+    expect(html).toMatch(/aria-pressed="true"[^>]*><span aria-hidden="true" data-state="on"[^>]*><\/span>Live</)
+  })
+
+  it('sets a filter query in mono and a plain-words query in sans', () => {
+    const filtered = renderToStaticMarkup(<LogsView initialEntries={[]} options={options} initialQuery="status:4xx" />)
+    expect(filtered).toMatch(/<input[^>]*font-mono/)
+    const words = renderToStaticMarkup(<LogsView initialEntries={[]} options={options} initialQuery="wallet" />)
+    expect(words).not.toMatch(/<input[^>]*font-mono/)
+  })
+
+  it('lists rows in a table with sentence-case headers', () => {
+    const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)
+    expect(html).toContain('<table')
+    for (const header of ['Time', 'Status', 'Method', 'Path', 'Endpoint · outcome', 'Profile']) {
+      expect(html).toMatch(new RegExp(`<th[^>]*>${header}</th>`))
+    }
+  })
+})
+
 describe('LogsView timezone', () => {
   it('labels the zone on the time column and dates rows with a divider, starting at UTC on the server', () => {
     const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)

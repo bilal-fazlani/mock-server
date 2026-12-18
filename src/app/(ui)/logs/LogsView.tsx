@@ -1,7 +1,7 @@
 'use client'
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Search, TriangleAlert } from 'lucide-react'
+import { ArrowUp } from 'lucide-react'
 import { ClearLogsMenu } from './ClearLogsMenu'
 import { LogDayDivider, LogRow, LogTableHeader } from './LogRow'
 import {
@@ -14,9 +14,14 @@ import {
   PENDING_CAP,
 } from './list-state'
 import type { LogSummaryView } from './types'
-import { Button } from '../../components/ui/button'
-import { Input } from '../../components/ui/input'
-import { SearchClearButton } from '../../components/SearchClearButton'
+import { Page } from '../../components/Page'
+import { Button, ButtonDot } from '../../components/ui/button'
+import { EmptyState } from '../../components/ui/empty-state'
+import { menuItemClass, menuListClass } from '../../components/ui/menu-list'
+import { InlineAlert } from '../../components/ui/note'
+import { Search } from '../../components/ui/search'
+import { Table, TableEnd } from '../../components/ui/table'
+import { cn } from '../../../lib/utils'
 import type { LogLabels } from './labels'
 import {
   invalidLogFilters,
@@ -34,14 +39,6 @@ const POLL_INTERVAL_MS = 2000
 const SEARCH_DEBOUNCE_MS = 300
 const NO_NAMESPACES: string[] = []
 const MAX_SUGGESTIONS = 8
-
-const comboMenuClass =
-  'absolute left-0 top-[calc(100%+6px)] z-30 flex max-h-[340px] w-max min-w-full max-w-[380px] flex-col gap-0.5 overflow-y-auto rounded-lg border border-border bg-card p-1.5 shadow-[var(--shadow-card),0_12px_28px_-10px_rgba(0,0,0,0.7)]'
-const comboOptionClass =
-  'grid w-full grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-px rounded-sm border border-transparent bg-transparent px-[9px] py-1.5 text-left hover:border-border hover:bg-background'
-const comboOptionLabelClass = 'min-w-0 text-[0.85rem] font-medium text-foreground [overflow-wrap:anywhere]'
-const comboOptionSubClass =
-  'col-start-1 min-w-0 font-mono text-[0.72rem] text-muted-foreground [overflow-wrap:anywhere]'
 
 export interface ProfileOption {
   profileId: string
@@ -240,18 +237,22 @@ export function LogsView({
   const showSystem = Object.keys(options.systemLabels ?? {}).length > 1
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <LogSearchBox value={text} onChange={setText} onSubmit={applyNow} options={options} />
-        <div className="ml-auto flex items-center gap-1.5">
-          <button
+    <Page
+      tab="Logs"
+      title="Request logs"
+      count={<span data-logs-timezone>Times in {zone.label}</span>}
+      wide
+      actions={
+        <>
+          <Button
             type="button"
+            aria-pressed={!paused}
             onClick={() => setPaused(!paused)}
-            className={`inline-flex h-8 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-[0.8rem] text-secondary-foreground hover:text-foreground before:size-2 before:rounded-full before:content-[''] ${paused ? 'before:bg-muted-foreground' : 'before:bg-[var(--success)] before:animate-pulse'}`}
             title={paused ? 'Resume live updates' : 'Pause live updates'}
           >
+            <ButtonDot on={!paused} />
             {paused ? 'Paused' : 'Live'}
-          </button>
+          </Button>
           <ClearLogsMenu
             query={applied}
             onCleared={() => {
@@ -262,78 +263,77 @@ export function LogsView({
               setCapped(false)
             }}
           />
-        </div>
-      </div>
+        </>
+      }
+    >
+      <div className="flex min-w-0 flex-col gap-space-4">
+        <LogSearchBox value={text} onChange={setText} onSubmit={applyNow} options={options} />
 
-      {invalidLogFilters(search).map((problem) => (
-        <p
-          key={problem}
-          className="m-0 flex items-center gap-1.5 text-[0.82rem] text-[var(--warning-text)]"
-          role="status"
-        >
-          <TriangleAlert className="size-3.5 flex-none" aria-hidden="true" />
-          {problem}
-        </p>
-      ))}
+        {invalidLogFilters(search).map((problem) => (
+          <InlineAlert key={problem} role="status">
+            {problem}
+          </InlineAlert>
+        ))}
 
-      {pending.length > 0 && (
-        <Button
-          type="button"
-          size="sm"
-          className="self-center my-1 rounded-full border border-transparent bg-primary text-primary-foreground text-xs font-semibold hover:bg-[var(--primary-hover)]"
-          onClick={jumpToLatest}
-        >
-          <ArrowUp className="size-[13px]" aria-hidden="true" />
-          {pending.length >= PENDING_CAP ? `${PENDING_CAP}+` : pending.length} new
-        </Button>
-      )}
+        {pending.length > 0 && (
+          <Button type="button" size="sm" className="self-center" onClick={jumpToLatest}>
+            <ArrowUp aria-hidden="true" />
+            {pending.length >= PENDING_CAP ? `${PENDING_CAP}+` : pending.length} new
+          </Button>
+        )}
 
-      {entries.length === 0 ? (
-        <p className="rounded-lg border border-border bg-card px-6 py-6 text-center text-muted-foreground">
-          {applied
-            ? 'No log entries match this search.'
-            : 'No log entries yet — send a request to the mock server.'}
-        </p>
-      ) : (
-        <div className="overflow-hidden rounded-lg border border-border bg-card">
-          <LogTableHeader showSystem={showSystem} zoneLabel={zone.label} />
+        {entries.length === 0 ? (
+          applied ? (
+            <EmptyState title="No log entries match this search." />
+          ) : (
+            <EmptyState title="No log entries yet">Send a request to the mock server and it shows up here.</EmptyState>
+          )
+        ) : (
           <div
-            className="flex max-h-[calc(100vh-210px)] flex-col overflow-y-auto [&>*]:shrink-0"
+            className="max-h-[calc(100vh-260px)] min-w-0 overflow-y-auto"
             data-logs-scroll
             ref={scrollRef}
             onScroll={onScroll}
           >
-            {entries.map((entry, index) => (
-              <Fragment key={entry.logId}>
-                <LogDayDivider entry={entry} previous={entries[index - 1]} timeZone={zone.id} />
-                <LogRow
-                  entry={entry}
-                  systemLabels={options.systemLabels}
-                  systemPorts={options.systemPorts}
-                  scenarioLabels={options.scenarioLabels}
-                  endpointLabels={options.endpointLabels}
-                  endpointRoutes={options.endpointRoutes}
-                  resolverScenarios={options.resolverScenarios}
-                  captureSelectorLabels={options.captureSelectorLabels}
-                  showSystem={showSystem}
-                  onFilter={addFilter}
-                  timeZone={zone.id}
-                />
-              </Fragment>
-            ))}
+            <Table className="table-fixed">
+              <LogTableHeader showSystem={showSystem} zoneLabel={zone.label} />
+              <tbody>
+                {entries.map((entry, index) => (
+                  <Fragment key={entry.logId}>
+                    <LogDayDivider
+                      entry={entry}
+                      previous={entries[index - 1]}
+                      timeZone={zone.id}
+                      showSystem={showSystem}
+                    />
+                    <LogRow
+                      entry={entry}
+                      systemLabels={options.systemLabels}
+                      systemPorts={options.systemPorts}
+                      scenarioLabels={options.scenarioLabels}
+                      endpointLabels={options.endpointLabels}
+                      endpointRoutes={options.endpointRoutes}
+                      resolverScenarios={options.resolverScenarios}
+                      captureSelectorLabels={options.captureSelectorLabels}
+                      showSystem={showSystem}
+                      onFilter={addFilter}
+                      timeZone={zone.id}
+                    />
+                  </Fragment>
+                ))}
+              </tbody>
+            </Table>
             {capped ? (
-              <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">
-                Showing latest 500 — narrow your search to see older entries.
-              </p>
+              <TableEnd>Showing latest 500. Narrow your search to see older entries.</TableEnd>
             ) : atFloor ? (
-              <p className="px-3.5 py-3 text-center text-xs text-muted-foreground">Beginning of logs.</p>
+              <TableEnd>Beginning of logs.</TableEnd>
             ) : (
               <div data-logs-sentinel ref={sentinelRef} className="h-px" aria-hidden="true" />
             )}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </Page>
   )
 }
 
@@ -341,6 +341,12 @@ interface Suggestion {
   label: string
   hint?: string
   insert: string
+}
+
+/** Whether the query uses filter syntax, which the box then sets in mono. */
+function usesFilters(value: string, namespaces: readonly string[]): boolean {
+  const parsed = parseLogSearch(value, namespaces)
+  return Object.keys(parsed.filters).length > 0 || parsed.scopedKey !== undefined
 }
 
 function suggestionsFor(value: string, options: LogFilterOptions): Suggestion[] {
@@ -470,19 +476,17 @@ function LogSearchBox({
   }
 
   return (
-    <div ref={wrapRef} className="relative min-w-[280px] flex-1 basis-[420px]">
+    <div ref={wrapRef} className="min-w-0">
       <Search
-        className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
         ref={inputRef}
-        type="search"
         aria-label="Search logs"
-        placeholder="Search path, profile, log ID… or filter: status:4xx profile:a"
-        autoComplete="off"
-        spellCheck={false}
+        placeholder="Search path, profile, log ID… or status:4xx"
+        mono={value.trim() === '' || usesFilters(value, options.keyNamespaces ?? NO_NAMESPACES)}
         value={value}
+        onClear={() => {
+          onSubmit('')
+          setOpen(false)
+        }}
         onFocus={() => setOpen(true)}
         onChange={(e) => {
           onChange(e.target.value)
@@ -515,35 +519,26 @@ function LogSearchBox({
             setOpen(false)
           }
         }}
-        className="h-9 bg-card pr-9 pl-8 font-mono text-[0.82rem] dark:bg-card"
-      />
-      {value && (
-        <SearchClearButton
-          onClear={() => {
-            onSubmit('')
-            setOpen(false)
-            inputRef.current?.focus()
-          }}
-        />
-      )}
-      {suggestions.length > 0 && (
-        <div className={comboMenuClass} role="listbox">
-          {suggestions.map((s, i) => (
-            <button
-              key={s.insert}
-              type="button"
-              role="option"
-              aria-selected={i === highlight}
-              className={`${comboOptionClass} ${i === highlight ? 'border-border bg-background' : ''}`}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => pick(s)}
-            >
-              <span className={`${comboOptionLabelClass} font-mono`}>{s.label}</span>
-              {s.hint && <span className={comboOptionSubClass}>{s.hint}</span>}
-            </button>
-          ))}
-        </div>
-      )}
+      >
+        {suggestions.length > 0 && (
+          <div className={cn(menuListClass, 'absolute top-[calc(100%+6px)] left-0 z-30 flex max-h-[340px] w-max max-w-[380px] flex-col')} role="listbox">
+            {suggestions.map((s, i) => (
+              <button
+                key={s.insert}
+                type="button"
+                role="option"
+                aria-selected={i === highlight}
+                className={cn(menuItemClass, 'grid grid-cols-1 gap-px border-0', i === highlight ? 'bg-chip' : 'bg-transparent hover:bg-chip')}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => pick(s)}
+              >
+                <span className="min-w-0 font-mono text-small [overflow-wrap:anywhere]">{s.label}</span>
+                {s.hint && <span className="min-w-0 font-mono text-label text-ink-muted [overflow-wrap:anywhere]">{s.hint}</span>}
+              </button>
+            ))}
+          </div>
+        )}
+      </Search>
     </div>
   )
 }

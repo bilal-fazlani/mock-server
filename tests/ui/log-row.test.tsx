@@ -216,7 +216,7 @@ describe('LogRow', () => {
     expect(html).toContain('>hello_world<')
   })
 
-  it('marks error entries with the error code', () => {
+  it('marks a request the server could not serve with an alert Tag, never a tinted row or edge', () => {
     const html = renderToStaticMarkup(
       <LogRow
         entry={entry({
@@ -228,10 +228,9 @@ describe('LogRow', () => {
         })}
       />,
     )
-    expect(html).toContain('>mapping not found<')
-    expect(html).toContain('title="mapping_not_found"')
-    expect(html).toContain('>404<')
-    expect(html).toContain('shadow-[inset_3px_0_0_#d92d20]')
+    expect(html).toMatch(/data-tone="alert"[^>]*title="mapping_not_found"><svg[^>]*lucide-triangle-alert[^>]*>.*<\/svg>mapping not found</)
+    expect(html).toMatch(/data-tone="alert"[^>]*>404</)
+    expect(html).not.toContain('shadow')
   })
 
   it('states an expanded error once, as its message, with the code on hover rather than in a pill', () => {
@@ -281,7 +280,7 @@ describe('LogRow', () => {
         })}
       />,
     )
-    expect(html).toContain('>ADMIN<')
+    expect(html).toMatch(/data-tone="outline"[^>]*>admin</)
     expect(html).toContain('>progress reset<')
     expect(html).toContain('>hello_world<')
   })
@@ -352,13 +351,13 @@ describe('LogRow', () => {
       trace: { adminAction: 'progress_reset', adminEndpoint: 'hello_world' },
     })
     const html = renderToStaticMarkup(<LogRow entry={reset} defaultExpanded initialDetail={reset} />)
-    expect(html).not.toContain('role="button"')
+    expect(html).not.toContain('aria-expanded="')
     expect(html).not.toContain('lucide-chevron-right')
     expect(html).toContain('title="lg_abc123"')
     expect(html).not.toContain('Copy as cURL')
 
     const saved = { ...reset, trace: { adminAction: 'profile_saved' as const, profileChanges: [{ field: 'displayName' as const, to: 'Gold' }] } }
-    expect(renderToStaticMarkup(<LogRow entry={saved} />)).toContain('role="button"')
+    expect(renderToStaticMarkup(<LogRow entry={saved} />)).toContain('aria-expanded="false"')
   })
 
   it('shows a save that created the profile as a creation, with only what it was created with', () => {
@@ -642,7 +641,7 @@ describe('LogRow', () => {
 
   it('shows a loading state when expanded without a seeded detail', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} defaultExpanded />)
-    expect(html).toContain('px-3.5 py-2.5 text-xs text-muted-foreground')
+    expect(html).toContain('aria-expanded="true"')
     expect(html).toContain('Loading…')
     expect(html).not.toContain('Copy as cURL')
   })
@@ -652,7 +651,7 @@ describe('LogRow schema validation', () => {
   const validated = (validation: LogEntryView['trace']['validation']) =>
     entry({ trace: { ...entry().trace, validation } })
 
-  it('marks a collapsed row with an icon, not a pill, when either side failed or drifted', () => {
+  it('marks a collapsed row with one Tag for its worst problem, with every problem on hover', () => {
     const html = renderToStaticMarkup(
       <LogRow
         entry={validated({
@@ -662,15 +661,22 @@ describe('LogRow schema validation', () => {
         })}
       />,
     )
-    expect(html).toContain('aria-label="Request doesn&#x27;t match the endpoint schema — 3 issues"')
-    expect(html).toContain('aria-label="Response drifted from the endpoint schema')
-    expect(html).not.toContain('req failed')
-    expect(html).not.toContain('rounded-full')
+    expect(html).toMatch(/data-tone="alert"[^>]*title="Request doesn&#x27;t match the endpoint schema — 3 issues\nResponse drifted[^"]*"><svg[^>]*lucide-circle-x[^>]*>.*?<\/svg>request invalid</)
+    expect(html).not.toContain('response drift<')
+    expect(html).not.toContain('schema ok')
   })
 
-  it('leaves a collapsed row unmarked when validation passed or never ran', () => {
+  it('marks drift alone on manila with the warning triangle', () => {
+    const html = renderToStaticMarkup(<LogRow entry={validated({ request: 'ok', response: 'drift_warning' })} />)
+    expect(html).toMatch(/data-tone="pick"[^>]*title="Response drifted[^"]*"><svg[^>]*lucide-triangle-alert[^>]*>.*?<\/svg>response drift</)
+    expect(html).not.toContain('schema ok')
+  })
+
+  it('marks a passed check with a neutral schema ok Tag, and a row never checked with nothing', () => {
     const passed = renderToStaticMarkup(<LogRow entry={validated({ request: 'ok', response: 'ok' })} />)
-    expect(passed).not.toContain('endpoint schema')
+    expect(passed).toMatch(/data-tone="neutral"[^>]*title="Request and response match the endpoint schema"><svg[^>]*lucide-circle-check[^>]*>.*?<\/svg>schema ok</)
+    const requestOnly = renderToStaticMarkup(<LogRow entry={validated({ request: 'ok' })} />)
+    expect(requestOnly).toContain('title="Request matches the endpoint schema"')
     expect(renderToStaticMarkup(<LogRow entry={validated(undefined)} />)).not.toContain('endpoint schema')
   })
 
@@ -761,7 +767,9 @@ describe('LogDayDivider', () => {
   it('dates the first entry of each day in the given zone, and nothing in between', () => {
     const late = entry({ ts: '2026-07-07T23:30:00.000Z' })
     const early = entry({ ts: '2026-07-07T01:00:00.000Z' })
-    expect(renderToStaticMarkup(<LogDayDivider entry={late} previous={undefined} />)).toContain('>2026-07-07<')
+    expect(renderToStaticMarkup(<LogDayDivider entry={late} previous={undefined} />)).toMatch(
+      /<tr data-slot="table-divider"[^>]*><td colSpan="7"[^>]*><span data-slot="tab"[^>]*>2026-07-07</,
+    )
     expect(renderToStaticMarkup(<LogDayDivider entry={early} previous={late} />)).toBe('')
     // 23:30 UTC is already the 8th in Tokyo, 01:00 UTC is still the 7th's morning there.
     expect(renderToStaticMarkup(<LogDayDivider entry={early} previous={late} timeZone="Asia/Tokyo" />)).toContain(

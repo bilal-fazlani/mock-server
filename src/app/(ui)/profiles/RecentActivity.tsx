@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '../../components/ui/button'
+import { Table } from '../../components/ui/table'
 import type { LogLabels } from '../logs/labels'
 import { LogDayDivider, LogRow, LogTableHeader } from '../logs/LogRow'
 import { logsHref, withLogSearchFilter } from '../logs/search'
@@ -74,22 +75,30 @@ export function RecentActivity({
           live.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-md border border-edge">
-          <LogTableHeader showSystem={showSystem} showProfile={false} zoneLabel={zone.label} />
-          <div className="flex max-h-[calc(100vh-180px)] flex-col overflow-y-auto [&>*]:shrink-0">
-            {entries.map((entry, index) => (
-              <Fragment key={entry.logId}>
-                <LogDayDivider entry={entry} previous={entries[index - 1]} timeZone={zone.id} />
-                <LogRow
-                  entry={entry}
-                  {...labels}
-                  showSystem={showSystem}
-                  showProfile={false}
-                  timeZone={zone.id}
-                />
-              </Fragment>
-            ))}
-          </div>
+        <div className="max-h-[calc(100vh-180px)] min-w-0 overflow-y-auto">
+          <Table className="table-fixed">
+            <LogTableHeader showSystem={showSystem} showProfile={false} zoneLabel={zone.label} />
+            <tbody>
+              {entries.map((entry, index) => (
+                <Fragment key={entry.logId}>
+                  <LogDayDivider
+                    entry={entry}
+                    previous={entries[index - 1]}
+                    timeZone={zone.id}
+                    showSystem={showSystem}
+                    showProfile={false}
+                  />
+                  <LogRow
+                    entry={entry}
+                    {...labels}
+                    showSystem={showSystem}
+                    showProfile={false}
+                    timeZone={zone.id}
+                  />
+                </Fragment>
+              ))}
+            </tbody>
+          </Table>
         </div>
       )}
     </section>

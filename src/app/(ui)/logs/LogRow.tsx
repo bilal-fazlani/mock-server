@@ -1,12 +1,15 @@
 'use client'
 
 import { Fragment, useEffect, useState } from 'react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
 import type { ProfileChange } from '../../../lib/profiles/changes'
+import { Tag, type TagTone } from '../../components/ui/tag'
+import { TableCell, TableDivider, TableHead, TableRow } from '../../components/ui/table'
+import { cn } from '../../../lib/utils'
 import { systemOrigin } from '../system-origin'
 import { profileWasMissing } from './profile-presence'
 import { ProfileChanges } from './ProfileChanges'
@@ -16,32 +19,12 @@ import type { LogBodyHtml, LogDetailResponse, LogEntryView, LogSummaryView } fro
 const curlButtonClass =
   'inline-flex items-center gap-1.5 bg-card px-2.5 py-1 text-[0.78rem] text-secondary-foreground hover:border-muted-foreground hover:text-foreground'
 
-export function logRowGridClass(showSystem: boolean, showProfile = true): string {
-  const columns = [
-    '14px',
-    '92px',
-    '44px',
-    '52px',
-    'minmax(0,2fr)',
-    ...(showSystem ? ['minmax(0,0.8fr)'] : []),
-    'minmax(0,1.7fr)',
-    ...(showProfile ? ['minmax(0,1fr)'] : []),
-  ]
-  return `grid items-center gap-x-3 px-3 ${GRID_TEMPLATES[columns.join('_')]}`
+/** How many columns the log table has, for the rows that span all of them. */
+export function logColumnCount(showSystem: boolean, showProfile = true): number {
+  return 6 + (showSystem ? 1 : 0) + (showProfile ? 1 : 0)
 }
 
-// Tailwind only sees class names written out in full, so every combination is spelled here.
-const GRID_TEMPLATES: Record<string, string> = {
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)_minmax(0,1fr)]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)_minmax(0,1fr)]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,1.7fr)]',
-  '14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)':
-    'grid-cols-[14px_92px_44px_52px_minmax(0,2fr)_minmax(0,0.8fr)_minmax(0,1.7fr)]',
-}
-
+/** The table's column header row; the table itself is the list's, so it can own the scroll. */
 export function LogTableHeader({
   showSystem,
   showProfile = true,
@@ -51,49 +34,53 @@ export function LogTableHeader({
   showProfile?: boolean
   zoneLabel: string
 }) {
-  const cell = 'text-[0.7rem] font-semibold uppercase tracking-[0.05em] text-muted-foreground'
+  const head = 'sticky top-0 z-10 bg-card'
   return (
-    <div
-      className={`${logRowGridClass(showSystem, showProfile)} border-b border-border bg-background/40 py-2`}
-    >
-      <span />
-      <span className={cell} title={`Times in ${zoneLabel}`}>
-        Time
-      </span>
-      <span className={cell}>Status</span>
-      <span className={cell}>Method</span>
-      <span className={cell}>Path</span>
-      {showSystem && <span className={cell}>System</span>}
-      <span className={cell}>Endpoint · outcome</span>
-      {showProfile && <span className={cell}>Profile</span>}
-    </div>
+    <thead>
+      <tr>
+        <TableHead className={cn(head, 'w-[34px]')}>
+          <span className="sr-only">Open</span>
+        </TableHead>
+        <TableHead className={cn(head, 'w-[112px]')} title={`Times in ${zoneLabel}`}>
+          Time
+        </TableHead>
+        <TableHead className={cn(head, 'w-[64px]')}>Status</TableHead>
+        <TableHead className={cn(head, 'w-[84px]')}>Method</TableHead>
+        <TableHead className={cn(head, showSystem ? 'w-[22%]' : 'w-[26%]')}>Path</TableHead>
+        {showSystem && <TableHead className={cn(head, 'w-[11%]')}>System</TableHead>}
+        <TableHead className={cn(head, showProfile && 'w-[32%]')}>Endpoint · outcome</TableHead>
+        {showProfile && <TableHead className={head}>Profile</TableHead>}
+      </tr>
+    </thead>
   )
 }
 
 /**
- * A date row above the first entry of each day in `timeZone`. Rows show only
+ * A divider row above the first entry of each day in `timeZone`. Rows show only
  * the time of day, and the log spans midnight even at its 24-hour default.
  */
 export function LogDayDivider({
   entry,
   previous,
   timeZone,
+  showSystem = false,
+  showProfile = true,
 }: {
   entry: LogSummaryView
   previous: LogSummaryView | undefined
   timeZone?: string
+  showSystem?: boolean
+  showProfile?: boolean
 }) {
   const day = formatTimestamp(new Date(entry.ts), timeZone).slice(0, 10)
   if (previous && formatTimestamp(new Date(previous.ts), timeZone).slice(0, 10) === day) return null
-  return (
-    <div className="sticky top-0 z-10 border-b border-border bg-background/95 px-3 py-1 font-mono text-[0.7rem] font-semibold tracking-[0.04em] text-muted-foreground backdrop-blur">
-      {day}
-    </div>
-  )
+  return <TableDivider name={day} colSpan={logColumnCount(showSystem, showProfile)} />
 }
 
 const filterValueClass =
-  'min-w-0 truncate rounded-sm border-0 bg-transparent p-0 text-left hover:underline hover:decoration-muted-foreground/60 hover:underline-offset-2'
+  'min-w-0 max-w-full truncate border-0 bg-transparent p-0 text-left text-inherit hover:underline hover:underline-offset-2'
+
+const lineCell = 'overflow-hidden whitespace-nowrap'
 
 export function LogRow({
   entry,
@@ -157,7 +144,6 @@ export function LogRow({
     }
   }, [expanded, detail, detailError, entry.logId])
 
-  const isError = entry.outcome === 'error'
   const profileMissing = profileWasMissing(entry)
   const at = new Date(entry.ts)
   const time = formatTimestamp(at, timeZone).slice(11)
@@ -173,6 +159,7 @@ export function LogRow({
     ? (endpointLabels[`${entry.system}/${entry.endpoint}`] ?? entry.endpoint)
     : undefined
   const status = entry.response?.status
+  const schemaTag = closedSchemaTag(entry.trace.validation, entry.error?.code)
 
   const filterButton = (
     key: LogSearchKey,
@@ -184,7 +171,7 @@ export function LogRow({
     onFilter ? (
       <button
         type="button"
-        className={`${filterValueClass} ${className}`}
+        className={cn(filterValueClass, className)}
         title={title ?? `Show only ${key}:${value}`}
         onClick={(e) => {
           e.stopPropagation()
@@ -194,199 +181,229 @@ export function LogRow({
         {children}
       </button>
     ) : (
-      <span className={`min-w-0 truncate ${className}`} title={title}>
+      <span className={cn('min-w-0 truncate', className)} title={title}>
         {children}
       </span>
     )
 
   // An admin entry has nothing to expand to unless it recorded a profile save's changes.
   const expandable = entry.kind !== 'admin' || (entry.trace.profileChanges?.length ?? 0) > 0
-  const toggle = expandable
-    ? {
-        role: 'button',
-        tabIndex: 0,
-        onClick: () => setExpanded(!expanded),
-        onKeyDown: (e: KeyboardEvent<HTMLDivElement>) => {
-          if (e.target !== e.currentTarget) return
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            setExpanded(!expanded)
-          }
-        },
-        'aria-expanded': expanded,
-      }
-    : { title: entry.logId }
+  const columns = logColumnCount(showSystem, showProfile)
 
   return (
-    <article
-      className={`group border-b border-border last:border-b-0 ${isError ? 'shadow-[inset_3px_0_0_#d92d20]' : ''} ${expanded ? 'bg-background/40' : ''}`}
-    >
-      <div
-        {...toggle}
-        className={`${logRowGridClass(showSystem, showProfile)} py-[7px] text-[0.84rem] ${expandable ? 'cursor-pointer hover:bg-[var(--accent-tint)] focus-visible:bg-[var(--accent-tint)] focus-visible:outline-none' : ''}`}
+    <>
+      <TableRow
+        link={expandable}
+        data-state={expanded ? 'open' : 'closed'}
+        className={cn('group', expanded && 'bg-chip')}
+        onClick={expandable ? () => setExpanded(!expanded) : undefined}
+        title={expandable ? undefined : entry.logId}
       >
-        {expandable ? (
-          <ChevronRight
-            className={`size-3.5 text-muted-foreground transition-transform duration-150 ${expanded ? 'rotate-90' : ''}`}
-            aria-hidden="true"
-          />
-        ) : (
-          <span />
-        )}
-        <span className="font-mono text-[0.75rem] text-muted-foreground tabular-nums" title={timeTitle}>
+        <TableCell className="pr-0 text-ink-muted">
+          {expandable && (
+            <button
+              type="button"
+              aria-expanded={expanded}
+              aria-label={expanded ? 'Close the entry' : 'Open the entry'}
+              className="flex size-icon items-center justify-center border-0 bg-transparent p-0 text-ink-muted"
+              onClick={(e) => {
+                e.stopPropagation()
+                setExpanded(!expanded)
+              }}
+            >
+              <ChevronRight className={cn('size-icon-small', expanded && 'rotate-90')} aria-hidden="true" />
+            </button>
+          )}
+        </TableCell>
+        <TableCell mono className={cn(lineCell, 'text-ink-muted tabular-nums')} title={timeTitle}>
           {time}
-        </span>
+        </TableCell>
         {entry.kind === 'admin' ? (
           <>
-            <span className="font-mono text-[0.78rem] text-muted-foreground">—</span>
-            {filterButton(
-              'is',
-              'admin',
-              'ADMIN',
-              'font-mono text-[0.72rem] font-semibold text-[var(--accent-strong)]',
-            )}
-            <span className="min-w-0 truncate text-secondary-foreground">
+            <TableCell empty />
+            <TableCell className={lineCell}>
+              {filterButton('is', 'admin', <Tag tone="outline">admin</Tag>, 'flex')}
+            </TableCell>
+            <TableCell className={cn(lineCell, 'truncate')}>
               {entry.trace.profileCreated ? 'profile created' : entry.trace.adminAction?.replaceAll('_', ' ')}
-            </span>
-            {showSystem && <span />}
-            <span className="min-w-0 truncate text-muted-foreground">
+            </TableCell>
+            {showSystem && <TableCell />}
+            <TableCell className={cn(lineCell, 'truncate text-ink-muted')}>
               {entry.trace.adminEndpoint
                 ? endpointLabelBySlug(endpointLabels, entry.trace.adminEndpoint)
                 : entry.trace.profileChanges && !entry.trace.profileCreated
                   ? changesSummary(entry.trace.profileChanges, endpointLabels)
                   : null}
-            </span>
+            </TableCell>
           </>
         ) : (
           <>
             {status !== undefined ? (
-              filterButton(
-                'status',
-                String(status),
-                status,
-                `font-mono text-[0.8rem] font-bold tabular-nums ${statusTextClass(status)}`,
-              )
+              <TableCell className={lineCell}>
+                {filterButton('status', String(status), <Tag tone={statusTone(status)}>{status}</Tag>, 'flex')}
+              </TableCell>
             ) : (
-              <span className="font-mono text-[0.78rem] text-muted-foreground">—</span>
+              <TableCell empty />
             )}
-            {entry.method ? (
-              filterButton(
-                'method',
-                entry.method,
-                entry.method,
-                'font-mono text-[0.72rem] font-semibold text-muted-foreground',
-              )
-            ) : (
-              <span />
-            )}
-            <code
-              className="min-w-0 truncate bg-transparent p-0 font-mono text-[0.8rem] text-foreground"
+            <TableCell className={lineCell}>
+              {entry.method && filterButton('method', entry.method, <Tag>{entry.method}</Tag>, 'flex')}
+            </TableCell>
+            <TableCell
+              mono
+              className={cn(lineCell, 'truncate')}
               title={`${entry.path ?? ''}${entry.query ?? ''}`}
             >
               {entry.path}
-              <span className="text-muted-foreground">{entry.query}</span>
-            </code>
-            {showSystem &&
-              (entry.system && systemLabel ? (
-                filterButton('system', entry.system, systemLabel, 'text-[0.8rem] text-muted-foreground')
-              ) : (
-                <span />
-              ))}
-            <span className="flex min-w-0 items-center gap-1.5">
-              {entry.endpoint &&
-                endpointLabel &&
-                filterButton(
-                  'endpoint',
-                  entry.endpoint,
-                  endpointLabel,
-                  'flex-none max-w-[55%] text-muted-foreground',
+              <span className="text-ink-muted">{entry.query}</span>
+            </TableCell>
+            {showSystem && (
+              <TableCell className={cn(lineCell, 'text-ink-muted')}>
+                {entry.system && systemLabel && filterButton('system', entry.system, systemLabel, 'block')}
+              </TableCell>
+            )}
+            <TableCell className={lineCell}>
+              <span className="flex min-w-0 items-center gap-1">
+                {entry.endpoint &&
+                  endpointLabel &&
+                  filterButton('endpoint', entry.endpoint, endpointLabel, 'shrink-0 text-ink-muted')}
+                {entry.endpoint && endpointLabel && (entry.error || entry.trace.scenario) && (
+                  <span className="shrink-0 text-ink-muted" aria-hidden="true">
+                    ·
+                  </span>
                 )}
-              {entry.endpoint && (entry.error || entry.trace.scenario) && (
-                <span className="flex-none text-muted-foreground/60" aria-hidden="true">
-                  ·
-                </span>
-              )}
-              {entry.error ? (
-                <span className="min-w-0 truncate text-[#d92d20]" title={entry.error.code}>
-                  {entry.error.code.replaceAll('_', ' ')}
-                </span>
-              ) : entry.trace.scenario ? (
-                filterButton(
-                  'scenario',
-                  entry.trace.scenario === 'real' ? 'passthrough' : entry.trace.scenario,
-                  entry.trace.resolver
-                    ? `${entry.trace.resolver.slug} → ${scenarioLabel(entry.trace.scenario)}`
-                    : entry.trace.scenario === 'real'
-                      ? 'passthrough'
-                      : scenarioLabel(entry.trace.scenario),
-                  'text-foreground',
-                )
-              ) : null}
-              {validationAlerts(entry.trace.validation, entry.error?.code).map((alert) => (
-                <ValidationIcon
-                  key={alert.side}
-                  side={alert.side === 'request' ? 'Request' : 'Response'}
-                  result={alert.result}
-                  total={alert.issues?.total}
-                />
-              ))}
-            </span>
+                {!entry.error &&
+                  entry.trace.scenario &&
+                  filterButton(
+                    'scenario',
+                    entry.trace.scenario === 'real' ? 'passthrough' : entry.trace.scenario,
+                    entry.trace.resolver
+                      ? `${entry.trace.resolver.slug} → ${scenarioLabel(entry.trace.scenario)}`
+                      : entry.trace.scenario === 'real'
+                        ? 'passthrough'
+                        : scenarioLabel(entry.trace.scenario),
+                    'text-ink',
+                  )}
+                {entry.error && (
+                  <Tag tone="alert" problem title={entry.error.code} className="ml-1">
+                    {entry.error.code.replaceAll('_', ' ')}
+                  </Tag>
+                )}
+                {schemaTag && <span className="ml-1 flex shrink-0">{schemaTag}</span>}
+              </span>
+            </TableCell>
           </>
         )}
-        {showProfile && (
-          <span className="flex min-w-0 items-center gap-1">
-            {entry.profileId &&
-              filterButton(
-                'profile',
-                entry.profileId,
-                entry.profileId,
-                `font-mono text-[0.78rem] ${profileMissing ? 'text-muted-foreground line-through decoration-muted-foreground/60' : 'text-secondary-foreground'}`,
-                profileMissing
-                  ? `No profile "${entry.profileId}" exists — handled by the unmocked-user policy. Click to show only its requests.`
-                  : undefined,
+        {showProfile && !entry.profileId && <TableCell empty />}
+        {showProfile && entry.profileId && (
+          <TableCell mono className={lineCell}>
+            <span className="flex min-w-0 items-center gap-1">
+              {entry.profileId &&
+                filterButton(
+                  'profile',
+                  entry.profileId,
+                  entry.profileId,
+                  profileMissing ? 'text-ink-muted line-through' : '',
+                  profileMissing
+                    ? `No profile "${entry.profileId}" exists — handled by the unmocked-user policy. Click to show only its requests.`
+                    : undefined,
+                )}
+              {entry.profileId && !profileMissing && (
+                <Link
+                  href={`/profiles/${encodeURIComponent(entry.profileId)}`}
+                  className="flex-none text-ink-muted opacity-0 group-hover:opacity-100 hover:text-link focus-visible:opacity-100"
+                  title={`Open profile ${entry.profileId}`}
+                  aria-label={`Open profile ${entry.profileId}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ArrowUpRight className="size-icon-small" aria-hidden="true" />
+                </Link>
               )}
-            {entry.profileId && !profileMissing && (
-              <Link
-                href={`/profiles/${encodeURIComponent(entry.profileId)}`}
-                className="flex-none text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100"
-                title={`Open profile ${entry.profileId}`}
-                aria-label={`Open profile ${entry.profileId}`}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
-              </Link>
-            )}
-          </span>
+            </span>
+          </TableCell>
         )}
-      </div>
-      {expanded &&
-        expandable &&
-        (detail ? (
-          <LogDetail
-            entry={detail}
-            bodyHtml={bodyHtml}
-            copied={copied}
-            setCopied={setCopied}
-            captureSelectorLabels={captureSelectorLabels}
-            scenarioLabels={scenarioLabels}
-            endpointLabels={endpointLabels}
-            endpointRoutes={endpointRoutes}
-            resolverScenarios={resolverScenarios}
-            port={entry.system ? systemPorts[entry.system] : undefined}
-          />
-        ) : (
-          <div className="px-3.5 py-2.5 text-xs text-muted-foreground">
-            {detailError ? 'Entry no longer available.' : 'Loading…'}
-          </div>
-        ))}
-    </article>
+      </TableRow>
+      {expanded && expandable && (
+        <tr data-slot="table-detail">
+          <td
+            colSpan={columns}
+            className="border-b border-solid border-edge pt-space-3 pr-space-2 pb-space-4 pl-[34px]"
+          >
+            {detail ? (
+              <LogDetail
+                entry={detail}
+                bodyHtml={bodyHtml}
+                copied={copied}
+                setCopied={setCopied}
+                captureSelectorLabels={captureSelectorLabels}
+                scenarioLabels={scenarioLabels}
+                endpointLabels={endpointLabels}
+                endpointRoutes={endpointRoutes}
+                resolverScenarios={resolverScenarios}
+                port={entry.system ? systemPorts[entry.system] : undefined}
+              />
+            ) : (
+              <p className="m-0 font-mono text-label text-ink-muted">
+                {detailError ? 'Entry no longer available.' : 'Loading…'}
+              </p>
+            )}
+          </td>
+        </tr>
+      )}
+    </>
   )
 }
 
-function statusTextClass(status: number): string {
-  if (status >= 400) return 'text-[#d92d20]'
-  if (status >= 300) return 'text-[var(--warning-text)]'
-  return 'text-[var(--success)]'
+/** A status code's Tag tone: what the caller received, whether a mock or a real failure sent it. */
+function statusTone(status: number): TagTone {
+  if (status >= 400) return 'alert'
+  if (status >= 300) return 'pick'
+  if (status >= 200) return 'ok'
+  return 'neutral'
+}
+
+/**
+ * The one schema Tag a closed row carries: the worst problem in short form, or
+ * `schema ok` when every side that was checked matched, or nothing when no side
+ * was checked. A side whose failure is already the row's error says nothing more.
+ */
+function closedSchemaTag(validation: ValidationTrace, errorCode?: string): ReactNode {
+  const alerts = validationAlerts(validation, errorCode)
+  if (alerts.length > 0) {
+    const worst = alerts.find((alert) => alert.result === 'failed') ?? alerts[0]
+    const title = alerts.map((alert) => validationSentence(alert.side, alert.result, alert.issues?.total)).join('\n')
+    return worst.result === 'failed' ? (
+      <Tag tone="alert" title={title}>
+        <CircleX aria-hidden="true" />
+        {worst.side} invalid
+      </Tag>
+    ) : (
+      <Tag tone="pick" title={title}>
+        <TriangleAlert aria-hidden="true" />
+        {worst.side} drift
+      </Tag>
+    )
+  }
+  if (errorCode && SCHEMA_ERROR_SIDES[errorCode]) return null
+  const matched = VALIDATION_SIDES.filter((side) => validation?.[side] === 'ok')
+  if (matched.length === 0) return null
+  const sides = matched.length === 2 ? 'Request and response match' : `${capitalize(matched[0])} matches`
+  return (
+    <Tag title={`${sides} the endpoint schema`}>
+      <CircleCheck aria-hidden="true" />
+      schema ok
+    </Tag>
+  )
+}
+
+function validationSentence(side: ValidationSide, result: 'failed' | 'drift_warning', total?: number): string {
+  const count = total ? ` — ${total} issue${total === 1 ? '' : 's'}` : ''
+  return result === 'failed'
+    ? `${capitalize(side)} doesn't match the endpoint schema${count}`
+    : `${capitalize(side)} drifted from the endpoint schema — a warning only, nothing was blocked${count}`
+}
+
+function capitalize(word: string): string {
+  return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
 function LogDetail({

@@ -42,7 +42,7 @@ describe('RecentActivity', () => {
         }}
       />,
     )
-    expect(html.split('<article').length - 1).toBe(2)
+    expect(html.split('data-slot="table-row"').length - 1).toBe(2)
     expect(html).toContain('>200<')
     expect(html).toContain('>500<')
     expect(html).toContain('/request-transfer-assessment')
