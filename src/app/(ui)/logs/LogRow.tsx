@@ -692,9 +692,9 @@ function ValidationIssueList({ side, issues }: { side: ValidationSide; issues: V
 }
 
 /**
- * An issue path is either a body JSON pointer (`/amount`), one segment, or a
- * parameter path prefixed with its place (`query/limit`), two. A pointer always
- * leads with `/`, so the two never collide.
+ * An issue path is either a body path (`$.amount`), one segment, or a parameter
+ * path prefixed with its place (`query/limit`), two. A body path always leads
+ * with `$`, so the two never collide.
  */
 function IssuePath({ path }: { path: string }) {
   const param = /^(path|query|header)\/(.+)$/.exec(path)

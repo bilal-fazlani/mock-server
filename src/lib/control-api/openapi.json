@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mock Server runtime-control API",
-    "version": "3.1.0",
+    "version": "4.0.0",
     "summary": "Drive a running mock server — flip scenarios, manage profiles, reset sequence progress, and read request logs.",
     "description": "The JSON HTTP API behind the mock server's dashboard, served under `/api/*`.\n\nIt is served on the admin port, which serves no mocks: each catalog system's endpoints answer on that system's own port, listed as `port` in `GET /api/catalog`.\n\n**Local-dev only.** The API is unauthenticated (matching the dashboard) and gives no isolation guarantees — global mocks are a single shared switch that parallel callers can clobber. Use profiles for per-caller isolation. It does not author mocks; you create endpoints and fixtures by writing catalog files.\n\n**Versioning.** `info.version` is this contract's own version, independent of the server build (which `GET /api/health` reports as `version` and `sha`). The contract evolves additively: new routes, new optional request fields, new response fields, and new enum members can appear in any release, so ignore fields you do not recognise. Error bodies are `{ \"error\": string, \"code\": string }` — the envelope is stable and `code` is safe to match on; the `error` message text is not.",
     "license": {
@@ -997,8 +997,8 @@
         "properties": {
           "path": {
             "type": "string",
-            "description": "Where the problem is. A body issue is a JSON pointer into that body, or `/` for the body itself. A parameter issue is `<location>/<name>` — `query/limit`, `header/x-tenant` — with a JSON pointer appended when the failure is inside a structured parameter value.",
-            "examples": ["/items/0/amount", "query/limit"]
+            "description": "Where the problem is. A body issue is a JSONPath into that body, or `$` for the body itself, written the way the catalog writes a body selector. A parameter issue is `<location>/<name>` — `query/limit`, `header/x-tenant` — with the rest of the path appended when the failure is inside its value: `query/tag[1]`.",
+            "examples": ["$.items[0].amount", "query/limit"]
           },
           "message": {
             "type": "string",

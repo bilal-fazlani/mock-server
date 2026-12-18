@@ -1,10 +1,12 @@
 import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020'
 import addFormats from 'ajv-formats'
+import { formatBodyPath } from './selector'
 import type { Catalog } from './types'
 
 export class SchemaCompileError extends Error {}
 
 export interface SchemaIssue {
+  /** A body selector (`$.items[0].amount`, `$` for the whole body), or `<location>/<name>` for a parameter. */
   path: string
   message: string
 }
@@ -67,7 +69,7 @@ export interface CompiledEndpointSchema {
   /** Validate declared `parameters` (path/query/header) against the request.
    *  Values arrive as strings and are validated with type coercion, so
    *  "42" satisfies `type: integer`. Issue paths are location-prefixed
-   *  (`query/limit`), never colliding with body JSON pointers (`/amount`). */
+   *  (`query/limit`), never colliding with body paths (`$.amount`). */
   validateRequestParams(input: RequestParamsInput): SchemaIssue[]
   /** The operation's declared, non-ignored parameters, for startup cross-checks. */
   declaredParams(): DeclaredParam[]
@@ -96,8 +98,11 @@ function jsonSchema(content: Record<string, MediaTypeObject> | undefined): unkno
   return content?.['application/json']?.schema
 }
 
-function toIssues(errors: ErrorObject[]): SchemaIssue[] {
-  return errors.map((e) => ({ path: e.instancePath || '/', message: e.message ?? 'invalid' }))
+function toIssues(errors: ErrorObject[], body: unknown): SchemaIssue[] {
+  return errors.map((e) => ({
+    path: formatBodyPath(pointerSegments(body, e.instancePath)),
+    message: e.message ?? 'invalid',
+  }))
 }
 
 export function compileEndpointSchema(raw: unknown, label: string): CompiledEndpointSchema {
@@ -188,10 +193,10 @@ export function compileEndpointSchema(raw: unknown, label: string): CompiledEndp
     validateRequestBody(body: unknown): SchemaIssue[] {
       if (!validateRequest) return []
       if (body === null) {
-        return requestRequired ? [{ path: '/', message: 'request body is required' }] : []
+        return requestRequired ? [{ path: '$', message: 'request body is required' }] : []
       }
       validateRequest(body)
-      return toIssues(validateRequest.errors ?? [])
+      return toIssues(validateRequest.errors ?? [], body)
     },
     validateRequestParams(input: RequestParamsInput): SchemaIssue[] {
       const issues: SchemaIssue[] = []
@@ -210,7 +215,7 @@ export function compileEndpointSchema(raw: unknown, label: string): CompiledEndp
         p.validate(value)
         for (const e of p.validate.errors ?? []) {
           issues.push({
-            path: `${p.location}/${p.name}${e.instancePath}`,
+            path: `${p.location}/${p.name}${formatBodyPath(pointerSegments(value, e.instancePath)).slice(1)}`,
             message: e.message ?? 'invalid',
           })
         }
@@ -226,10 +231,10 @@ export function compileEndpointSchema(raw: unknown, label: string): CompiledEndp
     validateResponseBody(status: number, body: unknown): SchemaIssue[] {
       const validate = responseFor(status)
       if (!validate) {
-        return [{ path: '/', message: `no response schema declared for status ${status}` }]
+        return [{ path: '$', message: `no response schema declared for status ${status}` }]
       }
       validate(body)
-      return toIssues(validate.errors ?? [])
+      return toIssues(validate.errors ?? [], body)
     },
     validateFixtureBody(status: number, body: unknown): SchemaIssue[] {
       const validate = responseFor(status)
@@ -238,7 +243,7 @@ export function compileEndpointSchema(raw: unknown, label: string): CompiledEndp
       const errors = (validate.errors ?? []).filter(
         (e) => !isPlaceholderValue(valueAtPointer(body, e.instancePath)),
       )
-      return toIssues(errors)
+      return toIssues(errors, body)
     },
     guaranteesPresence(segments: Array<string | number>): boolean | undefined {
       return guaranteesPresence(requestSchema, segments)
@@ -333,17 +338,32 @@ function isPlaceholderValue(v: unknown): boolean {
   return typeof v === 'string' && PLACEHOLDER_RE.test(v)
 }
 
-// Resolves an Ajv instancePath (RFC 6901 JSON pointer) against the document.
-function valueAtPointer(root: unknown, pointer: string): unknown {
-  if (pointer === '') return root
+// An Ajv instancePath (RFC 6901 JSON pointer) as selector segments. A pointer
+// writes an array index and a numeric object key alike, so only the document
+// tells them apart. A parameter that Ajv coerced to an array is still a string
+// here, hence "not an object" rather than "an array".
+function pointerSegments(root: unknown, pointer: string): Array<string | number> {
+  if (pointer === '') return []
   let cur: unknown = root
-  for (const seg of pointer.slice(1).split('/')) {
-    const key = seg.replace(/~1/g, '/').replace(/~0/g, '~')
-    if (Array.isArray(cur)) cur = cur[Number(key)]
-    else if (cur !== null && typeof cur === 'object') cur = (cur as Record<string, unknown>)[key]
-    else return undefined
-  }
-  return cur
+  return pointer
+    .slice(1)
+    .split('/')
+    .map((raw) => {
+      const key = raw.replace(/~1/g, '/').replace(/~0/g, '~')
+      const segment = !isObjectRecord(cur) && /^\d+$/.test(key) ? Number(key) : key
+      cur = childAt(cur, segment)
+      return segment
+    })
+}
+
+function valueAtPointer(root: unknown, pointer: string): unknown {
+  return pointerSegments(root, pointer).reduce(childAt, root)
+}
+
+function childAt(node: unknown, segment: string | number): unknown {
+  return node !== null && typeof node === 'object'
+    ? (node as Record<string | number, unknown>)[segment]
+    : undefined
 }
 
 export function buildSchemaRegistry(catalog: Catalog): {

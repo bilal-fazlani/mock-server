@@ -175,6 +175,6 @@ describe('KeyValue, EmptyState, Card and Pair', () => {
   it('pair shows the place, then the name; a path is one segment', () => {
     const pair = html(<Pair place="query">limit</Pair>)
     expect(pair.indexOf('query')).toBeLessThan(pair.indexOf('limit'))
-    expect(html(<Pair>/amount</Pair>).match(/<span/g)).toHaveLength(2)
+    expect(html(<Pair>$.amount</Pair>).match(/<span/g)).toHaveLength(2)
   })
 })

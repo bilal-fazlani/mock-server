@@ -1207,7 +1207,7 @@ describe('schema validation (mocked path)', () => {
     expect(res.status).toBe(400)
     const body = json(res)
     expect(body.error).toMatch(/request does not match schema/)
-    expect(JSON.stringify(body.details)).toMatch(/\/amount/)
+    expect(JSON.stringify(body.details)).toContain('$.amount')
     expect(d.passthroughCalls).toHaveLength(0)
   })
 
@@ -1245,7 +1245,7 @@ describe('schema validation (mocked path)', () => {
     const body = json(res)
     expect(body.error).toMatch(/generated response does not match schema/)
     expect(body.scenario).toBe('bad_response')
-    expect(JSON.stringify(body.details)).toMatch(/\/ok/)
+    expect(JSON.stringify(body.details)).toContain('$.ok')
   })
 
   it('endpoints without a schema are untouched (no deps.schemas entry consulted)', async () => {
@@ -1290,7 +1290,7 @@ describe('schema validation (mocked path)', () => {
     expect(res.status).toBe(400)
     const details = JSON.stringify(json(res).details)
     expect(details).toMatch(/query\/limit/)
-    expect(details).toMatch(/\/amount/)
+    expect(details).toContain('$.amount')
   })
 
   it('records the request issues on the trace, not only in the 400 body', async () => {
@@ -1303,7 +1303,7 @@ describe('schema validation (mocked path)', () => {
     expect(trace.validation?.issues?.request?.total).toBe(2)
     expect(trace.validation?.issues?.request?.list?.map((i) => i.path)).toEqual([
       'query/limit',
-      '/amount',
+      '$.amount',
     ])
   })
 
@@ -1319,7 +1319,7 @@ describe('schema validation (mocked path)', () => {
       }),
     )
     expect(trace.validation?.response).toBe('failed')
-    expect(trace.validation?.issues?.response?.list?.[0].path).toBe('/ok')
+    expect(trace.validation?.issues?.response?.list?.[0].path).toBe('$.ok')
   })
 
   it('caps the traced issue list but keeps the true total', async () => {
@@ -1410,7 +1410,7 @@ describe('schema drift probe (proxy path, warn-only)', () => {
     )
     expect(trace.validation?.issues?.request?.total).toBe(1)
     expect(trace.validation?.issues?.request?.list).toEqual([
-      { path: '/amount', message: expect.stringContaining('number') },
+      { path: '$.amount', message: expect.stringContaining('number') },
     ])
   })
 
@@ -1428,7 +1428,7 @@ describe('schema drift probe (proxy path, warn-only)', () => {
       ),
     )
     expect(trace.validation?.issues?.response?.total).toBe(1)
-    expect(trace.validation?.issues?.response?.list?.[0].path).toBe('/ok')
+    expect(trace.validation?.issues?.response?.list?.[0].path).toBe('$.ok')
   })
 
   it('records ok for a conforming real response', async () => {

@@ -63,7 +63,7 @@ describe('validateRequestBody', () => {
   it('flags a wrong type with the instance path', () => {
     const issues = compiled.validateRequestBody({ customerId: 'c1', amount: 'lots' })
     expect(issues).toHaveLength(1)
-    expect(issues[0].path).toBe('/amount')
+    expect(issues[0].path).toBe('$.amount')
     expect(issues[0].message).toMatch(/number/)
   })
 
@@ -154,6 +154,54 @@ describe('response schema lookup', () => {
   })
 })
 
+describe('issue paths', () => {
+  const compiled = compileEndpointSchema(
+    {
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              properties: {
+                items: { type: 'array', items: { type: 'object', properties: { price: { type: 'number' } } } },
+                'assessment-request': { type: 'object', properties: { 'a/b~c': { type: 'number' } } },
+                byYear: { type: 'object', additionalProperties: { type: 'number' } },
+              },
+            },
+          },
+        },
+      },
+    },
+    'sys/ep',
+  )
+  const paths = (body: unknown) => compiled.validateRequestBody(body).map((issue) => issue.path)
+
+  it('writes a body path as a selector', () => {
+    expect(paths({ items: [{ price: 1 }, { price: 'x' }] })).toEqual(['$.items[1].price'])
+    expect(paths({ 'assessment-request': { 'a/b~c': 'x' } })).toEqual(["$['assessment-request']['a/b~c']"])
+  })
+
+  it('tells a numeric key from an array index', () => {
+    expect(paths({ byYear: { '2026': 'x' } })).toEqual(["$.byYear['2026']"])
+  })
+
+  it('writes the whole body as $', () => {
+    expect(paths('not an object')).toEqual(['$'])
+    expect(paths(null)).toEqual(['$'])
+  })
+
+  it('indexes into a parameter sent once but declared as an array', () => {
+    const c = compileEndpointSchema(
+      { parameters: [{ name: 'tag', in: 'query', schema: { type: 'array', items: { type: 'string', minLength: 2 } } }] },
+      'sys/ep',
+    )
+    expect(c.validateRequestParams({ pathParams: {}, query: new URLSearchParams('tag=x'), headers: {} })).toEqual([
+      { path: 'query/tag[0]', message: expect.any(String) },
+    ])
+  })
+})
+
 describe('validateResponseBody', () => {
   const compiled = compileEndpointSchema(RESPONSE_OP, 'sys/ep')
 
@@ -164,7 +212,7 @@ describe('validateResponseBody', () => {
   it('flags type violations with paths', () => {
     const issues = compiled.validateResponseBody(200, { customerId: 'c1', ok: 'yes' })
     expect(issues).toHaveLength(1)
-    expect(issues[0].path).toBe('/ok')
+    expect(issues[0].path).toBe('$.ok')
   })
 
   it('reports an unmatched status as an issue', () => {
@@ -190,7 +238,7 @@ describe('validateFixtureBody (placeholders are wildcards)', () => {
     const body = { customerId: '{{$.customerId}}', ok: 'yes' }
     const issues = compiled.validateFixtureBody(200, body)
     expect(issues).toHaveLength(1)
-    expect(issues[0].path).toBe('/ok')
+    expect(issues[0].path).toBe('$.ok')
   })
 
   it('still flags missing required properties', () => {
@@ -393,7 +441,7 @@ describe('validateRequestParams', () => {
     // A single occurrence satisfies the array schema too (form + explode default).
     expect(compiled.validateRequestParams(paramsInput({ search: '?cursor=a&tag=aa' }))).toEqual([])
     const issues = compiled.validateRequestParams(paramsInput({ search: '?cursor=a&tag=aa&tag=x' }))
-    expect(issues).toEqual([{ path: 'query/tag/1', message: expect.any(String) }])
+    expect(issues).toEqual([{ path: 'query/tag[1]', message: expect.any(String) }])
   })
 
   it('flags a missing required param and skips missing optional ones', () => {

@@ -270,7 +270,7 @@ describe('log store', () => {
     // asserted against the same fixed set.
     async function seedValidationStates(): Promise<void> {
       const states: Array<[string, LogEntry['trace']['validation']]> = [
-        ['lg_v_reqfail', { request: 'failed', issues: { request: { list: [{ path: '/amount', message: 'must be number' }], total: 1 } } }],
+        ['lg_v_reqfail', { request: 'failed', issues: { request: { list: [{ path: '$.amount', message: 'must be number' }], total: 1 } } }],
         ['lg_v_resfail', { response: 'failed' }],
         ['lg_v_reqdrift', { request: 'drift_warning' }],
         ['lg_v_resdrift', { request: 'ok', response: 'drift_warning' }],
@@ -345,7 +345,7 @@ describe('log store', () => {
 
       const full = await getLogEntry(db, 'lg_v_reqfail')
       expect(full?.trace.validation?.issues?.request?.list).toEqual([
-        { path: '/amount', message: 'must be number' },
+        { path: '$.amount', message: 'must be number' },
       ])
     })
   })

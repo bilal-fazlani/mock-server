@@ -21,8 +21,8 @@
       <div class="ms-cols">
         <div class="ms-field"><span class="ms-row"><span class="ms-label">Request</span><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg> 5 schema issues</span></span>
           <ul class="ms-issues" aria-label="Request schema issues">
-            <li><span class="ms-pair"><span class="ms-pair__value">/amount</span></span>must be number</li>
-            <li><span class="ms-pair"><span class="ms-pair__value">/currency</span></span>must be equal to one of the allowed values</li>
+            <li><span class="ms-pair"><span class="ms-pair__value">$.amount</span></span>must be number</li>
+            <li><span class="ms-pair"><span class="ms-pair__value">$.currency</span></span>must be equal to one of the allowed values</li>
             <li><span class="ms-pair"><span class="ms-pair__key">query</span><span class="ms-pair__value">limit</span></span>must be &lt;= 100</li>
             <li class="ms-issues__more">+2 more issues</li>
           </ul>
@@ -45,7 +45,7 @@
 }</code></pre></div></div>
         <div class="ms-field"><span class="ms-row"><span class="ms-label">Response · 3 ms</span><span class="ms-tag ms-tag--pick"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> drift · 1 issue</span><span class="ms-hint">A warning only. Nothing was blocked.</span></span>
           <ul class="ms-issues" aria-label="Response schema issues">
-            <li><span class="ms-pair"><span class="ms-pair__value">/balance</span></span>must have required property 'pending'</li>
+            <li><span class="ms-pair"><span class="ms-pair__value">$.balance</span></span>must have required property 'pending'</li>
           </ul>
           <div class="ms-code"><pre><code>{
   <span class="tk-key">"accountId"</span>: "acc-42",

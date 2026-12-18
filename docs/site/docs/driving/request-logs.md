@@ -82,7 +82,7 @@ passed" is always distinguishable from "never checked"**.
 Alongside the flags the trace carries *what* failed: up to **20 issues per
 side** under `trace.validation.issues.<side>`, each a `path` and a `message`,
 with the true `total` beside them when there were more. Paths are either body
-JSON pointers (`/amount`) or location-prefixed [parameter
+JSONPaths (`$.amount`) or location-prefixed [parameter
 paths](../building/schemas.md#request-parameters) (`query/limit`,
 `header/x-priority`).
 

@@ -200,8 +200,11 @@ schema source (`_schema.json` or a system `_spec` file):
   `details` array. `real` passthrough never blocks: mismatches are recorded
   as a `request` `drift_warning`, exactly like body drift. Parameter issue
   paths are prefixed with the location (`query/limit`, `header/x-priority`,
-  `path/thingId`); body issues keep their plain JSON-pointer paths
-  (`/amount`).
+  `path/thingId`), with the position added when the problem is inside a
+  repeated value (`query/tag[1]`). Body issue paths are JSONPaths
+  (`$.amount`, `$.items[0].price`, or `$` for the whole body), written the way
+  a body selector is, so you can paste a field's path into a selector or a
+  placeholder.
 - **Values are strings on the wire, typed in the schema.** Path, query, and
   header values arrive as strings and are *coerced* toward the declared type
   before validation: `?limit=42` satisfies `{ "type": "integer" }`,

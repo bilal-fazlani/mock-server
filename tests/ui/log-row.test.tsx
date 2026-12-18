@@ -259,7 +259,7 @@ describe('LogRow', () => {
       trace: {
         validation: {
           request: 'failed',
-          issues: { request: { list: [{ path: '/customerId', message: 'must be string' }], total: 1 } },
+          issues: { request: { list: [{ path: '$.customerId', message: 'must be string' }], total: 1 } },
         },
       },
     })
@@ -737,7 +737,7 @@ describe('LogRow schema validation', () => {
         entry={validated({
           request: 'failed',
           response: 'drift_warning',
-          issues: { request: { list: [{ path: '/amount', message: 'must be number' }], total: 3 } },
+          issues: { request: { list: [{ path: '$.amount', message: 'must be number' }], total: 3 } },
         })}
       />,
     )
@@ -795,14 +795,14 @@ describe('LogRow schema validation', () => {
     expect(html).toContain('No body.')
   })
 
-  it('renders the issues, splitting parameter paths from body pointers', () => {
+  it('renders the issues, splitting parameter paths from body paths', () => {
     const full = validated({
       request: 'failed',
       issues: {
         request: {
           list: [
             { path: 'query/limit', message: 'must be <= 100' },
-            { path: '/amount', message: 'must be number' },
+            { path: '$.amount', message: 'must be number' },
           ],
           total: 2,
         },
@@ -812,17 +812,17 @@ describe('LogRow schema validation', () => {
     expect(html).toContain('must be &lt;= 100')
     expect(html).toContain('must be number')
     // A location-prefixed parameter path splits into its own segment; a body
-    // JSON pointer stays whole.
+    // path stays whole.
     expect(html).toContain('>query<')
     expect(html).toContain('>limit<')
-    expect(html).toContain('>/amount<')
+    expect(html).toContain('>$.amount<')
     expect(html).not.toContain('more issue')
   })
 
   it('says how many issues were dropped past the trace cap', () => {
     const full = validated({
       response: 'drift_warning',
-      issues: { response: { list: [{ path: '/a', message: 'nope' }], total: 21 } },
+      issues: { response: { list: [{ path: '$.a', message: 'nope' }], total: 21 } },
     })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
     expect(html).toContain('+20 more issues')
@@ -833,7 +833,7 @@ describe('LogRow schema validation', () => {
       request: 'failed',
       response: 'drift_warning',
       issues: {
-        request: { list: [{ path: '/a', message: 'bad request' }], total: 1 },
+        request: { list: [{ path: '$.a', message: 'bad request' }], total: 1 },
         response: { list: [{ path: '/b', message: 'bad response' }], total: 1 },
       },
     })

@@ -754,7 +754,7 @@ describe('validateCatalog with _schema.json', () => {
     })
     const { errors } = validateCatalog(catalog([endpoint({ schema: OP })]), dir)
     expect(errors.join('\n')).toMatch(/does not match _schema\.json/)
-    expect(errors.join('\n')).toMatch(/\/ok/)
+    expect(errors.join('\n')).toContain('$.ok')
   })
 
   it('treats placeholder values as wildcards', () => {

@@ -54,7 +54,15 @@ unknown properties breaks on an upgrade that broke nothing. Existing fields are
 not removed or retyped, and the status code for an existing outcome does not
 change, without a major bump of `info.version`.
 
-!!! warning "The latest contract major bump moved every route"
+!!! warning "The latest contract major bump changed schema issue paths"
+    A schema issue's `path` is now a JSONPath: `$.items[0].amount` (was the JSON
+    pointer `/items/0/amount`), and `$` for the whole body (was `/`). Inside a
+    parameter's value it reads `query/tag[1]` (was `query/tag/1`). The same paths
+    appear in the `details` of a mocked `400` or `500`, in a log entry's
+    `trace.validation.issues`, and in startup and `validate` errors. Log entries
+    written before the upgrade keep the old form.
+
+!!! warning "An earlier major bump moved every route"
     Every route moved from `/ui/api/*` to `/api/*`, and the dashboard moved from
     `/ui` to `/`. Nothing answers on the old paths: a request there gets the admin
     port's `404`. Update any hard-coded URL, health checks included.
