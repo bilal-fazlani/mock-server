@@ -293,14 +293,9 @@ describe('EndpointView', () => {
     const html = view()
 
     expect(visibleText(html)).toContain('Accept Policy')
-    expect(visibleText(html)).toContain('Default')
     expect(visibleText(html)).not.toContain('accept_policy')
     expect(html).toContain('text-[0.95rem] font-semibold text-foreground')
-    expect(html).toContain('text-[0.78rem] font-[750] text-[var(--success)]')
-    expect(html).toContain('lucide-check')
-    expect(html.indexOf('text-[0.95rem] font-semibold text-foreground')).toBeLessThan(
-      html.indexOf('text-[0.78rem] font-[750] text-[var(--success)]'),
-    )
+    expect(html.indexOf('>Accept Policy<')).toBeLessThan(html.indexOf('data-color="blue"'))
   })
 
   it('does not render the implicit real passthrough scenario', () => {
@@ -355,10 +350,11 @@ describe('EndpointView', () => {
     expect(html).toMatch(/<button type="button" class="flex w-full items-center justify-between[^"]*bg-transparent[^"]*"/)
   })
 
-  it('uses the success color for the default marker', () => {
+  it('marks the default scenario with the blue default stamp', () => {
     const html = view()
 
-    expect(html).toContain('text-[0.78rem] font-[750] text-[var(--success)]')
+    expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>default</)
+    expect(html).not.toContain('lucide-check')
   })
 
   it('renders global endpoints without a profile selector', () => {

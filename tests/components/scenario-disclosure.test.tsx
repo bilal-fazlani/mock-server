@@ -19,12 +19,16 @@ function renderModalBody(body: React.ReactElement): string {
 }
 
 describe('ScenarioHoverCardBody', () => {
-  it('renders label, status pill, summary, and the response button', () => {
-    const html = renderToStaticMarkup(<ScenarioHoverCardBody option={frozen} onViewResponse={() => {}} />)
+  it('renders label, status tag, summary, and one link to the response', () => {
+    const html = renderToStaticMarkup(
+      <ScenarioHoverCardBody option={frozen} catalogHref="/catalog/s/e" onViewResponse={() => {}} />,
+    )
     expect(html).toContain('Frozen')
     expect(html).toContain('HTTP 403 Forbidden')
     expect(html).toContain('Account is frozen')
-    expect(html).toContain('View full response')
+    expect(html).toMatch(/<a href="\/catalog\/s\/e"[^>]*>View full response/)
+    // A hover card never holds a button.
+    expect(html).not.toContain('<button')
   })
   it('labels the resolver button as code and omits the pill without a status', () => {
     const html = renderToStaticMarkup(
@@ -33,11 +37,12 @@ describe('ScenarioHoverCardBody', () => {
     expect(html).toContain('View resolver code')
     expect(html).not.toContain('HTTP')
   })
-  it('renders passthrough without any response button', () => {
+  it('renders passthrough with its live stamp and no response link', () => {
     const html = renderToStaticMarkup(
       <ScenarioHoverCardBody option={{ displayName: 'Passthrough', summary: 'Forwards the request to the live upstream service.', kind: 'passthrough' }} />,
     )
-    expect(html).toContain('Forwards the request')
+    expect(html).toMatch(/data-slot="stamp" data-color="red"[^>]*>live</)
+    expect(html).toContain('aria-hidden="true"><circle')
     expect(html).not.toContain('View full response')
   })
   it('shows the resolved upstream url for passthrough when the base url is set', () => {

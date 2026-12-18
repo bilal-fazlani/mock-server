@@ -105,8 +105,8 @@ describe('ProfileForm', () => {
       <ProfileForm catalog={catalog} passthroughAsDefault={false} />,
     )
     expect(html).toContain('<section class="grid min-w-0 gap-3">')
-    expect(html).toContain('class="grid min-w-0 gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm"')
-    expect(html).toContain('<code class="min-w-0 text-secondary-foreground [overflow-wrap:anywhere]">/hello/world</code>')
+    expect(html).toMatch(/<section data-slot="endpoint-block" class="[^"]*min-w-0/)
+    expect(html).toMatch(/<span class="min-w-0 [^"]*\[overflow-wrap:anywhere\]">\/hello\/world<\/span>/)
   })
 
   it('allows a new profile to be submitted without a profile ID', () => {
@@ -153,14 +153,15 @@ describe('ProfileForm', () => {
     expect(checkedValue(html)).toBe('default')
   })
 
-  it('PASSTHROUGH_AS_DEFAULT=true: real is offered first and preselected on a brand-new profile', () => {
+  it('PASSTHROUGH_AS_DEFAULT=true: real is still offered last, and preselected on a brand-new profile', () => {
     const html = renderToStaticMarkup(
       <ProfileForm catalog={catalog} passthroughAsDefault={true} />,
     )
     const defaultIdx = html.indexOf('value="default"')
     const realIdx = html.indexOf('value="real"')
-    expect(realIdx).toBeLessThan(defaultIdx)
+    expect(realIdx).toBeGreaterThan(defaultIdx)
     expect(checkedValue(html)).toBe('real')
+    expect(html).toMatch(/data-slot="stamp" data-color="red"[^>]*>live</)
   })
 
   it('PASSTHROUGH_AS_DEFAULT=true: an existing profile gap shows real selected', () => {
@@ -320,11 +321,11 @@ describe('ProfileForm', () => {
     expect(resolverChip).toContain('aria-label="Resolved by code at request time"')
     expect(resolverChip).toContain('By amount')
     // …and NOT on the fixture-backed options ("Hello success", "Hold"), which
-    // keep their radio dot.
+    // keep their punched hole.
     expect(chipForValue(html, 'default')).not.toContain('aria-label="Resolved by code at request time"')
-    expect(chipForValue(html, 'default')).toContain('rounded-full')
+    expect(chipForValue(html, 'default')).toContain('data-slot="choice-hole"')
     expect(chipForValue(html, 'hold')).not.toContain('aria-label="Resolved by code at request time"')
-    expect(chipForValue(html, 'hold')).toContain('rounded-full')
+    expect(chipForValue(html, 'hold')).toContain('data-slot="choice-hole"')
     expect(html).toContain('Reset resolver history')
   })
 })

@@ -3,8 +3,8 @@ import { CodeBlock, CodeBlockLoading } from './ui/code-block'
 import { InlineAlert } from './ui/note'
 
 /** Stands in for {@link ScenarioContent} while the view is still being fetched. */
-export function ScenarioContentSkeleton() {
-  return <CodeBlockLoading label="Loading response" />
+export function ScenarioContentSkeleton({ fileName }: { fileName?: string }) {
+  return <CodeBlockLoading label="Loading response" fileName={fileName} />
 }
 
 export function ScenarioContent({ scenario }: { scenario: ScenarioView }) {

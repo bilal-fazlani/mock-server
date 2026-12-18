@@ -1,55 +1,62 @@
+'use client'
+
+import { useState } from 'react'
 import { FileCode, Globe, TriangleAlert } from 'lucide-react'
 import type { ScenarioOption } from '../../lib/scenarios'
+import { cn } from '@/lib/utils'
 import { ScenarioDisclosure } from './ScenarioDisclosure'
+import { passthroughLast, scenarioTone, unsetPassthroughSettings, type ScenarioTone } from './scenario-kind'
+import { Stamp } from './ui/stamp'
 
-type ScenarioTone = 'default' | 'nonDefault' | 'real'
+export const choiceBase =
+  'group/choice relative inline-flex min-h-control max-w-full cursor-pointer select-none items-center gap-space-2 rounded-card border border-solid border-edge bg-card py-[7px] pr-space-3 pl-[10px] text-left font-sans text-ui text-ink-muted hover:text-ink'
 
-function scenarioTone(key: string): ScenarioTone {
-  if (key === 'real') return 'real'
-  if (key !== 'default') return 'nonDefault'
-  return 'default'
+export const choicePicked: Record<ScenarioTone, string> = {
+  default: 'bg-tab-tip',
+  changed: 'bg-manila',
+  live: 'bg-tab-warn',
 }
 
-const cardBase =
-  'relative flex items-center gap-2.5 max-w-full cursor-pointer select-none rounded-lg border border-border bg-card px-3.5 py-2 pl-2.5 transition-colors hover:border-muted-foreground ' +
-  'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring has-[:focus-visible]:outline-offset-2'
-
-const cardTone: Record<ScenarioTone, string> = {
-  default: 'has-[:checked]:border-[var(--success)] has-[:checked]:bg-[var(--success-tint)]',
-  nonDefault: 'has-[:checked]:border-[var(--warning-border)] has-[:checked]:bg-[var(--warning-bg)]',
-  real: 'has-[:checked]:border-[#d92d20] has-[:checked]:bg-[rgba(217,45,32,0.12)]',
+const choiceCheckedTone: Record<ScenarioTone, string> = {
+  default: 'has-[:checked]:bg-tab-tip',
+  changed: 'has-[:checked]:bg-manila',
+  live: 'has-[:checked]:bg-tab-warn',
 }
 
-const dotBase = 'flex-none h-4 w-4 rounded-full border-2 border-border bg-card transition-colors'
-
-const dotTone: Record<ScenarioTone, string> = {
-  default: 'peer-checked:border-[5px] peer-checked:border-[var(--success)]',
-  nonDefault: 'peer-checked:border-[5px] peer-checked:border-[var(--warning-text)]',
-  real: 'peer-checked:border-[5px] peer-checked:border-[#d92d20]',
-}
-
-const iconTone: Record<ScenarioTone, string> = {
-  default: 'peer-checked:text-[var(--success)]',
-  nonDefault: 'peer-checked:text-[var(--warning-text)]',
-  real: 'peer-checked:text-[#d92d20]',
-}
-
-// Resolvers and passthrough have no fixture body to preview, so the radio circle
-// is spent on saying what the chip *is*: code, or the live upstream. Fixtures
-// keep the dot. The slot sits right after the hidden `peer` radio either way, so
-// the `peer-checked:` tone mechanics are identical.
-function ScenarioSlot({ kind, tone }: { kind: ScenarioOption['kind']; tone: ScenarioTone }) {
+/**
+ * The slot before a scenario's name: a punched hole for a fixture, filled once
+ * picked; the file-code icon for a resolver; the globe for Passthrough.
+ */
+export function ScenarioSlot({ kind, picked }: { kind: ScenarioOption['kind']; picked?: boolean }) {
   if (kind === 'fixture') {
-    return <span aria-hidden="true" className={`${dotBase} ${dotTone[tone]}`} />
+    return (
+      <span
+        aria-hidden="true"
+        data-slot="choice-hole"
+        className="grid size-[14px] flex-none place-content-center rounded-[50%] border border-solid border-current"
+      >
+        <span
+          className={cn(
+            'size-[6px] rounded-[50%] bg-current',
+            picked ? 'block' : 'hidden group-has-[:checked]/choice:block',
+          )}
+        />
+      </span>
+    )
   }
   const Icon = kind === 'resolver' ? FileCode : Globe
   const label = kind === 'resolver' ? 'Resolved by code at request time' : 'Forwards to the live upstream'
+  return <Icon className="size-icon-small flex-none" aria-label={label} role="img" />
+}
+
+export function PassthroughUnsetIcon({ unset }: { unset: string[] }) {
+  if (unset.length === 0) return null
   return (
-    <span
-      className={`inline-flex size-4 flex-none items-center justify-center text-muted-foreground transition-colors ${iconTone[tone]}`}
-    >
-      <Icon className="size-4" aria-label={label} role="img" />
-    </span>
+    <TriangleAlert
+      className="size-icon-small flex-none"
+      aria-label={`${unset.join(', ')} ${unset.length > 1 ? 'are' : 'is'} not set`}
+      role="img"
+    />
   )
 }
 
@@ -61,6 +68,7 @@ export function ScenarioPicker({
   scenarios,
   selected,
   unavailable,
+  onPick,
 }: {
   system: string
   endpointSlug: string
@@ -69,60 +77,70 @@ export function ScenarioPicker({
   scenarios: Record<string, ScenarioOption>
   selected: string
   unavailable?: string[]
+  onPick?: (value: string) => void
 }) {
+  const name = fieldName ?? `scenario:${endpointSlug}`
+  const [picked, setPicked] = useState(selected)
   const isUnavailable = (key: string) => unavailable?.includes(key) ?? false
+  const live = scenarioTone(picked, scenarios[picked]) === 'live' && !isUnavailable(picked)
+
   return (
-    <div className="flex flex-wrap gap-2">
-      {Object.entries(scenarios).map(([key, option]) => {
-        const tone = scenarioTone(key)
-        const disabled = isUnavailable(key)
-        const unset =
-          option.kind === 'passthrough'
-            ? [...(option.url == null && option.baseUrlEnv ? [option.baseUrlEnv] : []), ...(option.clientIdentityUnset ?? [])]
-            : []
-        const chip = (
-          <label
-            key={key}
-            className={`${cardBase} ${cardTone[tone]}${disabled ? ' opacity-55 cursor-not-allowed' : ''}`}
-          >
-            <input
-              type="radio"
-              name={fieldName ?? `scenario:${endpointSlug}`}
-              value={key}
-              defaultChecked={key === selected}
-              disabled={disabled}
-              className="peer absolute opacity-0 pointer-events-none"
-            />
-            <ScenarioSlot kind={option.kind} tone={tone} />
-            <span
-              className={`min-w-0 text-[0.9rem] font-medium [overflow-wrap:anywhere]${disabled ? ' line-through' : ''}`}
+    <div className="flex min-w-0 flex-wrap items-center gap-space-3">
+      <div
+        role="radiogroup"
+        aria-label={`Scenario for ${endpointDisplayName}`}
+        className="flex min-w-0 flex-wrap gap-space-2"
+        onChange={(e) => {
+          const target = e.target as HTMLInputElement
+          if (target?.name !== name) return
+          setPicked(target.value)
+          onPick?.(target.value)
+        }}
+      >
+        {passthroughLast(scenarios).map(([key, option]) => {
+          const tone = scenarioTone(key, option)
+          const disabled = isUnavailable(key)
+          const chip = (
+            <label
+              key={key}
+              data-tone={tone}
+              data-unavailable={disabled || undefined}
+              className={cn(
+                choiceBase,
+                'has-[:checked]:font-semibold has-[:checked]:text-tab-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link has-[:focus-visible]:outline-solid',
+                choiceCheckedTone[tone],
+                disabled && 'cursor-not-allowed border-dashed line-through hover:text-ink-muted',
+              )}
             >
-              {option.displayName}
-            </span>
-            {unset.length > 0 && (
-              <TriangleAlert
-                className="size-3.5 flex-none text-destructive"
-                aria-label={`${unset.join(', ')} ${unset.length > 1 ? 'are' : 'is'} not set`}
-                role="img"
+              <input
+                type="radio"
+                name={name}
+                value={key}
+                defaultChecked={key === selected}
+                disabled={disabled}
+                className="pointer-events-none absolute opacity-0"
               />
-            )}
-          </label>
-        )
-        // Dangling pins have nothing to disclose — no card, no modal.
-        if (disabled) return chip
-        return (
-          <ScenarioDisclosure
-            key={key}
-            system={system}
-            endpointSlug={endpointSlug}
-            endpointDisplayName={endpointDisplayName}
-            slug={key}
-            option={option}
-          >
-            {chip}
-          </ScenarioDisclosure>
-        )
-      })}
+              <ScenarioSlot kind={option.kind} />
+              <span className="min-w-0 [overflow-wrap:anywhere]">{option.displayName}</span>
+              <PassthroughUnsetIcon unset={unsetPassthroughSettings(option)} />
+            </label>
+          )
+          if (disabled) return chip
+          return (
+            <ScenarioDisclosure
+              key={key}
+              system={system}
+              endpointSlug={endpointSlug}
+              endpointDisplayName={endpointDisplayName}
+              slug={key}
+              option={option}
+            >
+              {chip}
+            </ScenarioDisclosure>
+          )
+        })}
+      </div>
+      {live && <Stamp>live</Stamp>}
     </div>
   )
 }

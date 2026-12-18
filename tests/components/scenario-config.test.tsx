@@ -101,9 +101,12 @@ describe('ScenarioConfig', () => {
     // One-line label: only the human-readable name is shown, never the raw key.
     expect(html).not.toMatch(/>timeout</)
     // Scenario-kind color coding on each step's trigger button.
-    expect(triggerClassForName(html, 'Timeout')).toContain('var(--warning-border)') // nonDefault
-    expect(triggerClassForName(html, 'Passthrough')).toContain('#d92d20') // real
-    expect(triggerClassForName(html, 'Success')).toContain('var(--success)') // default
+    expect(triggerTagForName(html, 'Timeout')).toContain('data-tone="changed"')
+    expect(triggerClassForName(html, 'Timeout')).toContain('bg-manila')
+    expect(triggerTagForName(html, 'Passthrough')).toContain('data-tone="live"')
+    expect(triggerClassForName(html, 'Passthrough')).toContain('bg-tab-warn')
+    expect(triggerTagForName(html, 'Success')).toContain('data-tone="default"')
+    expect(triggerClassForName(html, 'Success')).toContain('bg-tab-tip')
   })
 
   it('falls back to the scenario key as the label when no name exists', () => {
@@ -139,7 +142,7 @@ describe('ScenarioConfig', () => {
     expect(html).not.toContain('Move step')
   })
 
-  it('marks only the last step with a repeat icon, without ordinal text', () => {
+  it('says in words that only the last step repeats, without ordinal text', () => {
     const html = renderToStaticMarkup(
       <ScenarioConfig
         system="hello-system"
@@ -151,6 +154,8 @@ describe('ScenarioConfig', () => {
       />,
     )
     expect(html.match(/lucide-repeat/g)).toHaveLength(1)
+    expect(html.match(/repeats for every further call/g)).toHaveLength(1)
+    expect(html.indexOf('repeats for every further call')).toBeGreaterThan(html.indexOf('>Success<'))
     expect(html).not.toContain('1st call')
     expect(html).not.toContain('call onwards')
   })
@@ -168,7 +173,32 @@ describe('ScenarioConfig', () => {
       />,
     )
     expect(html).toContain('2 calls served')
-    expect(html).toContain('next')
+    const steps = html.match(/<li[^>]*>/g) ?? []
+    expect(steps).toHaveLength(3)
+    // Two served steps carry a tick instead of their number; the third is next.
+    expect(steps[0]).toContain('data-served="true"')
+    expect(steps[1]).toContain('data-served="true"')
+    expect(steps[2]).not.toContain('data-served')
+    expect(steps[2]).toContain('data-next="true"')
+    expect(html.match(/aria-label="Step \d, served"/g)).toHaveLength(2)
+    expect(html).toMatch(/data-slot="tag" data-tone="info"[^>]*>next</)
+  })
+
+  it('switches mode with Single and Sequence tabs', () => {
+    const html = renderToStaticMarkup(
+      <ScenarioConfig
+        system="hello-system"
+        endpointSlug="hello_world"
+        endpointDisplayName="Hello World"
+        scenarios={scenarios}
+        selection={['timeout', 'default']}
+        fallback="default"
+      />,
+    )
+    expect(html).toContain('role="tablist"')
+    expect(html).toMatch(/role="tab" aria-selected="false"[^>]*>Single</)
+    expect(html).toMatch(/role="tab" aria-selected="true"[^>]*>Sequence</)
+    expect(html).toContain('Add step')
   })
 
   it('omits progress when no calls were served', () => {

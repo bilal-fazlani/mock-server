@@ -2,14 +2,17 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { SquareArrowOutUpRight } from 'lucide-react'
+import { FileCode, Globe, SquareArrowOutUpRight } from 'lucide-react'
 import type { ScenarioOption } from '../../lib/scenarios'
 import type { ScenarioView } from '../(ui)/catalog/scenario-view'
 import { ScenarioContent, ScenarioContentSkeleton } from './ScenarioContent'
+import { quietLinkClass } from './EndpointBlock'
 import { StatusPill } from './StatusPill'
 import { Dialog, DialogBody, DialogContent } from './ui/dialog'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
 import { InlineAlert } from './ui/note'
+import { Stamp } from './ui/stamp'
+import { unsetPassthroughSettings } from './scenario-kind'
 
 // Views are immutable for the life of the page (catalog reloads restart the
 // server), so cache per scenario and dedupe concurrent opens. Failed fetches
@@ -31,47 +34,52 @@ function fetchView(system: string, endpointSlug: string, slug: string): Promise<
   return pending
 }
 
-const inlineCode = 'rounded-card bg-chip px-[5px] font-mono text-[0.9em] text-ink'
+const inlineCode = 'font-mono text-[0.9em] text-ink-muted'
 
 export function ScenarioHoverCardBody({
   option,
+  catalogHref,
   onViewResponse,
 }: {
   option: ScenarioOption
+  catalogHref?: string
   onViewResponse?: () => void
 }) {
+  const passthrough = option.kind === 'passthrough'
   return (
     <>
       <div className="flex min-w-0 flex-wrap items-center gap-space-2 font-mono text-block-title">
+        {option.kind === 'resolver' && <FileCode className="size-icon-small flex-none" aria-hidden="true" />}
+        {passthrough && <Globe className="size-icon-small flex-none" aria-hidden="true" />}
         <span className="[overflow-wrap:anywhere]">{option.displayName}</span>
         <StatusPill value={option.status ?? null} />
+        {passthrough && <Stamp>live</Stamp>}
       </div>
-      {option.summary && (
+      {!passthrough && option.summary && (
         <p data-slot="scenario-summary" className="m-0 text-ink-muted [overflow-wrap:anywhere]">
           {option.summary}
         </p>
       )}
-      {option.kind === 'passthrough' && option.url && (
-        <p className="m-0 font-mono [overflow-wrap:anywhere]">
-          <span className="text-ink-muted">&rarr;</span> {option.url}
-        </p>
+      {passthrough && option.url && (
+        <p className="m-0 font-mono [overflow-wrap:anywhere]">&rarr; {option.url}</p>
       )}
-      {option.kind === 'passthrough' &&
-        [...(option.url ? [] : [option.baseUrlEnv]), ...(option.clientIdentityUnset ?? [])].map(
-          (name) => (
-            <InlineAlert key={name}>
-              <code className={inlineCode}>{name}</code> is not set — requests will fail.
-            </InlineAlert>
-          ),
-        )}
-      {option.kind !== 'passthrough' && onViewResponse && (
-        <button
-          type="button"
-          className="cursor-pointer justify-self-start border-0 bg-transparent p-0 text-left text-link hover:underline"
-          onClick={onViewResponse}
+      {unsetPassthroughSettings(option).map((name) => (
+        <InlineAlert key={name}>
+          <code className={inlineCode}>{name}</code> is not set. Requests will fail.
+        </InlineAlert>
+      ))}
+      {!passthrough && onViewResponse && (
+        <a
+          href={catalogHref}
+          className="justify-self-start text-link underline hover:decoration-2"
+          onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+            e.preventDefault()
+            onViewResponse()
+          }}
         >
           {option.kind === 'resolver' ? 'View resolver code →' : 'View full response →'}
-        </button>
+        </a>
       )}
     </>
   )
@@ -96,18 +104,22 @@ export function ScenarioResponseModalBody({
   option,
   catalogHref,
   endpointDisplayName,
+  slug,
 }: {
   state: ModalState
   option: ScenarioOption
   catalogHref: string
   endpointDisplayName: string
+  slug?: string
 }) {
   return (
     <DialogBody>
       {option.summary && (
         <p className="m-0 text-small text-ink-muted [overflow-wrap:anywhere]">{option.summary}</p>
       )}
-      {state.kind === 'loading' && <ScenarioContentSkeleton />}
+      {state.kind === 'loading' && (
+        <ScenarioContentSkeleton fileName={option.kind === 'resolver' && slug ? `${slug}.mjs` : undefined} />
+      )}
       {state.kind === 'error' && (
         <InlineAlert>
           Could not load the response.{' '}
@@ -119,7 +131,7 @@ export function ScenarioResponseModalBody({
       {state.kind === 'ready' && <ScenarioContent scenario={state.view} />}
       <Link
         href={catalogHref}
-        className="inline-flex items-center gap-1.5 justify-self-start text-small text-ink-muted no-underline hover:text-ink hover:underline"
+        className={`${quietLinkClass} justify-self-start`}
       >
         <SquareArrowOutUpRight className="size-icon-small" aria-hidden="true" />
         Open {endpointDisplayName} in the catalog
@@ -194,6 +206,7 @@ export function ScenarioDisclosure({
         <HoverCardContent>
           <ScenarioHoverCardBody
             option={option}
+            catalogHref={`/catalog/${system}/${endpointSlug}`}
             onViewResponse={
               option.kind === 'passthrough'
                 ? undefined
@@ -218,6 +231,7 @@ export function ScenarioDisclosure({
               option={option}
               catalogHref={`/catalog/${system}/${endpointSlug}`}
               endpointDisplayName={endpointDisplayName}
+              slug={slug}
             />
           </DialogContent>
         </Dialog>

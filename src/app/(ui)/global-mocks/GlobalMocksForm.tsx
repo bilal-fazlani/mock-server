@@ -1,5 +1,3 @@
-import Link from 'next/link'
-import { SquareArrowOutUpRight } from 'lucide-react'
 import type { Catalog, EndpointDef, SystemDef } from '../../../lib/catalog/types'
 import { resolveClientIdentity, unsetClientIdentityEnv } from '../../../lib/client-identity'
 import type { GlobalMockScenario } from '../../../lib/profiles/store'
@@ -11,7 +9,7 @@ import {
 } from '../../../lib/scenarios'
 import { Alert } from '../../components/Alert'
 import { Button } from '../../components/ui/button'
-import { MethodBadge } from '../../components/MethodBadge'
+import { EndpointBlock } from '../../components/EndpointBlock'
 import { GlobalScenarioConfig } from './GlobalScenarioConfig'
 import { resetGlobalDynamicHistoryAction, saveGlobalMocks } from './actions'
 
@@ -77,17 +75,14 @@ export function GlobalMocksForm({
                     ? identity.message
                     : null
                 return (
-                  <div
+                  <EndpointBlock
                     key={endpoint.slug}
-                    className="grid min-w-0 gap-3.5 rounded-lg border border-edge bg-card px-5 py-[18px]"
+                    method={endpoint.method}
+                    path={endpoint.path}
+                    name={endpoint.displayName}
+                    global
+                    schema={Boolean(endpoint.schema)}
                   >
-                    <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                      <MethodBadge method={endpoint.method} />
-                      <code className="min-w-0 text-ink-muted [overflow-wrap:anywhere]">
-                        {endpoint.path}
-                      </code>
-                      <span className="min-w-0 font-[550]">{endpoint.displayName}</span>
-                    </div>
                     {stale && (
                       <Alert>
                         Stale selection &ldquo;{stored}&rdquo; no longer valid — pick a new scenario and
@@ -127,16 +122,8 @@ export function GlobalMocksForm({
                         system.slug,
                         endpoint.slug,
                       )}
-                    >
-                      <Link
-                        href={`/catalog/${system.slug}/${endpoint.slug}`}
-                        className="ml-auto inline-flex items-center gap-1.5 text-[0.78rem] text-ink-muted hover:text-ink hover:no-underline"
-                      >
-                        <SquareArrowOutUpRight className="size-3" aria-hidden="true" />
-                        View in catalog
-                      </Link>
-                    </GlobalScenarioConfig>
-                  </div>
+                    />
+                  </EndpointBlock>
                 )
               })}
             </section>

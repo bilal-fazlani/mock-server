@@ -1,9 +1,9 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import { Check } from 'lucide-react'
 import { ScenarioContent, parseFixtureJson } from '../../components/ScenarioContent'
 import { StatusPill } from '../../components/StatusPill'
+import { Stamp } from '../../components/ui/stamp'
 import type { ScenarioView } from './scenario-view'
 
 export function EndpointScenarios({ scenarios }: { scenarios: ScenarioView[] }) {
@@ -94,10 +94,9 @@ export function EndpointScenarios({ scenarios }: { scenarios: ScenarioView[] }) 
                     </span>
                   </span>
                   {scenario.isDefault && (
-                    <span className="ml-auto inline-flex flex-none items-center justify-end gap-1.5 text-[0.78rem] font-[750] text-[var(--success)]">
-                      <Check className="size-[15px] stroke-[2.6]" aria-hidden="true" />
-                      Default
-                    </span>
+                    <Stamp color="blue" className="ml-auto flex-none">
+                      default
+                    </Stamp>
                   )}
                 </button>
                 <div id={panelId} className="pl-[33px] pr-3.5 pb-3.5 pt-0" hidden={!isOpen}>

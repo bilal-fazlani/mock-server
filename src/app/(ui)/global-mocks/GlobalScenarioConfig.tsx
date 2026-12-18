@@ -2,12 +2,13 @@
 
 import { useState } from 'react'
 import { involvesResolver, type ScenarioOption } from '../../../lib/scenarios'
+import { EndpointBlockFoot } from '../../components/EndpointBlock'
 import { ResetButton } from '../../components/ResetButton'
 import { ScenarioPicker } from '../../components/ScenarioPicker'
 
 /**
  * The global-mocks counterpart of the profile form's `ScenarioConfig`: the
- * scenario radios plus the footer that hangs off whatever is *picked*.
+ * scenario picker plus the block's foot, which hangs off whatever is *picked*.
  *
  * It exists to make "Reset resolver history" appear the moment a resolver-backed
  * scenario is selected, exactly as it does on a profile — the rest of
@@ -23,7 +24,6 @@ export function GlobalScenarioConfig({
   selected,
   unavailable,
   resetDynamicAction,
-  children,
 }: {
   system: string
   endpointSlug: string
@@ -36,35 +36,29 @@ export function GlobalScenarioConfig({
   unavailable?: string[]
   /** Server action for the reset-resolver-history button, bound to this endpoint. */
   resetDynamicAction: (formData: FormData) => Promise<void>
-  /** Footer content rendered beside the reset button — the catalog link. */
-  children?: React.ReactNode
 }) {
   const [picked, setPicked] = useState(selected)
 
   return (
     <>
-      <div
-        onChange={(e) => {
-          const target = e.target as HTMLInputElement
-          if (target?.name === fieldName) setPicked(target.value)
-        }}
-      >
-        <ScenarioPicker
-          system={system}
-          endpointSlug={endpointSlug}
-          endpointDisplayName={endpointDisplayName}
-          fieldName={fieldName}
-          scenarios={scenarios}
-          selected={selected}
-          unavailable={unavailable}
-        />
-      </div>
-      <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-2.5">
-        {involvesResolver(scenarios, picked) && (
-          <ResetButton formAction={resetDynamicAction}>Reset resolver history</ResetButton>
-        )}
-        {children}
-      </div>
+      <ScenarioPicker
+        system={system}
+        endpointSlug={endpointSlug}
+        endpointDisplayName={endpointDisplayName}
+        fieldName={fieldName}
+        scenarios={scenarios}
+        selected={selected}
+        unavailable={unavailable}
+        onPick={setPicked}
+      />
+      <EndpointBlockFoot
+        catalogHref={`/catalog/${system}/${endpointSlug}`}
+        end={
+          involvesResolver(scenarios, picked) && (
+            <ResetButton formAction={resetDynamicAction}>Reset resolver history</ResetButton>
+          )
+        }
+      />
     </>
   )
 }

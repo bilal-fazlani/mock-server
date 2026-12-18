@@ -118,11 +118,11 @@ describe('GlobalMocksForm reset dynamic history button', () => {
     expect(resolverChip).toContain('aria-label="Resolved by code at request time"')
     expect(resolverChip).toContain('>dynamic<')
     // …and NOT on the fixture-backed options ("Token", "Expired"), which keep
-    // their radio dot.
+    // their punched hole.
     expect(chipForValue(html, 'default')).not.toContain('aria-label="Resolved by code at request time"')
-    expect(chipForValue(html, 'default')).toContain('rounded-full')
+    expect(chipForValue(html, 'default')).toContain('data-slot="choice-hole"')
     expect(chipForValue(html, 'expired')).not.toContain('aria-label="Resolved by code at request time"')
-    expect(chipForValue(html, 'expired')).toContain('rounded-full')
+    expect(chipForValue(html, 'expired')).toContain('data-slot="choice-hole"')
   })
 })
 
@@ -140,6 +140,14 @@ describe('GlobalMocksForm catalog link', () => {
     const html = render([])
     expect(html).toContain('href="/catalog/hello-system/oauth_token"')
     expect(html).toContain('View in catalog')
+  })
+
+  it('draws each global endpoint as a block with the global stamp and no mode tabs', () => {
+    const html = render([])
+    expect(html).toContain('data-slot="endpoint-block"')
+    expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>global</)
+    expect(html).not.toContain('role="tablist"')
+    expect(html).not.toContain('>Sequence<')
   })
 
   it('keeps the link when the reset button also renders', () => {

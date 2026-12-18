@@ -1,11 +1,9 @@
-import Link from 'next/link'
-import { SquareArrowOutUpRight } from 'lucide-react'
 import type { Catalog } from '../../../lib/catalog/types'
 import { renderableStaleEndpoints, staleScenarios } from '../../../lib/profiles/stale'
 import type { MockProfile } from '../../../lib/profiles/store'
 import { implicitScenario, isProfiledEndpoint, scenariosWithPassthrough } from '../../../lib/scenarios'
 import { Alert } from '../../components/Alert'
-import { MethodBadge } from '../../components/MethodBadge'
+import { EndpointBlock } from '../../components/EndpointBlock'
 import { resetDynamicHistoryAction, resetScenarioProgressAction, saveProfile } from './actions'
 import { ProfileIdentityCard } from './ProfileIdentityCard'
 import { ScenarioConfig } from './ScenarioConfig'
@@ -60,17 +58,13 @@ export function ProfileForm({
               const selected = profile?.endpointScenarios[endpoint.slug]
               const isStale = endpoint.slug in stale
               return (
-                <div
+                <EndpointBlock
                   key={endpoint.slug}
-                  className="grid min-w-0 gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm"
+                  method={endpoint.method}
+                  path={endpoint.path}
+                  name={endpoint.displayName}
+                  schema={Boolean(endpoint.schema)}
                 >
-                  <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-                    <MethodBadge method={endpoint.method} />
-                    <code className="min-w-0 text-secondary-foreground [overflow-wrap:anywhere]">
-                      {endpoint.path}
-                    </code>
-                    <span className="min-w-0 font-[550]">{endpoint.displayName}</span>
-                  </div>
                   {isStale && (
                     <Alert>
                       Stale selection &ldquo;{stale[endpoint.slug]}&rdquo; no longer valid — pick a
@@ -92,16 +86,7 @@ export function ProfileForm({
                       profile ? resetDynamicHistoryAction.bind(null, endpoint.slug) : undefined
                     }
                   />
-                  <div className="-mt-1 flex justify-end">
-                    <Link
-                      href={`/catalog/${system.slug}/${endpoint.slug}`}
-                      className="inline-flex items-center gap-1.5 text-[0.78rem] text-muted-foreground hover:text-foreground hover:no-underline"
-                    >
-                      <SquareArrowOutUpRight className="size-3" aria-hidden="true" />
-                      View in catalog
-                    </Link>
-                  </div>
-                </div>
+                </EndpointBlock>
               )
             })}
           </section>

@@ -28,31 +28,8 @@ function labelClassForValue(html: string, value: string): string {
   return match[1]
 }
 
-// The "dot" indicator span (aria-hidden) is the first span rendered after the
-// radio input inside each label. Only fixture chips have one — resolver and
-// passthrough chips carry an icon in that slot instead.
-function dotClassForValue(html: string, value: string): string {
-  const valueIndex = html.indexOf(`value="${value}"`)
-  if (valueIndex === -1) throw new Error(`value ${value} not found`)
-  const marker = '<span aria-hidden="true" class="'
-  const spanStart = html.indexOf(marker, valueIndex)
-  if (spanStart === -1) throw new Error(`dot span for ${value} not found`)
-  const classStart = spanStart + marker.length
-  const classEnd = html.indexOf('"', classStart)
-  return html.slice(classStart, classEnd)
-}
-
-// Resolver and passthrough chips carry an icon wrapper span in the dot's slot —
-// same position, no `aria-hidden` — so it is the first plain span after the input.
-function iconSlotClassForValue(html: string, value: string): string {
-  const valueIndex = html.indexOf(`value="${value}"`)
-  if (valueIndex === -1) throw new Error(`value ${value} not found`)
-  const marker = '<span class="'
-  const spanStart = html.indexOf(marker, valueIndex)
-  if (spanStart === -1) throw new Error(`icon slot for ${value} not found`)
-  const classStart = spanStart + marker.length
-  const classEnd = html.indexOf('"', classStart)
-  return html.slice(classStart, classEnd)
+function hasHole(html: string, value: string): boolean {
+  return chipForValue(html, value).includes('data-slot="choice-hole"')
 }
 
 // One scenario chip's markup: from its radio input to the end of the enclosing
@@ -63,19 +40,6 @@ function chipForValue(html: string, value: string): string {
   const end = html.indexOf('</label>', start)
   if (end === -1) throw new Error(`chip ${value} is not closed`)
   return html.slice(start, end)
-}
-
-// The label-text span is the next `<span class="...">` after the dot span.
-function textSpanClassForValue(html: string, value: string): string {
-  const dotClass = dotClassForValue(html, value)
-  const dotMarkerIndex = html.indexOf(`<span aria-hidden="true" class="${dotClass}">`, html.indexOf(`value="${value}"`))
-  const dotEnd = html.indexOf('</span>', dotMarkerIndex)
-  const marker = '<span class="'
-  const spanStart = html.indexOf(marker, dotEnd)
-  if (spanStart === -1) throw new Error(`text span for ${value} not found`)
-  const classStart = spanStart + marker.length
-  const classEnd = html.indexOf('"', classStart)
-  return html.slice(classStart, classEnd)
 }
 
 describe('ScenarioPicker', () => {
@@ -139,15 +103,24 @@ describe('ScenarioPicker', () => {
         selected="success"
       />,
     )
-    // The card itself never exceeds its container...
+    // The card never exceeds its container, and the name wraps rather than truncating.
     expect(labelClassForValue(html, 'success')).toContain('max-w-full')
-    // ...and the label text is allowed to shrink and wrap anywhere instead of
-    // forcing the card wider than the page.
-    expect(textSpanClassForValue(html, 'success')).toContain('min-w-0')
-    expect(textSpanClassForValue(html, 'success')).toContain('[overflow-wrap:anywhere]')
+    expect(chipForValue(html, 'success')).toContain('class="min-w-0 [overflow-wrap:anywhere]">Hello success<')
+    expect(html).not.toContain('truncate')
   })
-
-  it('marks only non-default and non-real scenarios for alternate selected styling', () => {
+  it('offers Passthrough last, whatever order the options arrive in', () => {
+    const html = renderToStaticMarkup(
+      <ScenarioPicker
+        system="hello-system"
+        endpointSlug="hello_world"
+        endpointDisplayName="Hello World"
+        scenarios={scenarios}
+        selected="success"
+      />,
+    )
+    expect(html.indexOf('value="real"')).toBeGreaterThan(html.indexOf('value="failure"'))
+  })
+  it('fills the picked choice by how it differs from the catalog', () => {
     const html = renderToStaticMarkup(
       <ScenarioPicker
         system="hello-system"
@@ -161,45 +134,30 @@ describe('ScenarioPicker', () => {
         selected="failure"
       />,
     )
-
-    // "Alternate" (warning/amber) styling is the nonDefault tone's `has-[:checked]`
-    // classes; only the non-default, non-real scenario should carry them.
-    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:border-[var(--warning-border)]')
-    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:bg-[var(--warning-bg)]')
-    expect(labelClassForValue(html, 'default')).not.toContain('warning-border')
-    expect(labelClassForValue(html, 'real')).not.toContain('warning-border')
+    expect(labelTagForValue(html, 'default')).toContain('data-tone="default"')
+    expect(labelTagForValue(html, 'failure')).toContain('data-tone="changed"')
+    expect(labelTagForValue(html, 'real')).toContain('data-tone="live"')
+    expect(labelClassForValue(html, 'default')).toContain('has-[:checked]:bg-tab-tip')
+    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:bg-manila')
+    expect(labelClassForValue(html, 'real')).toContain('has-[:checked]:bg-tab-warn')
+    // The fill is never the only signal: the picked choice is also heavier.
+    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:font-semibold')
   })
 
-  it('uses green for default, red for real, and yellow for other selected scenarios', () => {
-    const html = renderToStaticMarkup(
-      <ScenarioPicker
-        system="hello-system"
-        endpointSlug="hello_world"
-        endpointDisplayName="Hello World"
-        scenarios={{
-          default: { displayName: 'Default success', kind: 'fixture' },
-          failure: { displayName: 'Failure', kind: 'fixture' },
-          real: { displayName: 'Passthrough', kind: 'passthrough' },
-        }}
-        selected="failure"
-      />,
-    )
-
-    // Card border/background per tone, applied when the radio is checked.
-    expect(labelClassForValue(html, 'default')).toContain('has-[:checked]:border-[var(--success)]')
-    expect(labelClassForValue(html, 'default')).toContain('has-[:checked]:bg-[var(--success-tint)]')
-    expect(labelClassForValue(html, 'real')).toContain('has-[:checked]:border-[#d92d20]')
-    expect(labelClassForValue(html, 'real')).toContain('has-[:checked]:bg-[rgba(217,45,32,0.12)]')
-    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:border-[var(--warning-border)]')
-    expect(labelClassForValue(html, 'failure')).toContain('has-[:checked]:bg-[var(--warning-bg)]')
-
-    // The slot indicator follows the same per-tone coloring — the dot for
-    // fixtures, the icon for passthrough.
-    expect(dotClassForValue(html, 'default')).toContain('peer-checked:border-[var(--success)]')
-    expect(dotClassForValue(html, 'failure')).toContain('peer-checked:border-[var(--warning-text)]')
-    expect(iconSlotClassForValue(html, 'real')).toContain('peer-checked:text-[#d92d20]')
+  it('puts the red live stamp beside the group only while Passthrough is picked', () => {
+    const render = (selected: string) =>
+      renderToStaticMarkup(
+        <ScenarioPicker
+          system="hello-system"
+          endpointSlug="hello_world"
+          endpointDisplayName="Hello World"
+          scenarios={scenarios}
+          selected={selected}
+        />,
+      )
+    expect(render('real')).toMatch(/data-slot="stamp" data-color="red"[^>]*>live</)
+    expect(render('success')).not.toContain('data-slot="stamp"')
   })
-
   it('replaces the radio circle with a file-code icon on resolver chips and a globe on real', () => {
     const html = renderToStaticMarkup(
       <ScenarioPicker
@@ -216,9 +174,10 @@ describe('ScenarioPicker', () => {
     )
     expect(html).toContain('aria-label="Resolved by code at request time"')
     expect(html).toContain('aria-label="Forwards to the live upstream"')
-    // fixtures keep the radio dot; icon chips have no dot span
-    expect(dotClassForValue(html, 'default')).toContain('rounded-full')
-    expect(() => dotClassForValue(html, 'dynamic')).toThrow()
+    // fixtures keep the punched hole; icon chips have none
+    expect(hasHole(html, 'default')).toBe(true)
+    expect(hasHole(html, 'dynamic')).toBe(false)
+    expect(hasHole(html, 'real')).toBe(false)
   })
 
   it('renders enabled chips as hover-card triggers but leaves unavailable chips bare', () => {
@@ -242,8 +201,7 @@ describe('ScenarioPicker', () => {
     // trigger — no hover card, no modal, however it is styled.
     expect(labelTagForValue(html, 'ghost')).not.toContain('data-state')
     expect(labelTagForValue(html, 'ghost')).not.toContain('hover-card-trigger')
-    const ghostLabel = labelClassForValue(html, 'ghost')
-    expect(ghostLabel).toContain('opacity-55')
+    expect(labelTagForValue(html, 'ghost')).toContain('data-unavailable="true"')
   })
 
   it('renders an unavailable scenario as a disabled radio that still shows as selected', () => {
@@ -257,11 +215,10 @@ describe('ScenarioPicker', () => {
         unavailable={['dynamic']}
       />,
     )
-    // Visually marked as unavailable: dimmed card, not-allowed cursor, and
-    // struck-through label text.
-    expect(labelClassForValue(html, 'dynamic')).toContain('opacity-55')
+    // Marked as unavailable: struck through, and it cannot be picked.
+    expect(labelTagForValue(html, 'dynamic')).toContain('data-unavailable="true"')
+    expect(labelClassForValue(html, 'dynamic')).toContain('line-through')
     expect(labelClassForValue(html, 'dynamic')).toContain('cursor-not-allowed')
-    expect(textSpanClassForValue(html, 'dynamic')).toContain('line-through')
     expect(html).toMatch(/<input type="radio" disabled=""[^>]*checked="" value="dynamic"/)
   })
 
@@ -334,9 +291,8 @@ describe('ScenarioPicker', () => {
         unavailable={['failure']}
       />,
     )
-    expect(labelClassForValue(html, 'success')).not.toContain('opacity-55')
-    expect(labelClassForValue(html, 'success')).not.toContain('cursor-not-allowed')
-    expect(textSpanClassForValue(html, 'success')).not.toContain('line-through')
+    expect(labelTagForValue(html, 'success')).not.toContain('data-unavailable')
+    expect(labelClassForValue(html, 'success')).not.toContain('line-through')
     expect(html).not.toContain('disabled="" value="success"')
   })
 })
