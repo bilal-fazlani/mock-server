@@ -41,7 +41,7 @@ export function CopyProfileIdButton({ value }: { value: string }) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="default"
       size="icon"
       aria-label={copied ? 'Copied profile ID' : 'Copy profile ID'}
       title={copied ? 'Copied' : 'Copy profile ID'}

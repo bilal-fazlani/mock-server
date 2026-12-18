@@ -32,7 +32,9 @@ The previews switch themes with `data-theme="dark"` on the root element; the app
 | Radius | `rounded-card`, `rounded-t-tab` |
 | Type | `text-page-title`, `text-section`, `text-block-title`, `text-wordmark`, `text-button`, `text-button-small`, `text-label`, `text-tag`, `text-code`, `text-stamp` with `font-mono`; `text-body`, `text-ui`, `text-small` with `font-sans` |
 
-Each type utility sets size, line height, weight and, for the mono headings and the stamp, tracking. Tailwind's own shadow scale is removed, so `shadow-sm` and its kin draw nothing.
+Each type utility sets size, line height, weight and, for the mono headings and the stamp, tracking. Tailwind's own shadow scale is removed, so `shadow-sm` and its kin draw nothing. `cn` in `src/lib/utils.ts` knows these names, so `cn("text-button", "text-ink")` keeps both; a new type, spacing or radius token goes into its list too.
+
+`ruled-lines` draws the `rule` lines at the `line` pitch, for a multi-line field, a loading block or an empty card.
 
 ### Legacy aliases
 
@@ -52,6 +54,20 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 
 | Primitive | File | Reference |
 |---|---|---|
+| Button (primary, default, ghost; sizes `default`, `sm`, `icon`, `icon-sm`), `ButtonDot` | `ui/button.tsx` | `Button` |
+| Field (label, hint, error), `FieldLabel`, `FieldHint`, `FieldError` | `ui/field.tsx` | `Field` |
+| Input (`mono` for identifiers and code) | `ui/input.tsx` | `Field` |
+| Textarea, ruled at the `line` pitch (`mono`) | `ui/textarea.tsx` | `Field` |
+| Label, and `OptionLabel` beside a checkbox, radio or switch | `ui/label.tsx` | `Field`, `SelectionControls` |
+| Search, with its shortcut hint and clear button | `ui/search.tsx`, `components/SearchClearButton.tsx` | `Search` |
+| Select (trigger and list) | `ui/select.tsx` | `Select` |
+| Dropdown menu | `ui/dropdown-menu.tsx` | `Select` (menu) |
+| The list a select and a menu share | `ui/menu-list.ts` | `Select` |
+| Segmented | `ui/segmented.tsx` | `Segmented` |
+| Tabs | `ui/tabs.tsx` | `Tabs` |
+| Checkbox | `ui/checkbox.tsx` | `SelectionControls` |
+| Radio group | `ui/radio-group.tsx` | `SelectionControls` |
+| Switch | `ui/switch.tsx` | `SelectionControls` |
 
 The tickets that build each primitive add its row.
 

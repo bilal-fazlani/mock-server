@@ -64,7 +64,7 @@ export function RecentActivity({
             Times in {zone.label}
           </span>
         </div>
-        <Button asChild variant="secondary" size="sm">
+        <Button asChild variant="default" size="sm">
           <Link href={logsHref(withLogSearchFilter('', 'profile', profileId))}>View all logs</Link>
         </Button>
       </div>

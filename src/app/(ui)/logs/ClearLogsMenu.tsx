@@ -55,7 +55,7 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
     <>
       <DropdownMenu onOpenChange={(open) => open && loadCounts()}>
         <DropdownMenuTrigger asChild>
-          <Button type="button" variant="ghost" size="icon" aria-label="More log actions" className="size-8">
+          <Button type="button" variant="ghost" size="icon-sm" aria-label="More log actions">
             <Ellipsis className="size-4" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
@@ -73,7 +73,6 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
             </>
           )}
           <DropdownMenuItem
-            variant="destructive"
             disabled={counts?.total === 0}
             onSelect={() => setConfirming('all')}
           >
@@ -120,13 +119,13 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
           )}
           <div className="mt-1 flex justify-end gap-2">
             <DialogClose asChild>
-              <Button type="button" variant="outline" disabled={deleting}>
+              <Button type="button" variant="default" disabled={deleting}>
                 Cancel
               </Button>
             </DialogClose>
             <Button
               type="button"
-              variant="destructive"
+              variant="default"
               disabled={deleting}
               onClick={() => confirming && confirm(confirming)}
             >

@@ -48,7 +48,7 @@ export default async function HomePage({
               </span>
             )}
           </div>
-          <Button asChild>
+          <Button asChild variant="primary">
             <Link href="/profiles/new">Create new profile</Link>
           </Button>
         </div>

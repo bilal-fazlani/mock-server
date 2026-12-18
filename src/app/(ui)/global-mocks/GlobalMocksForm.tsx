@@ -145,7 +145,7 @@ export function GlobalMocksForm({
       )}
 
       <div>
-        <Button type="submit">Save global mocks</Button>
+        <Button type="submit" variant="primary">Save global mocks</Button>
       </div>
     </form>
   )

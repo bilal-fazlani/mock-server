@@ -12,11 +12,11 @@ function ConfirmDelete() {
   return (
     <>
       <DialogClose asChild>
-        <Button type="button" variant="outline" disabled={pending}>
+        <Button type="button" variant="default" disabled={pending}>
           Cancel
         </Button>
       </DialogClose>
-      <Button type="submit" variant="destructive" disabled={pending}>
+      <Button type="submit" variant="default" disabled={pending}>
         {pending ? 'Deleting…' : 'Delete profile'}
       </Button>
     </>
@@ -30,12 +30,11 @@ export function DeleteProfileButton({ profileId }: { profileId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
-        variant="outline"
+        variant="default"
         size="icon"
         aria-label="Delete profile"
         title="Delete profile"
         onClick={() => setOpen(true)}
-        className="border-[rgba(217,45,32,0.45)] bg-card text-[#d92d20] hover:border-[#d92d20] hover:bg-[#d92d20] hover:text-white dark:border-[rgba(217,45,32,0.45)] dark:bg-card dark:hover:border-[#d92d20] dark:hover:bg-[#d92d20]"
       >
         <Trash2 className="size-4" aria-hidden="true" />
       </Button>

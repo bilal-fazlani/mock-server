@@ -239,6 +239,11 @@
   --text-small--font-weight: 400;
 }
 
+@utility ruled-lines {
+  background-image: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  background-attachment: local;
+}
+
 @layer base {
 /* Search boxes draw their own clear button (SearchClearButton). */
 input[type='search']::-webkit-search-cancel-button {
@@ -320,20 +325,6 @@ code {
   font-size: 0.85em;
 }
 
-input:not([type='radio']):not([type='checkbox']) {
-  font: inherit;
-  color: var(--ink);
-  background: var(--card);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-card);
-  padding: 8px 10px;
-}
-
-input[readonly] {
-  color: var(--ink-muted);
-  background: var(--chip);
-}
-
 button {
   font: inherit;
   cursor: pointer;
@@ -342,6 +333,12 @@ button {
   background: var(--card);
   color: var(--ink);
   padding: 8px 14px;
+}
+
+button:disabled {
+  color: var(--ink-muted);
+  border-style: dashed;
+  cursor: not-allowed;
 }
 
 a,

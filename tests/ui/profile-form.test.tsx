@@ -89,8 +89,8 @@ describe('ProfileForm', () => {
     // the read-only profile ID input looks receded/disabled
     expect(html).toContain('cursor-default border-[color-mix(in_srgb,var(--border)_75%,var(--background))] bg-background text-muted-foreground')
     expect(html).toContain('dark:bg-background" id="profileId" readOnly=""')
-    // the copy control is an icon-sized button next to it
-    expect(html).toContain('size-9 text-secondary-foreground hover:text-foreground" type="button" aria-label="Copy profile ID"')
+    // the copy control is an icon-only button next to it
+    expect(html).toMatch(/<button[^>]*data-size="icon"[^>]*type="button" aria-label="Copy profile ID"/)
   })
 
   it('allows the save action to live outside the form through a stable form id', () => {

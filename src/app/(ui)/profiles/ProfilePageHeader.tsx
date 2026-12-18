@@ -25,7 +25,7 @@ export function ProfilePageHeader({
   return (
     <>
       <StickyPageHeader>
-        <Button asChild variant="secondary">
+        <Button asChild variant="default">
           <Link href="/">← All profiles</Link>
         </Button>
         <div className="flex min-w-0 flex-[1_1_320px] items-center">

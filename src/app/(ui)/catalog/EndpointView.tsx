@@ -54,7 +54,7 @@ export function EndpointView({
   return (
     <main className="flex flex-col gap-5">
       <StickyPageHeader className="mb-0.5">
-        <Button asChild variant="secondary">
+        <Button asChild variant="default">
           <Link href={catalogSystemHref(system.slug)}>← Catalog</Link>
         </Button>
         <div className="flex min-w-0 flex-[1_1_420px] flex-wrap items-center gap-3">

@@ -2,14 +2,17 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+function Textarea({
+  className,
+  mono = false,
+  ...props
+}: React.ComponentProps<"textarea"> & { mono?: boolean }) {
   return (
     <textarea
       data-slot="textarea"
       className={cn(
-        "w-full min-w-0 rounded-md border border-input bg-transparent px-2.5 py-2 text-base leading-[1.55] shadow-xs transition-[color,box-shadow] outline-none placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
+        "ruled-lines min-h-[110px] w-full min-w-0 resize-y rounded-card border border-solid border-edge bg-card px-2.5 py-[7px] font-sans text-ui leading-[var(--line)] text-ink [background-position:0_7px] placeholder:text-ink-muted placeholder:opacity-100 [&[readonly]]:bg-chip [&[readonly]]:text-ink-muted disabled:cursor-not-allowed disabled:border-dashed disabled:text-ink-muted aria-invalid:border-2 aria-invalid:px-[9px] aria-invalid:py-[6px] aria-invalid:[background-position:0_6px]",
+        mono && "font-mono text-code leading-[var(--line)]",
         className
       )}
       {...props}

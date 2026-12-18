@@ -77,7 +77,7 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
     return (
       <Button
         type="button"
-        variant="secondary"
+        variant="default"
         className="h-9 gap-2 px-3.5"
         title="Put these endpoints back on Passthrough"
         onClick={() =>
@@ -98,7 +98,7 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
   return (
     <Button
       type="button"
-      variant="secondary"
+      variant="default"
       className="h-9 gap-2 px-3.5"
       title="Switch every endpoint on Passthrough to its default mock. Nothing is saved until you press Save profile."
       onClick={() =>

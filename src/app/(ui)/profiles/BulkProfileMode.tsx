@@ -85,6 +85,7 @@ export function SaveProfileButton({ formId }: { formId: string }) {
   return (
     <Button
       type="submit"
+      variant="primary"
       id="profile-save-button"
       form={formId}
       disabled={summary !== null && summary.plan.save.length === 0}
