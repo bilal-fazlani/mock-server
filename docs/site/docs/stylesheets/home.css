@@ -42,6 +42,12 @@
   text-wrap: balance;
 }
 
+@media screen and (min-width: 23em) {
+  .ms-nowrap {
+    white-space: nowrap;
+  }
+}
+
 .ms-h1 {
   font: 600 30px/34px var(--font-mono);
   letter-spacing: -0.04em;

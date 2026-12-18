@@ -4,7 +4,7 @@ hide:
   - navigation
   - toc
   - footer
-description: "Mock upstream HTTP services by making a folder: one directory per system, one per endpoint, one JSON file per scenario, with no request-handling code."
+description: "Mock APIs with a convention-based file tree: one directory per system, one per endpoint, one file per scenario, with no request-handling code."
 ---
 
 # Mock Server
