@@ -64,7 +64,6 @@ export function GlobalMocksForm({
 
   return (
     <Page
-      tab="Global mocks"
       dock
       title="Global mocks"
       count={endpoints.length > 0 ? count(endpoints.length, 'endpoint') : undefined}

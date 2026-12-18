@@ -30,16 +30,16 @@ The Mock Server dashboard looks like the guide: a library card catalog. The prod
 
 ## The four marks
 
-Every page of the product carries all four.
+Every page of the product carries the card, the red rule and ruled lines; the tab appears where things are filed in groups.
 
 - **The index card.** Content sits on `card`, outlined 1px in `edge`, on `desk`. No shadows, no gradients, no textures, no blur. There is no shadow token.
-- **The divider tab.** A `manila` tab on a card's top-left corner, or on an `edge` line, names what is filed under it: the page's section, a system, a day, a kind of note. The corner under a tab is square.
+- **The divider tab.** A `manila` tab on a card's top-left corner, or on an `edge` line, names what is filed under it: a system, a category, a day, a kind of note. It never names the page (the title does) and it is never a control. The corner under a tab is square.
 - **The red header rule.** A 2px `red` line under the page title, under the title of a dialog or a named code block, and under the current item of a navigation. Section headings and endpoint titles never get it.
 - **Ruled lines.** 1px `rule` lines separate rows and run under every line of code at the `line` pitch.
 
 ## The page
 
-- One page is one card. `components/Page` is the model: the page tab, the title on the red rule with the page's actions, then content lying directly on the card.
+- One page is one card. `components/Page` is the model: the title on the red rule with the page's actions, then content lying directly on the card.
 - File rows behind a Divider when they belong to a system, a category or a day. Use a `section` heading for everything else.
 - Do not box things to group them. The only boxes on the page card are fields, scenario choices, code blocks and notes.
 - One primary button per page card or dialog.
@@ -48,7 +48,7 @@ Every page of the product carries all four.
 
 - The wordmark is `mock-server/`: lowercase, trailing slash, mono 600. In running text write Mock Server.
 - Sentence case everywhere: titles, buttons, column headers, field labels ("Profile ID", "Last used", "Save profile"). Only a stamp is uppercase, and the stylesheet does that.
-- Tabs that state a kind are one lowercase word: `note`, `saved`, `warning`, `info`. Tabs that name a thing use its name as written: `Hello System`, `Profiles`.
+- Tabs that state a kind are one lowercase word: `note`, `saved`, `warning`, `info`. Tabs that name a thing use its name as written: `Hello System`, `2026-12-18`.
 - Use the product's terms and no synonyms: catalog, system, endpoint, scenario, fixture, resolver, profile, passthrough, sequence.
 - Buttons are verb first and name the act: "Create new profile", "Delete the log". Never "OK", "Yes" or "Submit".
 - Messages are one or two plain sentences: what happened, then what to do. "Set `HELLO_SYSTEM_BASE_URL` to forward passthrough and unmatched requests. Until then they fail."
@@ -60,7 +60,7 @@ Every page of the product carries all four.
 - The page is `desk`, surfaces are `card`, text is `ink`, secondary text is `ink-muted`, quiet fills are `chip`.
 - `red` is the header rule, stamps and numbers in code. It is never a fill, never a button, and never means error, warning or delete.
 - `link` is for links, JSON keys, the blue stamp and the focus ring. Underline links in sentences.
-- `manila` is the divider tab and the selected tab or segment.
+- `manila` is the divider tab, and a scenario pick that differs from the default.
 - Never write a colour value in a component. Every colour is a token; a new need gets a new token here first.
 
 ### Four state colours
@@ -70,7 +70,7 @@ State is shown with the four tab colours as fills, with `tab-ink` text, and alwa
 | Colour | Means | Where |
 |---|---|---|
 | `tab-tip` | ok, as shipped | 2xx, `set`, `new`, `saved`, a default scenario pick, a switch that is on |
-| `manila` | changed, selected | 3xx, a non-default scenario pick, the selected tab, schema `drift` |
+| `manila` | changed | 3xx, a non-default scenario pick, schema `drift` |
 | `tab-warn` | alert | 4xx and 5xx, `unset`, `invalid`, `stale`, `no match`, `request invalid`, a passthrough pick, `warning` |
 | `tab-info` | info | `schema verified`, `updated`, `next`, `info` |
 
@@ -106,7 +106,7 @@ State is shown with the four tab colours as fills, with `tab-ink` text, and alwa
 
 - **Hover** fills with `chip` (a primary button: `ink-muted`). Text links thicken their underline.
 - **Focus** is a 2px `link` outline, offset 2px, on every interactive element. Never remove it.
-- **Selected** is `manila` for a tab or segment and weight 600 with a tick for a menu item. The current page or row carries the red rule.
+- **Selected** is `chip` with `ink` text at weight 600 for a segment, and weight 600 with a tick for a menu item. The current page or row carries the red rule.
 - **Disabled and unavailable** keep their shape with a dashed outline and `ink-muted` text. Do not fade things.
 - **Gone or replaced** is a line through the text: a stale pick, the value before a change. It is `ink-muted` and never coloured.
 - **Loading** is a ruled block with nothing typed on it yet. No spinners, no shimmer.

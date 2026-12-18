@@ -22,11 +22,13 @@ export function EndpointBlock({
   stale = false,
   live = false,
   landing = false,
-  id,
+  end,
   className,
   children,
-}: {
-  id?: string
+  ...props
+}: React.ComponentProps<'section'> & {
+  /** What sets the whole block, at the far end of its title line. */
+  end?: React.ReactNode
   /** A saved pick the catalog no longer has. */
   stale?: boolean
   /** Picked Passthrough, where the title line carries the stamp rather than the picker. */
@@ -38,35 +40,36 @@ export function EndpointBlock({
   name: string
   global?: boolean
   schema?: boolean
-  className?: string
-  children: React.ReactNode
 }) {
   return (
     <section
-      id={id}
+      {...props}
       data-slot="endpoint-block"
       className={cn(
         'grid min-w-0 scroll-mt-[96px] gap-space-3 border-b border-solid border-rule py-space-4 last:border-b-0 last:pb-0',
         className,
       )}
     >
-      <h3 className="m-0 flex min-w-0 flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
-        <MethodBadge method={method} />
-        <span className="min-w-0 font-mono text-[13px] leading-[17px] font-normal tracking-normal [overflow-wrap:anywhere]">
-          {path}
-        </span>
-        <span className="min-w-0 font-sans text-ui leading-[17px] font-normal tracking-normal text-ink-muted">
-          {name}
-        </span>
-        {global && <Stamp color="blue">global</Stamp>}
-        {schema && <SchemaBadge />}
-        {live && <Stamp landing={landing}>live</Stamp>}
-        {stale && (
-          <Tag tone="alert" problem>
-            stale
-          </Tag>
-        )}
-      </h3>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-space-3 gap-y-space-2">
+        <h3 className="m-0 flex max-w-full min-w-0 grow flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
+          <MethodBadge method={method} />
+          <span className="min-w-0 font-mono text-[13px] leading-[17px] font-normal tracking-normal [overflow-wrap:anywhere]">
+            {path}
+          </span>
+          <span className="min-w-0 font-sans text-ui leading-[17px] font-normal tracking-normal text-ink-muted">
+            {name}
+          </span>
+          {global && <Stamp color="blue">global</Stamp>}
+          {schema && <SchemaBadge />}
+          {live && <Stamp landing={landing}>live</Stamp>}
+          {stale && (
+            <Tag tone="alert" problem>
+              stale
+            </Tag>
+          )}
+        </h3>
+        {end}
+      </div>
       {children}
     </section>
   )

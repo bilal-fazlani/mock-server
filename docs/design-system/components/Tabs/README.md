@@ -1,9 +1,8 @@
-Tabs switch what is filed under them: a row of divider tabs standing on an `edge` line, the selected one in `manila`.
+Tabs switch the view of one block: Single and Sequence on an endpoint. They are drawn as a Segmented, not as divider tabs, because a divider tab names a group and is never clicked.
 
-- Use them to switch the view of one block: Single and Sequence on an endpoint; Request and Response if a block ever shows one at a time.
-- Unselected tabs are `card` with `ink-muted` text. Only the selected tab is `manila` with `tab-ink`, and it stands 4px taller than the rest. A hovered tab rises 2px.
+- They sit at the far end of the block's title line, so the block spends no row on them. Below 720px they drop to the line under the title when there is no room.
+- The selected one is `chip` with `ink` text at weight 600; the others are `card` with `ink-muted`.
 - Labels are one or two words, sentence case.
-- The content under the tabs is not boxed; the line the tabs stand on is its top edge.
-- To choose a value rather than a view, use Segmented. To move between pages, use the app bar.
+- To a keyboard and a screen reader they are tabs with panels. To choose a value rather than a view, use Segmented. To move between pages, use the app bar.
 
 You provide: the labels, the selected one, and the panel under each.

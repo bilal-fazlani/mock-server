@@ -44,7 +44,6 @@ export function EndpointView({
   const profileViaKey = profileSelector?.source === 'profileKey'
   return (
     <Page
-      tab={system.displayName}
       back={{ href: catalogSystemHref(system.slug), label: 'Catalog' }}
       title={
         <>

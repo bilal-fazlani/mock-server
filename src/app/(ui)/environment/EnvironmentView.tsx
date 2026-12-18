@@ -14,7 +14,7 @@ export function EnvironmentView({ rows }: { rows: EnvironmentRow[] }) {
   const groups = groupRows(rows)
 
   return (
-    <Page tab="Environment" title="Environment" count={`${variables(rows.length)} · read only`}>
+    <Page title="Environment" count={`${variables(rows.length)} · read only`}>
       <Divider name="Build" />
       <KeyValue>
         <KeyValueRow label="Version" mono>

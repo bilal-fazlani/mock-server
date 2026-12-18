@@ -22,23 +22,21 @@
   <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
 </header>
 <main class="ms-page">
-  <span class="ms-tab ms-tab--page">Catalog</span>
   <div class="ms-page__card">
     <div class="ms-page__head"><h1 class="ms-page__title">Catalog <span class="ms-count">2 systems · 5 endpoints</span></h1></div>
-    <div class="ms-split">
-      <nav aria-label="Systems">
-        <div class="ms-divider"><span class="ms-tab">Systems</span><span class="ms-divider__meta">Port</span></div>
-        <a class="ms-rowlink" href="#" aria-current="page" style="display:grid;grid-template-columns:1fr auto;gap:2px 10px"><span>Hello System</span><code class="ms-mono">:9999</code><code class="ms-mono ms-muted" style="font-weight:400;font-size:12px">→ http://localhost:9999</code></a>
-        <a class="ms-rowlink" href="#" style="display:grid;grid-template-columns:1fr auto;gap:2px 10px"><span>Payments</span><code class="ms-mono">:9998</code><span class="ms-tag ms-tag--alert" style="justify-self:start"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> base URL not set</span></a>
-      </nav>
-      <section aria-label="Hello System endpoints">
-        <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">4 endpoints</span></div>
-        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/orders</code><span class="ms-muted">Create Order</span><span class="ms-hint" style="margin-left:auto">default: Accepted · 1 scenario + passthrough</span></a>
-        <a class="ms-rowlink" href="#"><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span><span class="ms-hint" style="margin-left:auto">default: Active · 2 scenarios + passthrough</span></a>
-        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/hello/world</code><span class="ms-muted">Hello World</span><span class="ms-tag ms-tag--info"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg> schema verified</span><span class="ms-hint" style="margin-left:auto">default: Greeting · 2 scenarios + passthrough</span></a>
-        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/accounts/balance</code><span class="ms-muted">Account Balance</span><span class="ms-stamp ms-stamp--blue">global</span><span class="ms-hint" style="margin-left:auto">default: Settled · 4 scenarios + passthrough</span></a>
-      </section>
-    </div>
+    <section aria-label="Hello System endpoints">
+      <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__detail">:9999 → http://localhost:9999</span><span class="ms-divider__meta">4 endpoints</span></div>
+      <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/orders</code><span class="ms-muted">Create Order</span><span class="ms-hint" style="margin-left:auto">default: Accepted · 1 scenario + passthrough</span></a>
+      <a class="ms-rowlink" href="#"><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span><span class="ms-hint" style="margin-left:auto">default: Active · 2 scenarios + passthrough</span></a>
+      <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/hello/world</code><span class="ms-muted">Hello World</span><span class="ms-tag ms-tag--info"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg> schema verified</span><span class="ms-hint" style="margin-left:auto">default: Greeting · 2 scenarios + passthrough</span></a>
+      <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/accounts/balance</code><span class="ms-muted">Account Balance</span><span class="ms-stamp ms-stamp--blue">global</span><span class="ms-hint" style="margin-left:auto">default: Settled · 4 scenarios + passthrough</span></a>
+    </section>
+    <section aria-label="Payments endpoints" style="margin-top:var(--space-6)">
+      <div class="ms-divider"><span class="ms-tab">Payments</span><span class="ms-divider__detail">:9998</span><span class="ms-divider__meta">1 endpoint</span></div>
+      <div class="ms-note" role="note" style="margin:var(--space-3) 0"><span class="ms-tab ms-tab--warn">warning</span>
+        <div class="ms-note__card"><span class="ms-note__body">Set <span class="ms-code-inline">PAYMENTS_URL</span> to forward passthrough and unmatched requests. Until then they fail.</span></div></div>
+      <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/wallet/balance</code><span class="ms-muted">Wallet Balance</span><span class="ms-hint" style="margin-left:auto">default: Funded · 2 scenarios + passthrough</span></a>
+    </section>
   </div>
 </main>
 </body>

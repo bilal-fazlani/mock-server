@@ -238,7 +238,6 @@ export function LogsView({
 
   return (
     <Page
-      tab="Logs"
       title="Request logs"
       count={<span data-logs-timezone>Times in {zone.label}</span>}
       actions={

@@ -27,10 +27,6 @@ const catalog: Catalog = {
 
 const env = { HELLO_SYSTEM_URL: 'http://upstream.test' }
 
-function currentHref(html: string): string | undefined {
-  return html.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0].match(/href="([^"]+)"/)?.[1]
-}
-
 describe('CatalogView', () => {
   it('renders each endpoint with method, path, and display name', () => {
     const html = renderToStaticMarkup(<CatalogView catalog={catalog} env={env} passthroughAsDefault={false} />)
@@ -88,12 +84,7 @@ describe('CatalogView', () => {
     expect(html).toContain('http://upstream.test')
   })
 
-  it('shows a not-set marker when the base URL env is missing', () => {
-    const html = renderToStaticMarkup(<CatalogView catalog={catalog} env={{}} passthroughAsDefault={false} />)
-    expect(html).toContain('not set')
-  })
-
-  describe('system nav', () => {
+  describe('systems', () => {
     const twoSystems: Catalog = {
       systems: [
         catalog.systems[0],
@@ -119,87 +110,42 @@ describe('CatalogView', () => {
     }
     const twoEnv = { HELLO_SYSTEM_URL: 'http://upstream.test', PAYMENTS_GATEWAY_URL: 'https://payments.test' }
 
-    function render(selectedSystem?: string): string {
+    function render(env: Record<string, string> = twoEnv): string {
       return renderToStaticMarkup(
-        <CatalogView
-          catalog={twoSystems}
-          env={twoEnv}
-          passthroughAsDefault={false}
-          selectedSystem={selectedSystem}
-        />,
+        <CatalogView catalog={twoSystems} env={env} passthroughAsDefault={false} />,
       )
     }
 
-    it('lists every system with its port and base URL, linking by query string', () => {
+    it('lists the endpoints of every system, each system with an anchor', () => {
       const html = render()
-      expect(html).toContain('href="/catalog?system=hello-system"')
-      expect(html).toContain('href="/catalog?system=payments-gateway"')
-      expect(html).toContain(':4001')
-      expect(html).toContain(':4002')
-      expect(html).toContain('http://upstream.test')
-      expect(html).toContain('https://payments.test')
-    })
-
-    it('shows only the selected system\'s endpoints and marks it current', () => {
-      const html = render('payments-gateway')
-      expect(html).toContain('Authorize Payment')
-      expect(html).not.toContain('Hello World')
-      expect(currentHref(html)).toBe('/catalog?system=payments-gateway')
-    })
-
-    it('selects the first system when the slug is missing or unknown', () => {
-      for (const html of [render(), render('no-such-system')]) {
-        expect(html).toContain('Hello World')
-        expect(html).not.toContain('Authorize Payment')
-        expect(currentHref(html)).toBe('/catalog?system=hello-system')
-      }
-    })
-
-    it('marks a system that presents a client certificate', () => {
-      expect(render()).toContain('Presents a client certificate when forwarding')
-    })
-
-
-    it('files the systems and the selected system\'s endpoints under dividers, with counts', () => {
-      const html = render('payments-gateway')
-      expect(html).toMatch(/data-slot="tab"[^>]*>Catalog</)
       expect(html).toContain('2 systems · 2 endpoints')
-      expect(html).toMatch(/data-slot="divider"[^>]*><span[^>]*data-slot="tab"[^>]*>Systems<\/span><span[^>]*>Port<\/span>/)
-      expect(html).toMatch(/data-slot="divider"[^>]*><span[^>]*data-slot="tab"[^>]*>Payments Gateway<\/span><span[^>]*>1 endpoint<\/span>/)
+      const order = ['<section id="hello-system"', 'Hello World', '<section id="payments-gateway"', 'Authorize Payment'].map(
+        (s) => html.indexOf(s),
+      )
+      expect(order[0]).toBeGreaterThan(-1)
+      expect(order).toEqual([...order].sort((a, b) => a - b))
     })
 
-    it('says a system cannot forward with an alert tag in the nav', () => {
-      const html = renderToStaticMarkup(
-        <CatalogView
-          catalog={twoSystems}
-          env={{ HELLO_SYSTEM_URL: 'http://upstream.test' }}
-          passthroughAsDefault={false}
-          selectedSystem="hello-system"
-        />,
-      )
-      expect(html).toMatch(/data-tone="alert"[^>]*><svg[^>]*lucide-triangle-alert[^>]*>.*?<\/svg>base URL not set</)
+    it('files each system under a divider with its port, base URL and endpoint count', () => {
+      const dividers = render().split('data-slot="divider"').slice(1)
+      expect(dividers).toHaveLength(2)
+      expect(dividers[0]).toMatch(/data-slot="tab"[^>]*>Hello System</)
+      expect(dividers[0]).toContain(':4001 → http://upstream.test')
+      expect(dividers[0]).toContain('>1 endpoint<')
+      expect(dividers[1]).toMatch(/data-slot="tab"[^>]*>Payments Gateway</)
+      expect(dividers[1]).toContain(':4002 → https://payments.test')
     })
 
-    it('names the missing base URL env var for the selected system only', () => {
-      const html = renderToStaticMarkup(
-        <CatalogView
-          catalog={twoSystems}
-          env={{ HELLO_SYSTEM_URL: 'http://upstream.test' }}
-          passthroughAsDefault={false}
-          selectedSystem="hello-system"
-        />,
-      )
-      expect(html).toContain('base URL not set')
-      expect(html).not.toContain('PAYMENTS_GATEWAY_URL')
-      const selectedMissing = renderToStaticMarkup(
-        <CatalogView
-          catalog={twoSystems}
-          env={{ HELLO_SYSTEM_URL: 'http://upstream.test' }}
-          passthroughAsDefault={false}
-          selectedSystem="payments-gateway"
-        />,
-      )
-      expect(selectedMissing).toContain('PAYMENTS_GATEWAY_URL')
+    it('marks only a system that presents a client certificate', () => {
+      const dividers = render().split('data-slot="divider"').slice(1)
+      expect(dividers[0]).not.toContain('Presents a client certificate when forwarding')
+      expect(dividers[1]).toContain('Presents a client certificate when forwarding')
+    })
+
+    it('names the missing base URL env var under the system it belongs to', () => {
+      const html = render({ HELLO_SYSTEM_URL: 'http://upstream.test' })
+      expect(html).not.toContain('HELLO_SYSTEM_URL')
+      expect(html.indexOf('PAYMENTS_GATEWAY_URL')).toBeGreaterThan(html.indexOf('<section id="payments-gateway"'))
     })
   })
 

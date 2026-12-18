@@ -2,7 +2,6 @@ import type { Catalog } from '../../../lib/catalog/types'
 import { renderableStaleEndpoints, staleScenarios } from '../../../lib/profiles/stale'
 import type { MockProfile } from '../../../lib/profiles/store'
 import { implicitScenario, isProfiledEndpoint, scenariosWithPassthrough } from '../../../lib/scenarios'
-import { EndpointBlock } from '../../components/EndpointBlock'
 import { Divider } from '../../components/ui/divider'
 import { resetDynamicHistoryAction, resetScenarioProgressAction, saveProfile } from './actions'
 import { ProfileIdentityCard } from './ProfileIdentityCard'
@@ -69,38 +68,25 @@ export function ProfileForm({
               name={system.displayName}
               meta={`:${system.port} · ${endpoints.length} ${endpoints.length === 1 ? 'endpoint' : 'endpoints'}`}
             />
-            {endpoints.map((endpoint) => {
-              const selected = profile?.endpointScenarios[endpoint.slug]
-              const isStale = endpoint.slug in stale
-              return (
-                <EndpointBlock
-                  key={endpoint.slug}
-                  id={endpointBlockId(endpoint.slug)}
-                  method={endpoint.method}
-                  path={endpoint.path}
-                  name={endpoint.displayName}
-                  schema={Boolean(endpoint.schema)}
-                  stale={isStale}
-                  className={profile ? 'last:border-b last:pb-space-4' : undefined}
-                >
-                  <ScenarioConfig
-                    system={system.slug}
-                    endpointSlug={endpoint.slug}
-                    endpointDisplayName={endpoint.displayName}
-                    scenarios={scenariosWithPassthrough(endpoint, passthroughAsDefault, system, env)}
-                    selection={selected}
-                    fallback={gapFallback}
-                    servedCount={scenarioProgress[endpoint.slug]}
-                    resetAction={
-                      profile ? resetScenarioProgressAction.bind(null, endpoint.slug) : undefined
-                    }
-                    resetDynamicAction={
-                      profile ? resetDynamicHistoryAction.bind(null, endpoint.slug) : undefined
-                    }
-                  />
-                </EndpointBlock>
-              )
-            })}
+            {endpoints.map((endpoint) => (
+              <ScenarioConfig
+                key={endpoint.slug}
+                id={endpointBlockId(endpoint.slug)}
+                system={system.slug}
+                endpointSlug={endpoint.slug}
+                endpointDisplayName={endpoint.displayName}
+                method={endpoint.method}
+                path={endpoint.path}
+                schema={Boolean(endpoint.schema)}
+                className={profile ? 'last:border-b last:pb-space-4' : undefined}
+                scenarios={scenariosWithPassthrough(endpoint, passthroughAsDefault, system, env)}
+                selection={profile?.endpointScenarios[endpoint.slug]}
+                fallback={gapFallback}
+                servedCount={scenarioProgress[endpoint.slug]}
+                resetAction={profile ? resetScenarioProgressAction.bind(null, endpoint.slug) : undefined}
+                resetDynamicAction={profile ? resetDynamicHistoryAction.bind(null, endpoint.slug) : undefined}
+              />
+            ))}
           </section>
           )
         })}

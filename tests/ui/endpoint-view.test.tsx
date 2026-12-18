@@ -104,7 +104,7 @@ function visibleText(html: string): string {
 
 describe('EndpointView', () => {
   it('links back to the catalog with this system selected', () => {
-    expect(view()).toContain('href="/catalog?system=hello-system"')
+    expect(view()).toContain('href="/catalog#hello-system"')
   })
 
   it('states the endpoint facts as key-value rows with the fixed icons', () => {
@@ -119,9 +119,8 @@ describe('EndpointView', () => {
     expect(html).toMatch(/data-tone="outline"[^>]*>\$\.customerId</)
   })
 
-  it('puts the system name on the page tab and the endpoint in the one h1', () => {
+  it('puts the endpoint in the one h1', () => {
     const html = view()
-    expect(html).toMatch(/data-slot="tab"[^>]*>Hello System</)
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(visibleText(html.slice(html.indexOf('<h1'), html.indexOf('</h1>')))).toBe(
       'POST /hello/world Hello World',

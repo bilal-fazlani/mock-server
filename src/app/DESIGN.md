@@ -60,7 +60,6 @@ An `animate-*` utility also plays when the server renders the element, so never 
 |---|---|
 | The `live` stamp comes down | `Stamp landing`, from `ScenarioPicker` and `EndpointBlock` |
 | A note's tab rises | `Note landing`, from `ProfileFlashBanner` |
-| The selected tab stands up | `TabsTrigger` |
 | Loaded code is typed on | `CodeBlock typed` |
 | A carbon is pulled on copy | `CodeBlock`'s copy button |
 | A new row drops in; a deleted one is stamped and pulled out | `ProfileList` |
@@ -85,17 +84,17 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 | Dropdown menu | `ui/dropdown-menu.tsx` | `Select` (menu) |
 | The list a select and a menu share | `ui/menu-list.ts` | `Select` |
 | Segmented | `ui/segmented.tsx` | `Segmented` |
-| Tabs | `ui/tabs.tsx` | `Tabs` |
+| Tabs, drawn as a Segmented | `ui/tabs.tsx` | `Tabs` |
 | Checkbox | `ui/checkbox.tsx` | `SelectionControls` |
 | Radio group | `ui/radio-group.tsx` | `SelectionControls` |
 | Switch | `ui/switch.tsx` | `SelectionControls` |
 | Tag (`neutral`, `ok`, `pick`, `alert`, `info`, `outline`; `problem` adds the alert icon), `Count` | `ui/tag.tsx` | `Tag` |
 | Status tag (2xx ok, 3xx pick, 4xx and 5xx alert), method tag, `schema verified` tag | `components/StatusPill.tsx`, `components/MethodBadge.tsx`, `components/SchemaBadge.tsx` | `Tag` |
 | Stamp (red, blue) | `ui/stamp.tsx` | `Stamp` |
-| Tab (`manila`, `tip`, `warn`, `info`; size `page`) | `ui/tab.tsx` | `Tab` |
+| Tab (`manila`, `tip`, `warn`, `info`) | `ui/tab.tsx` | `Tab` |
 | Note (`note`, `saved`, `tip`, `warning`, `info`; optional title and action), `InlineAlert` | `ui/note.tsx` | `Note` |
 | Alert, a `warning` Note with `role="alert"` until its screen picks Note or inline alert | `components/Alert.tsx` | `Note` |
-| Divider (name, meta) | `ui/divider.tsx` | `Divider` |
+| Divider (name, detail, meta) | `ui/divider.tsx` | `Divider` |
 | Table (`stack`; `TableRow link`, `TableCell mono`, `empty`, `line`, `label`, `end`; `TableDivider`, `TableEnd`) | `ui/table.tsx` | `Table` |
 | KeyValue, `KeyValueRow` (label, icon, `mono`) | `ui/key-value.tsx` | `KeyValue` |
 | EmptyState (title, sentence, action) | `ui/empty-state.tsx` | `EmptyState` |
@@ -112,21 +111,19 @@ The tickets that build each primitive add its row.
 | Piece | File | Reference |
 |---|---|---|
 | AppBar: the mark, `mock-server/`, the version (commit in its title), the environment tab, the page links, the theme button | `components/AppBar.tsx`, `components/AppBarNav.tsx`, `components/Mark.tsx`, `components/ThemeToggle.tsx` | `AppBar` |
-| Page: the page width, the page tab, the sticky head on the red rule, the meta line, the card, the dock | `components/Page.tsx` | `Page` |
+| Page: the page width, the sticky head on the red rule, the meta line, the card, the dock | `components/Page.tsx` | `Page` |
 
-`(ui)/layout.tsx` draws the app bar on every route. `Page` holds the page width: `page` wide with a `space-6` gutter, and up to 1920px when `wide` (the logs page). `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
+`(ui)/layout.tsx` draws the app bar on every route. `Page` holds the page width: `page` wide with a `space-6` gutter. `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
 
 A new page returns one `Page` and nothing else at its top level:
 
 ```tsx
 <Page
-  tab="Profiles"                                  // the app bar item, as written there; an endpoint's system name
   back={{ href: '/', label: 'All profiles' }}     // detail pages only
   title="Frozen account, flaky greeting"          // the one h1; pass tags or muted text beside it as elements
   count="3 profiles"                              // optional, ink-muted mono beside the title
   actions={<><DeleteButton /><SaveButton /></>}   // the primary button last
   meta="Created 2026-12-18 01:22 UTC"             // optional
-  wide                                            // the logs page only
   dock                                            // a page that saves: profile, new profile, global mocks
 >
   {/* content, directly on the card */}

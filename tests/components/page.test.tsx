@@ -3,14 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { Page } from '../../src/app/components/Page'
 
 describe('Page', () => {
-  it('is one card under its tab, head first, then meta, then content', () => {
+  it('is one card with no tab of its own, head first, then meta, then content', () => {
     const html = renderToStaticMarkup(
-      <Page tab="Profiles" title="Frozen account" count="3 profiles" meta="Created today" actions={<button>Save</button>}>
+      <Page title="Frozen account" count="3 profiles" meta="Created today" actions={<button>Save</button>}>
         <p>content</p>
       </Page>,
     )
 
-    expect(html).toMatch(/^<main data-slot="page"[^>]*><span data-slot="tab"[^>]*data-tone="manila"[^>]*>Profiles<\/span><div data-slot="page-card"/)
+    expect(html).toMatch(/^<main data-slot="page"[^>]*><div data-slot="page-card"/)
+    expect(html).not.toContain('data-slot="tab"')
     expect(html).toMatch(/<h1[^>]*>Frozen account<span[^>]*>3 profiles<\/span><\/h1>/)
     const order = ['data-slot="page-head"', '<h1', '<button>Save</button>', 'Created today', '<p>content</p>'].map((s) =>
       html.indexOf(s),
@@ -20,7 +21,7 @@ describe('Page', () => {
   })
 
   it('sticks the head to the top of the window, solid and unshadowed', () => {
-    const html = renderToStaticMarkup(<Page tab="Catalog" title="t" />)
+    const html = renderToStaticMarkup(<Page title="t" />)
     const headClass = html.match(/data-slot="page-head" class="([^"]*)"/)![1].split(' ')
 
     expect(headClass).toEqual(expect.arrayContaining(['sticky', 'top-0', 'bg-card', 'border-red']))
@@ -28,7 +29,7 @@ describe('Page', () => {
   })
 
   it('leaves out the back button, actions and meta when not given', () => {
-    const html = renderToStaticMarkup(<Page tab="Catalog" title="t" />)
+    const html = renderToStaticMarkup(<Page title="t" />)
 
     expect(html).not.toContain('<a ')
     expect(html).not.toContain('<p')
@@ -36,7 +37,7 @@ describe('Page', () => {
   })
 
   it('offers a back button before the title', () => {
-    const html = renderToStaticMarkup(<Page tab="Hello System" title="/hello" back={{ href: '/catalog', label: 'Catalog' }} />)
+    const html = renderToStaticMarkup(<Page title="/hello" back={{ href: '/catalog', label: 'Catalog' }} />)
 
     expect(html).toMatch(/<a [^>]*href="\/catalog"[^>]*><svg[\s\S]*?<\/svg>Catalog<\/a><h1/)
   })

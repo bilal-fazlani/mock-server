@@ -5,6 +5,12 @@ import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+const segmentedClass =
+  "inline-flex overflow-hidden rounded-card border border-solid border-edge bg-card"
+
+const segmentClass =
+  "cursor-pointer rounded-none border-0 border-l border-solid border-edge bg-transparent px-2.5 py-[7px] font-mono text-button-small text-ink-muted first:border-l-0 hover:text-ink focus-visible:-outline-offset-2 disabled:cursor-not-allowed phone:min-h-control-small"
+
 function Segmented({
   className,
   ...props
@@ -13,10 +19,7 @@ function Segmented({
     <RadioGroupPrimitive.Root
       data-slot="segmented"
       orientation="horizontal"
-      className={cn(
-        "inline-flex overflow-hidden rounded-card border border-solid border-edge bg-card",
-        className
-      )}
+      className={cn(segmentedClass, className)}
       {...props}
     />
   )
@@ -30,7 +33,8 @@ function SegmentedItem({
     <RadioGroupPrimitive.Item
       data-slot="segmented-item"
       className={cn(
-        "cursor-pointer rounded-none border-0 border-l border-solid border-edge bg-transparent px-2.5 py-[7px] font-mono text-button-small text-ink-muted first:border-l-0 hover:text-ink focus-visible:-outline-offset-2 disabled:cursor-not-allowed data-[state=checked]:bg-manila data-[state=checked]:text-tab-ink",
+        segmentClass,
+        "data-[state=checked]:bg-chip data-[state=checked]:font-semibold data-[state=checked]:text-ink",
         className
       )}
       {...props}
@@ -38,4 +42,4 @@ function SegmentedItem({
   )
 }
 
-export { Segmented, SegmentedItem }
+export { Segmented, SegmentedItem, segmentClass, segmentedClass }

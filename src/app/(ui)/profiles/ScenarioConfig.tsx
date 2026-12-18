@@ -9,7 +9,7 @@ import {
   type ScenarioOption,
 } from '../../../lib/scenarios'
 import { cn } from '@/lib/utils'
-import { EndpointBlockFoot } from '../../components/EndpointBlock'
+import { EndpointBlock, EndpointBlockFoot } from '../../components/EndpointBlock'
 import { ResetButton } from '../../components/ResetButton'
 import { ScenarioDisclosure } from '../../components/ScenarioDisclosure'
 import {
@@ -35,6 +35,11 @@ export function ScenarioConfig({
   system,
   endpointSlug,
   endpointDisplayName,
+  id,
+  method,
+  path,
+  schema = false,
+  className,
   scenarios,
   selection,
   fallback,
@@ -47,6 +52,11 @@ export function ScenarioConfig({
   endpointSlug: string
   /** Human-readable endpoint name, for the disclosure's catalog link. */
   endpointDisplayName: string
+  id?: string
+  method: string
+  path: string
+  schema?: boolean
+  className?: string
   scenarios: Record<string, ScenarioOption>
   selection: ScenarioSelection | undefined
   fallback: string
@@ -97,18 +107,29 @@ export function ScenarioConfig({
   const showResolverReset = involvesResolver(options, mode === 'single' ? singleValue : steps)
 
   return (
-    <>
-      <Tabs
-        value={mode}
-        activationMode="manual"
-        onValueChange={(value) => (value === 'sequence' ? switchToSequence() : setMode('single'))}
+    <Tabs
+      asChild
+      value={mode}
+      activationMode="manual"
+      onValueChange={(value) => (value === 'sequence' ? switchToSequence() : setMode('single'))}
+    >
+      <EndpointBlock
+        id={id}
+        method={method}
+        path={path}
+        name={endpointDisplayName}
+        schema={schema}
+        stale={unavailable.length > 0}
+        className={className}
+        end={
+          <TabsList aria-label="Scenario mode" className="ml-auto">
+            <TabsTrigger value="single">Single</TabsTrigger>
+            <TabsTrigger value="sequence">Sequence</TabsTrigger>
+          </TabsList>
+        }
       >
-        <TabsList aria-label="Scenario mode">
-          <TabsTrigger value="single">Single</TabsTrigger>
-          <TabsTrigger value="sequence">Sequence</TabsTrigger>
-        </TabsList>
-        {unavailable.length > 0 && <StaleLine slugs={unavailable} className="pt-space-3" />}
-        <TabsContent value="single" className={unavailable.length > 0 ? 'pt-space-2' : 'pt-space-3'}>
+        {unavailable.length > 0 && <StaleLine slugs={unavailable} />}
+        <TabsContent value="single">
           <ScenarioPicker
             system={system}
             endpointSlug={endpointSlug}
@@ -119,7 +140,7 @@ export function ScenarioConfig({
             onPick={setSingleValue}
           />
         </TabsContent>
-        <TabsContent value="sequence" className={unavailable.length > 0 ? 'pt-space-2' : 'pt-space-3'}>
+        <TabsContent value="sequence">
           <ol
             className="m-0 grid list-none gap-space-2 p-0"
             // Accept the drop anywhere in the sequence area (including the gaps
@@ -240,37 +261,37 @@ export function ScenarioConfig({
           </ol>
           <input type="hidden" name={`scenarioSequence:${endpointSlug}`} value={JSON.stringify(steps)} />
         </TabsContent>
-      </Tabs>
-      <EndpointBlockFoot
-        catalogHref={`/catalog/${system}/${endpointSlug}`}
-        start={
-          mode === 'sequence' && (
-            <Button type="button" size="sm" onClick={addStep}>
-              <Plus aria-hidden="true" />
-              Add step
-            </Button>
-          )
-        }
-        end={
-          <>
-            {mode === 'sequence' && served > 0 && (
-              <>
-                <span className="text-small text-ink-muted">
-                  {served} {served === 1 ? 'call' : 'calls'} served
-                </span>
-                {resetAction && <ResetButton formAction={resetAction}>Reset progress</ResetButton>}
-              </>
-            )}
-            {mode === 'sequence' && dirty && savedSteps !== null && (servedCount ?? 0) > 0 && (
-              <span className="text-small text-ink-muted">progress restarts after save</span>
-            )}
-            {showResolverReset && resetDynamicAction && (
-              <ResetButton formAction={resetDynamicAction}>Reset resolver history</ResetButton>
-            )}
-          </>
-        }
-      />
-    </>
+        <EndpointBlockFoot
+          catalogHref={`/catalog/${system}/${endpointSlug}`}
+          start={
+            mode === 'sequence' && (
+              <Button type="button" size="sm" onClick={addStep}>
+                <Plus aria-hidden="true" />
+                Add step
+              </Button>
+            )
+          }
+          end={
+            <>
+              {mode === 'sequence' && served > 0 && (
+                <>
+                  <span className="text-small text-ink-muted">
+                    {served} {served === 1 ? 'call' : 'calls'} served
+                  </span>
+                  {resetAction && <ResetButton formAction={resetAction}>Reset progress</ResetButton>}
+                </>
+              )}
+              {mode === 'sequence' && dirty && savedSteps !== null && (servedCount ?? 0) > 0 && (
+                <span className="text-small text-ink-muted">progress restarts after save</span>
+              )}
+              {showResolverReset && resetDynamicAction && (
+                <ResetButton formAction={resetDynamicAction}>Reset resolver history</ResetButton>
+              )}
+            </>
+          }
+        />
+      </EndpointBlock>
+    </Tabs>
   )
 }
 

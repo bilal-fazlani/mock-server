@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/app/components/ui/button";
-import { Tab } from "@/app/components/ui/tab";
 import { cn } from "@/lib/utils";
 
 export function Page({
-  tab,
   title,
   back,
   count,
@@ -14,8 +12,6 @@ export function Page({
   dock = false,
   children,
 }: {
-  /** The app bar item the page belongs to, or on an endpoint's page the system's name. */
-  tab: React.ReactNode;
   title: React.ReactNode;
   back?: { href: string; label: string };
   count?: React.ReactNode;
@@ -36,10 +32,9 @@ export function Page({
           "phone:pb-[61px] phone:has-[[data-dock]>[data-size=default]:not([data-variant=primary])]:pb-[113px]",
       )}
     >
-      <Tab size="page">{tab}</Tab>
       <div
         data-slot="page-card"
-        className="w-full rounded-card rounded-tl-none border border-solid border-edge bg-card px-[18px] pb-[18px] text-ink phone:px-space-3 phone:pb-space-3"
+        className="w-full rounded-card border border-solid border-edge bg-card px-[18px] pb-[18px] text-ink phone:px-space-3 phone:pb-space-3"
       >
         <div
           data-slot="page-head"

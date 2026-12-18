@@ -7,14 +7,13 @@ function head(html: string) {
 }
 
 describe('ProfilePage', () => {
-  it('files the page under Profiles, titles it and links back to all profiles', () => {
+  it('titles the page and links back to all profiles', () => {
     const html = renderToStaticMarkup(
       <ProfilePage title="default" profileId="c1" meta="Created today" formId="profile-form">
         <p>form</p>
       </ProfilePage>,
     )
 
-    expect(html).toMatch(/<span data-slot="tab"[^>]*>Profiles<\/span>/)
     expect(html).toMatch(/<h1[^>]*>default<\/h1>/)
     expect(html.match(/<h1/g)).toHaveLength(1)
     expect(html).toMatch(/<a [^>]*href="\/"[^>]*><svg[\s\S]*?<\/svg>All profiles<\/a>/)

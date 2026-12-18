@@ -85,7 +85,9 @@ describe('ProfileForm', () => {
     )
     expect(html).toMatch(/data-slot="divider"[^>]*>.*Hello System.*:4001 · 1 endpoint</)
     expect(html.indexOf('data-slot="divider"')).toBeLessThan(html.indexOf('data-slot="endpoint-block"'))
-    expect(html).toMatch(/<section id="endpoint-hello_world" data-slot="endpoint-block" class="[^"]*min-w-0/)
+    const block = html.match(/<section [^>]*data-slot="endpoint-block"[^>]*>/)![0]
+    expect(block).toContain('id="endpoint-hello_world"')
+    expect(block).toContain('min-w-0')
     expect(html).toMatch(/<span class="min-w-0 [^"]*\[overflow-wrap:anywhere\]">\/hello\/world<\/span>/)
   })
 

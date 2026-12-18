@@ -102,7 +102,7 @@ reduced motion setting to skip this and every other movement in the dashboard.
 
 A profile's page lists every profiled endpoint under a tab for its system,
 which also shows the system's port and how many endpoints it has. Each endpoint
-has two tabs, **Single** and **Sequence**:
+has a **Single** / **Sequence** switch at the end of its title line:
 
 - **Single** picks one scenario, one chip per choice: any declared
   fixture-backed scenario, a resolver-backed scenario — its chip shows a
@@ -134,8 +134,8 @@ has two tabs, **Single** and **Sequence**:
 <figure class="ms-shot" markdown>
 <div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
 
-[![The profile page for customer-123: its ID and display name above the Hello System endpoints, each with Single and Sequence tabs and a chip for every scenario, the picked one filled](../assets/screenshots/profile-editor-light.webp#only-dark){ loading=lazy }](../assets/screenshots/profile-editor-light.webp)
-[![The profile page for customer-123: its ID and display name above the Hello System endpoints, each with Single and Sequence tabs and a chip for every scenario, the picked one filled](../assets/screenshots/profile-editor-dark.webp#only-light){ loading=lazy }](../assets/screenshots/profile-editor-dark.webp)
+[![The profile page for customer-123: its ID and display name above the Hello System endpoints, each with a Single / Sequence switch and a chip for every scenario, the picked one filled](../assets/screenshots/profile-editor-light.webp#only-dark){ loading=lazy }](../assets/screenshots/profile-editor-light.webp)
+[![The profile page for customer-123: its ID and display name above the Hello System endpoints, each with a Single / Sequence switch and a chip for every scenario, the picked one filled](../assets/screenshots/profile-editor-dark.webp#only-light){ loading=lazy }](../assets/screenshots/profile-editor-dark.webp)
 
 </figure>
 
@@ -243,8 +243,8 @@ first, in a dialog that lists what goes with the profile.
 One page listing every `mockType: "global"` endpoint with its scenario chips —
 the shared selection that applies to **every** caller of that endpoint (see
 [Endpoints](../building/endpoints.md)) — and **Save global mocks** in the page
-head. There are no sequences here, so an endpoint has no **Single** and
-**Sequence** tabs. The same delta rule, chip colours, hover cards, and response
+head. There are no sequences here, so an endpoint has no **Single** /
+**Sequence** switch. The same delta rule, chip colours, hover cards, and response
 modal from the [Profiles](#profiles) page apply: setting an endpoint back to
 the implicit scenario clears its stored override, and resolver-backed picks get
 the same `file-code` icon and **Reset resolver history** button as on a profile
@@ -268,15 +268,14 @@ names the variable at fault, never its value.
 
 ## Catalog (`/catalog`)
 
-A read-only view of everything the catalog declares. The page opens with a list
-of systems on the left; each entry shows the
-[port](../building/endpoints.md#system-ports) that system listens on and the
-base URL it forwards passthrough and unmatched requests to — the value of its
-`baseUrlEnv` variable. An entry reads **base URL not set** when that variable is
-unset, and the selected system then shows a note naming the variable to set;
-a lock icon marks a system that presents a client certificate when forwarding.
-Each of the selected system's endpoints shows its default scenario and how many
-scenarios it has; a global endpoint carries a blue `global` stamp, and one
+A read-only view of everything the catalog declares: every system, with its
+endpoints under it. Beside a system's name are the
+[port](../building/endpoints.md#system-ports) it listens on and the base URL it
+forwards passthrough and unmatched requests to — the value of its `baseUrlEnv`
+variable. When that variable is unset, a note under the system names the
+variable to set. A lock icon marks a system that presents a client certificate
+when forwarding. Each endpoint shows its default scenario and how many scenarios
+it has; a global endpoint carries a blue `global` stamp, and one
 backed by a [schema](../building/schemas.md) a `schema verified` tag.
 
 <figure class="ms-shot" markdown>
@@ -287,11 +286,9 @@ backed by a [schema](../building/schemas.md) a `schema verified` tag.
 
 </figure>
 
-Selecting a system lists its endpoints. The selection lives in the query string
-(`/catalog?system=hello-system`), so it survives a reload and can be shared
-as a link; without `system`, or with a slug the catalog doesn't declare, the
-first system is selected. The **← Catalog** link on an endpoint page returns to
-that endpoint's system.
+To link to one system, add its slug to the address: `/catalog#hello-system`
+opens the page at that system. The **← Catalog** link on an endpoint page returns
+to that endpoint's system the same way.
 
 Each endpoint page lists every scenario, `Passthrough` last, each one a section
 that folds; **Expand all** and **Collapse all** fold or open every one at once.
@@ -328,9 +325,8 @@ the browsable form of `GET /api/catalog`.
 ## Logs (`/logs`)
 
 The live request log: every request the server received, newest first and
-streaming in at the top, as one table. On a wide monitor the page grows to
-1920px across, where the other pages stop at 1280px. Each row reads across
-fixed columns:
+streaming in at the top, as one table. Like every page it fills a wide monitor,
+up to 2400px across. Each row reads across fixed columns:
 
 | Column | Shows |
 | --- | --- |

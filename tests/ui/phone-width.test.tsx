@@ -35,21 +35,21 @@ describe('phone width breakpoint', () => {
 
 describe('Page at phone width', () => {
   it('holds the page width itself', () => {
-    const page = classOf(renderToStaticMarkup(<Page tab="Catalog" title="Catalog" />), 'page')
+    const page = classOf(renderToStaticMarkup(<Page title="Catalog" />), 'page')
 
     expect(page).toEqual(expect.arrayContaining(['max-w-page', 'px-space-6', 'phone:px-space-2']))
   })
 
   it('runs the card nearly edge to edge and stops the head sticking', () => {
-    const html = renderToStaticMarkup(<Page tab="Catalog" title="Catalog" />)
+    const html = renderToStaticMarkup(<Page title="Catalog" />)
 
     expect(classOf(html, 'page-card')).toEqual(expect.arrayContaining(['phone:px-space-3', 'phone:pb-space-3']))
     expect(classOf(html, 'page-head')).toContain('phone:static')
   })
 
   it('docks the actions of a page that saves to the bottom edge, padding the page so they cover nothing', () => {
-    const docked = renderToStaticMarkup(<Page tab="Profiles" title="t" dock actions={<button>Save</button>} />)
-    const listed = renderToStaticMarkup(<Page tab="Profiles" title="t" actions={<button>Create</button>} />)
+    const docked = renderToStaticMarkup(<Page title="t" dock actions={<button>Save</button>} />)
+    const listed = renderToStaticMarkup(<Page title="t" actions={<button>Create</button>} />)
 
     expect(docked).toContain('data-dock="true"')
     expect(classOf(docked, 'page-actions')).toEqual(
@@ -64,7 +64,6 @@ describe('Page at phone width', () => {
   it('wraps a secondary text action onto its own line above the dock, padding the page for the taller dock', () => {
     const html = renderToStaticMarkup(
       <Page
-        tab="Profiles"
         title="t"
         dock
         actions={

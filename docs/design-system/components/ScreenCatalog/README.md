@@ -1,3 +1,3 @@
-The Catalog page, composed from the system: systems filed in one list, the selected system's endpoints in another.
+The Catalog page, composed from the system: every system on one page, its endpoints filed under its divider tab.
 
-A showcase, not a component. The selected system row carries the red rule like the current page does in the app bar; a system that cannot forward says so with an alert tag; a global endpoint carries the blue stamp.
+A showcase, not a component. The port and base URL sit beside the system's tab and the endpoint count at the far end; a system that cannot forward says so in a warning note above its endpoints; a global endpoint carries the blue stamp.

@@ -125,7 +125,7 @@ answer differently over time:
   once, then accepted forever after.
 
 Sequences are configured in the profile editor at `/`: switch an endpoint from
-the **Single** tab to **Sequence**, pick a scenario per step, reorder or remove
+**Single** to **Sequence**, pick a scenario per step, reorder or remove
 steps, and save. Any declared scenario is a valid step, including `real` — so
 "first call hits the live upstream, later calls are mocked" (or the reverse) is
 expressible — and any resolver-backed slug too, so one step of an otherwise
@@ -135,8 +135,8 @@ A one-step sequence is saved as a plain single pick.
 <figure class="ms-shot" markdown>
 <div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
 
-[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
-[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
+[![The Hello World endpoint switched to Sequence: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
+[![The Hello World endpoint switched to Sequence: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
 
 </figure>
 

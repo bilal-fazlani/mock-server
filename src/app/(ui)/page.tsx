@@ -34,7 +34,6 @@ export default async function HomePage({
   return (
     <ProfileFlashProvider flash={flash}>
       <Page
-        tab="Profiles"
         title="Mock profiles"
         count={
           total > 0 ? (
