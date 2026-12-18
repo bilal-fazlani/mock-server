@@ -261,7 +261,7 @@ describe('EndpointView', () => {
     const bodyHtml = fixtureHtml('accept-policy-body')
 
     expect(text).toContain('HTTP 200 OK')
-    expect(html).toContain('border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]')
+    expect(html).toMatch(/data-tone="ok"[^>]*>HTTP 200 OK</)
     expect(html.indexOf('HTTP 200 OK')).toBeLessThan(html.indexOf(bodyHtml))
     expect(text).toContain('content-type application/json')
     expect(text).not.toContain('Headers')
@@ -286,14 +286,10 @@ describe('EndpointView', () => {
     ]
     const html = view({ scenarios: statusScenarios })
 
-    // Status tone convention: 2xx green, 3xx yellow, 4xx/5xx red.
-    expect(html).toContain('HTTP 200 OK')
-    expect(html).toContain('border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]')
-    expect(html).toContain('HTTP 302 Found')
-    expect(html).toContain('border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]')
-    expect(html).toContain('HTTP 404 Not Found')
-    expect(html).toContain('HTTP 500 Internal Server Error')
-    expect(html.match(/border-\[#d92d20\] bg-\[rgba\(217,45,32,0\.12\)\] text-\[#d92d20\]/g)!.length).toBeGreaterThanOrEqual(2)
+    expect(html).toMatch(/data-tone="ok"[^>]*>HTTP 200 OK</)
+    expect(html).toMatch(/data-tone="pick"[^>]*>HTTP 302 Found</)
+    expect(html).toMatch(/data-tone="alert"[^>]*>HTTP 404 Not Found</)
+    expect(html).toMatch(/data-tone="alert"[^>]*>HTTP 500 Internal Server Error</)
   })
 
   it('renders scenario cards with friendly names only', () => {
@@ -384,14 +380,14 @@ describe('EndpointView', () => {
   })
 
   it('does not show a schema-verified badge when the endpoint has no schema', () => {
-    expect(view()).not.toContain('Schema verified')
+    expect(view()).not.toContain('schema verified')
   })
 
   it('shows a schema-verified badge at the top when the endpoint declares a schema', () => {
     const withSchema: EndpointDef = { ...endpoint, schema: { responses: {} } }
     const html = view({ endpoint: withSchema })
-    expect(html).toContain('Schema verified')
+    expect(html).toContain('schema verified')
     // "at the top": the badge appears before the configuration details
-    expect(html.indexOf('Schema verified')).toBeLessThan(html.indexOf('Profile ID selector'))
+    expect(html.indexOf('schema verified')).toBeLessThan(html.indexOf('Profile ID selector'))
   })
 })

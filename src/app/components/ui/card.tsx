@@ -1,59 +1,44 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { Tab, type TabTone } from "./tab"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
-  return (
+function Card({
+  tab,
+  tabTone,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /** Files the card under a kind or a group; the corner under the tab is square. */
+  tab?: React.ReactNode
+  tabTone?: TabTone
+}) {
+  const card = (
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-        className
+        "rounded-card border border-solid border-edge bg-card text-ink",
+        tab != null && "w-full rounded-tl-none",
+        tab == null && className
       )}
       {...props}
     />
   )
-}
-
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+  if (tab == null) return card
   return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
-        className
-      )}
-      {...props}
-    />
+    <div data-slot="tabbed" className={cn("flex min-w-0 flex-col items-start", className)}>
+      <Tab tone={tabTone}>{tab}</Tab>
+      {card}
+    </div>
   )
 }
 
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
+function CardTitle({ className, ...props }: React.ComponentProps<"h3">) {
   return (
-    <div
+    <h3
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
-      {...props}
-    />
-  )
-}
-
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
       className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
+        "m-0 flex items-center gap-space-2 border-b-2 border-solid border-red px-3.5 pt-[13px] pb-[9px] font-mono text-block-title",
         className
       )}
       {...props}
@@ -61,32 +46,29 @@ function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
+function CardBody({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-slot="card-content"
-      className={cn("px-6", className)}
+      data-slot="card-body"
+      className={cn("px-3.5 pt-space-3 pb-3.5", className)}
       {...props}
     />
   )
 }
 
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
+/** Decoration for a standalone card; never on a card that scrolls. */
+function CardHole({ className, ...props }: React.ComponentProps<"span">) {
   return (
-    <div
-      data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
+    <span
+      data-slot="card-hole"
+      aria-hidden="true"
+      className={cn(
+        "mx-auto my-space-3 block size-3 rounded-[50%] border border-solid border-edge bg-desk",
+        className
+      )}
       {...props}
     />
   )
 }
 
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
-}
+export { Card, CardTitle, CardBody, CardHole }

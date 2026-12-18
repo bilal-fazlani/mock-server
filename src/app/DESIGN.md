@@ -68,6 +68,18 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 | Checkbox | `ui/checkbox.tsx` | `SelectionControls` |
 | Radio group | `ui/radio-group.tsx` | `SelectionControls` |
 | Switch | `ui/switch.tsx` | `SelectionControls` |
+| Tag (`neutral`, `ok`, `pick`, `alert`, `info`, `outline`; `problem` adds the alert icon), `Count` | `ui/tag.tsx` | `Tag` |
+| Status tag (2xx ok, 3xx pick, 4xx and 5xx alert), method tag, `schema verified` tag | `components/StatusPill.tsx`, `components/MethodBadge.tsx`, `components/SchemaBadge.tsx` | `Tag` |
+| Stamp (red, blue) | `ui/stamp.tsx` | `Stamp` |
+| Tab (`manila`, `tip`, `warn`, `info`; size `page`) | `ui/tab.tsx` | `Tab` |
+| Note (`note`, `saved`, `tip`, `warning`, `info`; optional title and action), `InlineAlert` | `ui/note.tsx` | `Note` |
+| Alert, a `warning` Note with `role="alert"` until its screen picks Note or inline alert | `components/Alert.tsx` | `Note` |
+| Divider (name, meta) | `ui/divider.tsx` | `Divider` |
+| Table (`TableRow link`, `TableCell mono` and `empty`, `TableDivider`, `TableEnd`) | `ui/table.tsx` | `Table` |
+| KeyValue, `KeyValueRow` (label, icon, `mono`) | `ui/key-value.tsx` | `KeyValue` |
+| EmptyState (title, sentence, action) | `ui/empty-state.tsx` | `EmptyState` |
+| Card (optional `tab`), `CardTitle` on the red rule, `CardBody`, `CardHole` | `ui/card.tsx` | `Card` |
+| Pair (place, then name) | `ui/pair.tsx` | `ValidationIssues` (the Pair) |
 
 The tickets that build each primitive add its row.
 

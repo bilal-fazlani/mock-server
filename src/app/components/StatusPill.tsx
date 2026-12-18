@@ -1,13 +1,9 @@
+import { Tag, type TagTone } from './ui/tag'
+
 export function StatusPill({ value }: { value: unknown }) {
   const status = formatStatus(value)
   if (!status) return null
-  return (
-    <span
-      className={`inline-flex min-h-6 items-center rounded-full border px-2 py-[3px] font-mono text-[0.72rem] font-bold leading-[1.2] ${statusToneClassName(status.tone)}`}
-    >
-      {status.label}
-    </span>
-  )
+  return <Tag tone={status.tone}>{status.label}</Tag>
 }
 
 function formatMetadataValue(value: unknown): string | null {
@@ -16,11 +12,9 @@ function formatMetadataValue(value: unknown): string | null {
   return JSON.stringify(value)
 }
 
-type StatusTone = 'success' | 'redirect' | 'error' | 'neutral'
-
 type FormattedStatus = {
   label: string
-  tone: StatusTone
+  tone: TagTone
 }
 
 function formatStatus(value: unknown): FormattedStatus | null {
@@ -37,19 +31,11 @@ function formatStatus(value: unknown): FormattedStatus | null {
   }
 }
 
-// Status tone convention (everywhere): 2xx green, 3xx yellow, 4xx/5xx red.
-function statusTone(statusCode: number): StatusTone {
-  if (statusCode >= 200 && statusCode <= 299) return 'success'
-  if (statusCode >= 300 && statusCode <= 399) return 'redirect'
-  if (statusCode >= 400 && statusCode <= 599) return 'error'
+function statusTone(statusCode: number): TagTone {
+  if (statusCode >= 200 && statusCode <= 299) return 'ok'
+  if (statusCode >= 300 && statusCode <= 399) return 'pick'
+  if (statusCode >= 400 && statusCode <= 599) return 'alert'
   return 'neutral'
-}
-
-function statusToneClassName(tone: StatusTone): string {
-  if (tone === 'success') return 'border-[rgba(var(--success-rgb),0.45)] bg-[var(--success-tint)] text-[var(--success)]'
-  if (tone === 'redirect') return 'border-[var(--warning-border)] bg-[var(--warning-bg)] text-[var(--warning-text)]'
-  if (tone === 'error') return 'border-[#d92d20] bg-[rgba(217,45,32,0.12)] text-[#d92d20]'
-  return 'border-border bg-background text-secondary-foreground'
 }
 
 const STATUS_REASONS: Record<number, string> = {

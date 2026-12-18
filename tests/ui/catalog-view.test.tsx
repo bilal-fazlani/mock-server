@@ -191,7 +191,7 @@ describe('CatalogView', () => {
 
   it('does not show a schema-verified badge for endpoints without a schema', () => {
     const html = renderToStaticMarkup(<CatalogView catalog={catalog} env={env} passthroughAsDefault={false} />)
-    expect(html).not.toContain('Schema verified')
+    expect(html).not.toContain('schema verified')
   })
 
   it('shows a schema-verified badge for endpoints that declare a schema', () => {
@@ -204,6 +204,6 @@ describe('CatalogView', () => {
       ],
     }
     const html = renderToStaticMarkup(<CatalogView catalog={withSchema} env={env} passthroughAsDefault={false} />)
-    expect(html).toContain('Schema verified')
+    expect(html).toContain('schema verified')
   })
 })

@@ -1,5 +1,5 @@
-import { Badge } from '@/app/components/ui/badge'
+import { Tag } from '@/app/components/ui/tag'
 
 export function MethodBadge({ method }: { method: string }) {
-  return <Badge variant="method">{method.toUpperCase()}</Badge>
+  return <Tag>{method.toUpperCase()}</Tag>
 }
