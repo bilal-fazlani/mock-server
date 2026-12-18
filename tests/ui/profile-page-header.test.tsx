@@ -45,8 +45,8 @@ describe('ProfilePageHeader', () => {
     expect(html).not.toContain('max-w-[1200px]')
     // actions (save/delete) are pushed to the end of the header
     expect(html).toContain('ml-auto flex items-center gap-2.5')
-    // elevation only appears once the bar is actually stuck
+    // the bar reports when it is stuck, and never gains a shadow for it
     expect(html).toContain('data-stuck="false"')
-    expect(html).toContain('data-[stuck=true]:shadow-')
+    expect(html).not.toContain('data-[stuck=true]:shadow')
   })
 })

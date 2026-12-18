@@ -3,104 +3,171 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Card catalog tokens, copied from docs/design-system/tokens.json (the source of
+   truth; tests/ui/design-tokens.test.ts holds this copy equal to it). Light is
+   :root, dark is .dark: next-themes' class for the previews' data-theme="dark". */
 :root {
   color-scheme: light;
 
-  --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, 'SF Mono', monospace;
+  --desk: #e8edf3;
+  --card: #fdfcf8;
+  --chip: #eef3fa;
+  --ink: #1c2230;
+  --ink-muted: #4d586b;
+  --edge: #1c2230;
+  --rule: #b9d2ee;
+  --red: #d0342a;
+  --link: #1f4fa3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --scrim: rgba(28, 34, 48, 0.5);
 
-  /* Design tokens — consumed by pages via Tailwind arbitrary values (e.g.
-     bg-[var(--accent-tint)]) and by the base element styles below. */
-  --background: #f5f6f8;
-  --surface: #ffffff;
-  --border: #e3e6eb;
-  --text-primary: #171a20;
-  --text-secondary: #4b5563;
-  --text-muted: #8a92a0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --line: 22px;
+  --space-6: 28px;
+  --space-8: 40px;
+  --radius-card: 3px;
+  --radius-tab: 4px;
+  --control: 37px;
+  --control-small: 28px;
+  --icon: 16px;
+  --icon-small: 14px;
+  --page: 1280px;
 
-  --accent: #3b4759;
-  --accent-rgb: 59, 71, 89;
-  --accent-strong: #171a20;
-  --accent-tint: rgba(var(--accent-rgb), 0.08);
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
+  --font-sans: var(--font-plex-sans), system-ui, -apple-system, sans-serif;
 
-  --success: #1f9d55;
-  --success-rgb: 31, 157, 85;
-  --success-tint: rgba(var(--success-rgb), 0.08);
+  /* Legacy and shadcn aliases, re-pointed per docs/design-system/what-changes.md.
+     Each screen ticket stops using them; the phone-width ticket deletes them. */
+  --background: var(--desk);
+  --surface: var(--card);
+  --border: var(--edge);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-muted);
+  --text-muted: var(--ink-muted);
 
-  --info: #1d4ed8;
+  --accent: var(--ink);
+  --accent-rgb: 28, 34, 48;
+  --accent-strong: var(--ink);
+  --accent-tint: var(--chip);
 
-  --warning-bg: #fef6e7;
-  --warning-border: #f2ce88;
-  --warning-text: #8a5a09;
+  --success: var(--tab-ink);
+  --success-rgb: 165, 211, 162;
+  --success-tint: var(--tab-tip);
 
-  --radius-s: 6px;
-  --radius-m: 10px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --info: var(--tab-ink);
 
-  /* shadcn tokens (light) — aliased to legacy where the meaning is identical */
-  --foreground: var(--text-primary);
-  --card: var(--surface);
-  --card-foreground: var(--text-primary);
-  --popover: var(--surface);
-  --popover-foreground: var(--text-primary);
-  --primary: #171a20;
-  --primary-foreground: #ffffff;
-  --primary-hover: #2e3440;
-  --secondary: var(--surface);
-  --secondary-foreground: var(--text-secondary);
-  --muted: var(--background);
-  --muted-foreground: var(--text-muted);
-  --accent-subtle: #eef0f3;
-  --accent-subtle-foreground: var(--text-primary);
-  --destructive: #d92d20;
-  --destructive-foreground: #ffffff;
-  --input: var(--border);
-  --ring: var(--accent);
-  --radius: var(--radius-m);
-  --schema-fg: #0f766e;
+  --warning-bg: var(--manila);
+  --warning-border: var(--manila);
+  --warning-text: var(--tab-ink);
+
+  --radius-s: var(--radius-card);
+  --radius-m: var(--radius-card);
+
+  --foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --popover: var(--card);
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: var(--desk);
+  --primary-hover: var(--ink-muted);
+  --secondary: var(--card);
+  --secondary-foreground: var(--ink-muted);
+  --muted: var(--chip);
+  --muted-foreground: var(--ink-muted);
+  --accent-subtle: var(--chip);
+  --accent-subtle-foreground: var(--ink);
+  --destructive: var(--ink);
+  --destructive-foreground: var(--desk);
+  --input: var(--edge);
+  --ring: var(--link);
+  --radius: var(--radius-card);
+  --schema-fg: var(--tab-ink);
 }
 
 .dark {
   color-scheme: dark;
 
-  /* Legacy tokens (dark) */
-  --background: #0e1013;
-  --surface: #16191e;
-  --border: #2a2f38;
-  --text-primary: #eceef1;
-  --text-secondary: #a6adba;
-  --text-muted: #6d7583;
+  --desk: #0b1017;
+  --card: #141b26;
+  --chip: #1e2938;
+  --ink: #e4eaf3;
+  --ink-muted: #97a5ba;
+  --edge: #5b6f8f;
+  --rule: #253a5c;
+  --red: #ff7163;
+  --link: #8fb9f3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --scrim: rgba(4, 7, 11, 0.72);
 
-  --accent: #aeb6c4;
-  --accent-rgb: 174, 182, 196;
-  --accent-strong: #e8ebf0;
-  --accent-tint: rgba(var(--accent-rgb), 0.1);
-
-  --success: #34b56b;
-  --success-rgb: 52, 181, 107;
-  --success-tint: rgba(var(--success-rgb), 0.14);
-
-  --info: #60a5fa;
-
-  --warning-bg: #2c2210;
-  --warning-border: #6b5320;
-  --warning-text: #ecc06a;
-
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
-
-  /* shadcn tokens (dark) — only the literals that differ from their legacy alias */
-  --primary: #eceef1;
-  --primary-foreground: #0e1013;
-  --primary-hover: #ffffff;
-  --accent-subtle: #22262d;
-  --destructive: #e5675c;
-  --schema-fg: #5eead4;
+  /* Old markup sets these aliases as bare text on card as often as on their own
+     fill, and tab-ink on a dark card is unreadable: in dark the fill is chip and
+     the text the state colour, so both uses stay legible until each screen moves
+     to tab fills with tab-ink. */
+  --accent-rgb: 228, 234, 243;
+  --success: var(--tab-tip);
+  --success-tint: var(--chip);
+  --info: var(--tab-info);
+  --warning-bg: var(--chip);
+  --warning-text: var(--manila);
+  --schema-fg: var(--tab-info);
+  --destructive: var(--tab-warn);
+  --destructive-foreground: var(--tab-ink);
 }
 
 @theme inline {
+  --color-desk: var(--desk);
+  --color-card: var(--card);
+  --color-chip: var(--chip);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-edge: var(--edge);
+  --color-rule: var(--rule);
+  --color-red: var(--red);
+  --color-link: var(--link);
+  --color-manila: var(--manila);
+  --color-tab-tip: var(--tab-tip);
+  --color-tab-warn: var(--tab-warn);
+  --color-tab-info: var(--tab-info);
+  --color-tab-ink: var(--tab-ink);
+  --color-scrim: var(--scrim);
+
+  --spacing-space-1: var(--space-1);
+  --spacing-space-2: var(--space-2);
+  --spacing-space-3: var(--space-3);
+  --spacing-space-4: var(--space-4);
+  --spacing-line: var(--line);
+  --spacing-space-6: var(--space-6);
+  --spacing-space-8: var(--space-8);
+  --spacing-control: var(--control);
+  --spacing-control-small: var(--control-small);
+  --spacing-icon: var(--icon);
+  --spacing-icon-small: var(--icon-small);
+  --container-page: var(--page);
+
+  --radius-card: var(--radius-card);
+  --radius-tab: var(--radius-tab);
+  --radius-sm: var(--radius-card);
+  --radius-md: var(--radius-card);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-card);
+  --radius-2xl: var(--radius-card);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -117,14 +184,59 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+}
 
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
+/* Type styles from tokens.json: text-page-title, text-code, text-small, ... */
+@theme {
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --text-page-title: 22px;
+  --text-page-title--line-height: 28px;
+  --text-page-title--font-weight: 600;
+  --text-page-title--letter-spacing: -0.04em;
+  --text-section: 17px;
+  --text-section--line-height: 24px;
+  --text-section--font-weight: 600;
+  --text-section--letter-spacing: -0.03em;
+  --text-block-title: 14px;
+  --text-block-title--line-height: 17px;
+  --text-block-title--font-weight: 600;
+  --text-block-title--letter-spacing: -0.03em;
+  --text-wordmark: 15px;
+  --text-wordmark--line-height: 15px;
+  --text-wordmark--font-weight: 600;
+  --text-wordmark--letter-spacing: -0.04em;
+  --text-button: 13px;
+  --text-button--line-height: 13px;
+  --text-button--font-weight: 500;
+  --text-button-small: 12px;
+  --text-button-small--line-height: 12px;
+  --text-button-small--font-weight: 500;
+  --text-label: 11px;
+  --text-label--line-height: 12px;
+  --text-label--font-weight: 500;
+  --text-tag: 11px;
+  --text-tag--line-height: 11px;
+  --text-tag--font-weight: 600;
+  --text-code: 13px;
+  --text-code--line-height: 22px;
+  --text-code--font-weight: 400;
+  --text-stamp: 10px;
+  --text-stamp--line-height: 10px;
+  --text-stamp--font-weight: 600;
+  --text-stamp--letter-spacing: 0.14em;
+  --text-body: 15px;
+  --text-body--line-height: 25px;
+  --text-body--font-weight: 400;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-ui--font-weight: 400;
+  --text-small: 13px;
+  --text-small--line-height: 20px;
+  --text-small--font-weight: 400;
 }
 
 @layer base {
@@ -153,32 +265,54 @@ body {
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  color: var(--text-primary);
-  background: var(--background);
+  color: var(--ink);
+  background: var(--desk);
   font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1 {
-  font-size: 1.6rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
-}
-
-h2 {
-  font-size: 1.1rem;
+h1,
+h2,
+h3 {
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 
+h1 {
+  font-size: var(--text-page-title);
+  line-height: var(--text-page-title--line-height);
+  letter-spacing: var(--text-page-title--letter-spacing);
+}
+
+h2 {
+  font-size: var(--text-section);
+  line-height: var(--text-section--line-height);
+  letter-spacing: var(--text-section--letter-spacing);
+}
+
+h3 {
+  font-size: var(--text-block-title);
+  line-height: var(--text-block-title--line-height);
+  letter-spacing: var(--text-block-title--letter-spacing);
+}
+
 a {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+:where(p, li, dd, td) a,
+a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
 }
 
 a:hover {
-  color: var(--accent-strong);
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 
 code {
@@ -188,39 +322,48 @@ code {
 
 input:not([type='radio']):not([type='checkbox']) {
   font: inherit;
-  color: var(--text-primary);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-s);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
   padding: 8px 10px;
-  outline: none;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-input:not([type='radio']):not([type='checkbox']):focus-visible {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-tint);
 }
 
 input[readonly] {
-  color: var(--text-secondary);
-  background: var(--background);
+  color: var(--ink-muted);
+  background: var(--chip);
 }
 
 button {
   font: inherit;
   cursor: pointer;
-  border-radius: var(--radius-s);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text-primary);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--edge);
+  background: var(--card);
+  color: var(--ink);
   padding: 8px 14px;
-  transition: background-color 0.15s, border-color 0.15s;
 }
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent);
+a,
+button,
+input,
+select,
+textarea,
+summary,
+[role='button'],
+[role='tab'],
+[role='option'],
+[role='menuitem'],
+[role='checkbox'],
+[role='radio'],
+[role='switch'],
+[role='combobox'] {
+  transition-property: color, background-color, border-color, text-decoration-color, outline-color;
+  transition-duration: 150ms;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -243,7 +386,7 @@ a:focus-visible {
    Firefox. */
 .code-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-color: var(--edge) transparent;
 }
 .code-scroll::-webkit-scrollbar {
   height: 8px;
@@ -252,8 +395,8 @@ a:focus-visible {
   background: transparent;
 }
 .code-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--border);
-  border-radius: 4px;
+  background-color: var(--edge);
+  border-radius: var(--radius-card);
 }
 
 /* Loading placeholder for content whose size isn't known yet — highlighted
@@ -261,8 +404,8 @@ a:focus-visible {
    opacity, which is invisible when the placeholder colour is close to the
    surface behind it (a `bg-background` block on a `bg-card` dialog differs by
    a few points of luminance in dark mode, so it read as an empty panel). This
-   uses `--border` as the track, which is picked to be visible against both
-   `--card` and `--background` in either theme, and sweeps a highlight across
+   uses `--rule` as the track, which is visible against both `--card` and
+   `--desk` in either theme, and sweeps a highlight across
    it so the wait is legible as activity rather than as a blank box. */
 @keyframes shimmer-sweep {
   from {
@@ -273,11 +416,11 @@ a:focus-visible {
   }
 }
 .shimmer {
-  background-color: var(--border);
+  background-color: var(--rule);
   background-image: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--foreground) 14%, transparent) 50%,
+    color-mix(in srgb, var(--ink) 14%, transparent) 50%,
     transparent 100%
   );
   background-size: 60% 100%;
@@ -297,6 +440,15 @@ a:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+
   .shimmer {
     /* The track alone still reads as a placeholder without the sweep. */
     background-image: none;

@@ -41,8 +41,7 @@ export function StickyPageHeader({
       ref={barRef}
       data-stuck={stuck}
       className={cn(
-        'sticky top-0 z-30 -mt-2 mx-[calc(50%-50vw)] border-b border-border bg-background/85 backdrop-blur-md transition-[box-shadow] duration-200',
-        'data-[stuck=true]:shadow-[0_4px_12px_rgba(16,24,40,0.08)] dark:data-[stuck=true]:shadow-[0_6px_16px_rgba(0,0,0,0.45)]',
+        'sticky top-0 z-30 -mt-2 mx-[calc(50%-50vw)] border-b border-border bg-background/85 backdrop-blur-md',
         className,
       )}
     >

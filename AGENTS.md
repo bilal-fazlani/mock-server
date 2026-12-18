@@ -163,6 +163,14 @@ Adding a config variable means adding it **everywhere it is surfaced**, in the s
 The same applies when a variable is renamed or removed. This rule exists because
 `REQUEST_LOG_TTL_DURATION` shipped documented but absent from the environment page.
 
+## Dashboard UI follows `src/app/DESIGN.md`
+
+Before changing how any part of the dashboard (`src/app`) looks, read
+[`src/app/DESIGN.md`](src/app/DESIGN.md). It says where the design is
+(`docs/design-system/`, with `tokens.json` as the source of truth), how tokens become CSS
+variables and Tailwind utilities, where primitives live, and the rules every change keeps:
+no colour value or dark override in a component, no shadows, nothing pill-shaped.
+
 ## Work is tracked on the taskboard, not GitHub issues
 
 Planned work for this repo and `mock-server-java-client` lives in the taskboard project
