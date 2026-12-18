@@ -33,6 +33,12 @@ function countOccurrences(text: string, pattern: string): number {
   return text.split(pattern).length - 1
 }
 
+/** The value of the expanded entry's Key-value row labelled `label`. */
+function kvRow(html: string, label: string): string {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return html.match(new RegExp(`<dt[^>]*>(?:<svg.*?</svg>)?${escaped}</dt><dd[^>]*>([\\s\\S]*?)</dd>`))?.[1] ?? ''
+}
+
 describe('LogRow', () => {
   it('renders the collapsed summary line as plain text in fixed columns', () => {
     const html = renderToStaticMarkup(
@@ -59,7 +65,7 @@ describe('LogRow', () => {
   it('leaves the duration to the expanded entry, even for a response with no body', () => {
     const empty = entry({ response: { status: 204, headers: {}, body: undefined, truncated: false } })
     const html = renderToStaticMarkup(<LogRow entry={empty} defaultExpanded initialDetail={empty} />)
-    expect(html).toContain('>12 ms<')
+    expect(html).toContain('>Response · 12 ms<')
     expect(html).toContain('No body.')
   })
 
@@ -173,8 +179,9 @@ describe('LogRow', () => {
       },
     })
     const html = renderToStaticMarkup(<LogRow entry={missing} defaultExpanded initialDetail={missing} />)
-    expect(html).toContain('title="$.customerId\nNo profile &quot;test1&quot; exists"')
-    expect(html).toContain('var(--warning-text)')
+    const row = kvRow(html, 'Profile ID')
+    expect(row).toContain('title="$.customerId\nNo profile &quot;test1&quot; exists">test1</span>')
+    expect(row).not.toContain('href=')
   })
 
   it('shows picked → returned when a resolver ran', () => {
@@ -200,9 +207,8 @@ describe('LogRow', () => {
     const html = renderToStaticMarkup(
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
-    expect(html).not.toMatch(/<dt[^>]*>resolver<\/dt>/)
-    expect(html).toMatch(/<dt[^>]*>scenario<\/dt>/)
-    expect(html).toContain('>default → hold</span>')
+    expect(html).not.toMatch(/<dt[^>]*>Resolver<\/dt>/)
+    expect(kvRow(html, 'Scenario')).toContain('default → hold')
   })
 
   it('falls back to the scenario slug when no label is available', () => {
@@ -262,7 +268,9 @@ describe('LogRow', () => {
     expect(collapsed).not.toContain('endpoint schema')
     const expanded = renderToStaticMarkup(<LogRow entry={failed} defaultExpanded initialDetail={failed} />)
     expect(expanded).not.toContain('request does not match schema')
-    expect(countOccurrences(expanded, 'aria-label="Request doesn&#x27;t match the endpoint schema — 1 issue"')).toBe(1)
+    expect(countOccurrences(expanded, 'title="Request doesn&#x27;t match the endpoint schema — 1 issue"')).toBe(1)
+    expect(expanded).toContain('1 schema issue<')
+    expect(kvRow(expanded, 'Error')).toBe('')
     expect(expanded).toContain('must be string')
   })
 
@@ -333,11 +341,46 @@ describe('LogRow', () => {
     // Scenario picks are drawn as the profile page's chips, under the endpoint's method, path and name.
     expect(expanded).toContain('>/hello/world</code>')
     expect(expanded).toContain('>Sequence<')
-    expect(countOccurrences(expanded, 'border-[var(--warning-border)] bg-[var(--warning-bg)]')).toBe(1)
-    expect(expanded).toContain('border-[var(--success)] bg-[var(--success-tint)]')
-    expect(expanded).toContain('line-through decoration-muted-foreground/60">Greeting unavailable<')
+    // After the arrow, each step in its state colour; before it, the replaced pick crossed out.
+    expect(countOccurrences(expanded, 'data-tone="changed" data-picked="true"')).toBe(1)
+    expect(countOccurrences(expanded, 'data-tone="default" data-picked="true"')).toBe(1)
+    expect(expanded).toMatch(/data-tone="changed" data-was="true"[^>]*>.*?Greeting unavailable</)
+    expect(countOccurrences(expanded, 'data-was="true"')).toBe(1)
+    expect(countOccurrences(expanded, 'aria-label="changed to"')).toBe(3)
     expect(expanded).toContain('>Slides by 2h<')
     expect(expanded).toContain('>Never expires<')
+  })
+
+  it('writes a missing before as Not picked or None, never crossed out, and keeps the icons of Passthrough and resolvers', () => {
+    const changed = entry({
+      kind: 'admin',
+      method: undefined,
+      path: undefined,
+      outcome: undefined,
+      request: undefined,
+      response: undefined,
+      trace: {
+        adminAction: 'profile_saved',
+        profileChanges: [
+          { field: 'displayName', to: 'Gold' },
+          { field: 'scenario', endpoint: 'orders', to: 'real' },
+          { field: 'scenario', endpoint: 'hello_world', from: 'dynamic', to: 'failure' },
+        ],
+      },
+    })
+    const html = renderToStaticMarkup(
+      <LogRow
+        entry={changed}
+        resolverScenarios={['hello-system/hello_world/dynamic']}
+        defaultExpanded
+        initialDetail={changed}
+      />,
+    )
+    expect(html).toContain('>changed<')
+    expect(html).toMatch(/<span class="text-ink-muted">None<\/span>/)
+    expect(html).toMatch(/<span class="text-ink-muted">Not picked<\/span>/)
+    expect(html).toMatch(/data-tone="live" data-picked="true"[^>]*><svg[^>]*lucide-globe[^>]*>.*?<\/svg><span[^>]*>Passthrough</)
+    expect(html).toMatch(/data-tone="changed" data-was="true"[^>]*><svg[^>]*lucide-file-code[^>]*>.*?<\/svg><span[^>]*>dynamic</)
   })
 
   it('offers no expand for an admin row with nothing more to show, keeping its log ID on hover', () => {
@@ -401,17 +444,16 @@ describe('LogRow', () => {
       />,
     )
     expect(html).toContain('$.accountID')
-    // Once in the collapsed row's outcome, once on the expanded Scenario row.
-    expect(countOccurrences(html, '>Failure<')).toBe(2)
-    expect(html).toContain('>sequence step 2 of 3, call 2</span>')
+    expect(html).toContain('>Failure<')
+    expect(kvRow(html, 'Scenario')).toContain('Failure')
+    expect(kvRow(html, 'Scenario')).toContain('· sequence step 2 of 3, call 2</span>')
     expect(html).toContain(
       'title="This profile uses a scenario sequence: each call serves the next step, and the last step repeats."',
     )
     expect(html).not.toContain('<dt>source</dt>')
     expect(html).not.toContain('role="tooltip"')
-    expect(html).not.toContain('<dt>duration</dt>')
-    expect(html).toContain('font-mono text-[0.72rem] font-[650] normal-case tracking-normal text-secondary-foreground')
-    expect(html).toContain('12 ms')
+    expect(kvRow(html, 'Duration')).toBe('')
+    expect(html).toContain('>Response · 12 ms<')
     expect(html).not.toContain('<dt>placeholders</dt>')
     expect(html).not.toContain('{{$.customerId}}')
     expect(html).toContain('evt-1')
@@ -419,21 +461,18 @@ describe('LogRow', () => {
     expect(html).toContain('lg_abc123')
   })
 
-  it('renders direct profile resolution under Profile ID as the profile pill alone, selector in its tooltip', () => {
+  it('renders direct profile resolution under Profile ID as the profile link alone, selector in its tooltip', () => {
     const full = entry()
     const direct = renderToStaticMarkup(
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
-    expect(direct).toMatch(/<dt[^>]*>profile id<\/dt>/)
-    const profileIdRow = direct.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
-    expect(profileIdRow).toContain('title="$.accountID"')
-    expect(profileIdRow).not.toContain('>$.accountID</code>')
-    expect(profileIdRow).not.toContain('→')
-    expect(profileIdRow).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]')
-    expect(profileIdRow).toContain('lucide-user-round')
-    expect(profileIdRow).toContain('border-r-0 [overflow-wrap:anywhere] bg-card text-foreground">customer-123</code>')
-    expect(profileIdRow).not.toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
-    expect(profileIdRow).not.toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]')
+    // The key names a catalog object, so the user icon leads it.
+    expect(direct).toMatch(/<dt[^>]*><svg[^>]*lucide-user-round[^>]*>.*?<\/svg>Profile ID<\/dt>/)
+    const profileIdRow = kvRow(direct, 'Profile ID')
+    expect(profileIdRow).toMatch(/<a [^>]*title="\$\.accountID"[^>]*>customer-123<\/a>/)
+    expect(profileIdRow).toContain('href="/profiles/customer-123"')
+    expect(profileIdRow).not.toContain('>$.accountID<')
+    expect(profileIdRow).not.toContain('resolved to')
   })
 
   it('puts a named capture selector in the captured pill tooltip, verbatim', () => {
@@ -453,11 +492,12 @@ describe('LogRow', () => {
         initialDetail={full}
       />,
     )
-    expect(html).toContain('title="path:accountId"')
-    expect(html).not.toContain('>path</code>')
-    expect(html).not.toContain('>accountId</code>')
-    expect(html).toContain('>account</code>')
-    expect(html).toContain('>00171001</code>')
+    const captured = kvRow(html, 'Captured')
+    expect(captured).toMatch(/data-slot="pair"[^>]*title="path:accountId"/)
+    expect(captured).not.toContain('>path<')
+    expect(captured).not.toContain('>accountId<')
+    expect(captured).toContain('>account</span>')
+    expect(captured).toContain('>00171001</span>')
   })
 
   it('renders mapped profile resolution under Profile ID', () => {
@@ -475,15 +515,16 @@ describe('LogRow', () => {
     const mapped = renderToStaticMarkup(
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
-    expect(mapped).toMatch(/<dt[^>]*>profile id<\/dt>/)
-    const profileIdRow = mapped.match(/<dt[^>]*>profile id<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
-    expect(profileIdRow).toContain('title="profileKey:order-id:$.orderId"')
-    expect(profileIdRow).not.toContain('>profileKey</code>')
+    const profileIdRow = kvRow(mapped, 'Profile ID')
+    // The captured key as a Pair (selector on hover), then the profile it resolved to.
+    expect(profileIdRow).toMatch(/data-slot="pair"[^>]*title="profileKey:order-id:\$\.orderId"/)
+    expect(profileIdRow).not.toContain('>profileKey<')
     expect(profileIdRow).not.toContain('>$.orderId<')
-    expect(profileIdRow).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]">order-id</code>')
-    expect(profileIdRow).toContain('bg-card text-foreground">evt-91</code>')
-    expect(profileIdRow).toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
-    expect(profileIdRow).toContain('customer-123')
+    expect(profileIdRow).toContain('>order-id</span>')
+    expect(profileIdRow).toContain('>evt-91</span>')
+    expect(profileIdRow).toContain('aria-label="resolved to"')
+    expect(profileIdRow).toMatch(/href="\/profiles\/customer-123"[^>]*>customer-123<\/a>/)
+    expect(profileIdRow.indexOf('evt-91')).toBeLessThan(profileIdRow.indexOf('resolved to'))
   })
 
   it('names the scenario on a Scenario row, with a short reason and where to change it', () => {
@@ -515,10 +556,10 @@ describe('LogRow', () => {
           initialDetail={full}
         />,
       )
-      expect(html).toMatch(/<dt[^>]*>scenario<\/dt>/)
-      expect(html).toContain('>Failure</span>')
-      expect(html).toContain(`>${reason}</span>`)
-      if (change) expect(html).toContain(`href="${change}"`)
+      const row = kvRow(html, 'Scenario')
+      expect(row).toContain('Failure')
+      expect(row).toContain(`>· ${reason}</span>`)
+      if (change) expect(row).toContain(`href="${change}"`)
       expect(html).not.toContain('Profile pick')
       expect(html).not.toContain('justify-end')
     }
@@ -527,9 +568,10 @@ describe('LogRow', () => {
   it('shows an unmatched request as forwarded, with the setting that decided it', () => {
     const full = entry({ endpoint: undefined, profileId: undefined, trace: { scenarioSource: 'unmatched_policy' } })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('>Passthrough</span>')
-    expect(html).toContain('>no endpoint matched, UNMATCHED_ENDPOINTS</span>')
-    expect(html).toContain('href="/environment"')
+    const row = kvRow(html, 'Scenario')
+    expect(row).toContain('Passthrough')
+    expect(row).toContain('>· no endpoint matched, UNMATCHED_ENDPOINTS</span>')
+    expect(row).toContain('href="/environment"')
   })
 
   it('offers no change link for a profile that does not exist', () => {
@@ -541,7 +583,7 @@ describe('LogRow', () => {
     expect(html).not.toContain('href="/profiles/ghost"')
   })
 
-  it('renders captured profile keys as a key/value pill with the selector in its tooltip', () => {
+  it('renders captured profile keys as a Pair, namespace then value, with the selector in its tooltip', () => {
     const full = entry({
       trace: {
         profileResolution: { selector: '$.accountID', value: 'customer-123', via: 'direct' },
@@ -560,13 +602,11 @@ describe('LogRow', () => {
         initialDetail={full}
       />,
     )
-    expect(html).toContain('captured')
-    const capturedRow = html.match(/<dt[^>]*>captured<\/dt><dd[^>]*>(.*?)<\/dd>/)?.[1] ?? ''
-    expect(capturedRow).toContain('title="$.orderId"')
-    expect(capturedRow).not.toContain('>$.orderId</code>')
-    expect(capturedRow).not.toContain('→')
-    expect(capturedRow).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)]">order-id</code>')
-    expect(capturedRow).toContain('bg-card text-foreground">&lt;orderId&gt;</code>')
+    const capturedRow = kvRow(html, 'Captured')
+    expect(capturedRow).toMatch(/data-slot="pair"[^>]*title="\$\.orderId"/)
+    expect(capturedRow).not.toContain('>$.orderId<')
+    expect(capturedRow.indexOf('>order-id</span>')).toBeGreaterThan(-1)
+    expect(capturedRow.indexOf('>order-id</span>')).toBeLessThan(capturedRow.indexOf('>&lt;orderId&gt;</span>'))
     expect(capturedRow).not.toContain('order-id:&lt;orderId&gt;')
   })
 
@@ -583,10 +623,8 @@ describe('LogRow', () => {
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
     expect(html).not.toContain('>52 ms</span></button>')
-    expect(html).not.toContain('<dt>timing</dt>')
-    expect(html).toContain('font-mono text-[0.72rem] font-[650] normal-case tracking-normal text-secondary-foreground')
-    expect(html).toContain('total 52 ms')
-    expect(html).toContain('upstream 48 ms')
+    expect(kvRow(html, 'Timing')).toBe('')
+    expect(html).toContain('>Response · total 52 ms · upstream 48 ms<')
   })
 
   it('renders upstream as metadata with the base URL only', () => {
@@ -606,13 +644,28 @@ describe('LogRow', () => {
       <LogRow entry={full} defaultExpanded initialDetail={full} />,
     )
 
-    expect(html).toMatch(/<dt[^>]*>upstream<\/dt>/)
-    expect(html).toContain('inline-flex max-w-full items-center overflow-hidden rounded-full border border-border min-w-0 bg-card')
-    expect(html).toContain('bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]')
-    expect(html).toContain('lucide-server')
-    expect(html).toContain('https://upstream.example')
+    expect(kvRow(html, 'Upstream')).toBe('https://upstream.example')
     expect(html).not.toContain('https://upstream.example/v1/members/customer-123/accounts')
     expect(html).not.toContain('→ 401')
+  })
+
+  it("lists each side's headers as Key-value rows, names in their own spelling, before its body", () => {
+    const full = entry({
+      response: { status: 200, headers: { 'x-mock-scenario': 'failure' }, body: { ok: true }, truncated: false },
+    })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    const request = html.match(/<dl[^>]*aria-label="Request headers">(.*?)<\/dl>/)?.[1] ?? ''
+    expect(kvRow(request, 'content-type')).toBe('application/json')
+    const response = html.match(/<dl[^>]*aria-label="Response headers">(.*?)<\/dl>/)?.[1] ?? ''
+    expect(kvRow(response, 'x-mock-scenario')).toBe('failure')
+    expect(html.indexOf('aria-label="Request headers"')).toBeLessThan(html.indexOf('evt-1'))
+  })
+
+  it('shows a side with no headers and no body not at all', () => {
+    const full = entry({ request: { headers: {}, body: undefined, truncated: false } })
+    const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
+    expect(html).not.toContain('>Request<')
+    expect(html).toContain('>Response · 12 ms<')
   })
 
   it('flags truncated payloads', () => {
@@ -625,24 +678,25 @@ describe('LogRow', () => {
     expect(html).toContain('truncated')
   })
 
-  it('shows the caller trace ID beside the log ID when the request carried one', () => {
+  it('shows the caller trace ID on a Trace row when the request carried one', () => {
     const full = entry({ traceId: '0af7651916cd43dd8448eb211c80319c' })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
     expect(html).toContain('lg_abc123')
-    expect(html).toContain('trace 0af7651916cd43dd8448eb211c80319c')
+    expect(kvRow(html, 'Trace')).toMatch(/title="Trace ID from the caller[^"]*">0af7651916cd43dd8448eb211c80319c</)
   })
 
   it('shows no trace ID for an untraced request', () => {
     const full = entry()
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
     expect(html).toContain('lg_abc123')
-    expect(html).not.toContain('trace 0af')
+    expect(kvRow(html, 'Trace')).toBe('')
   })
 
   it('shows a loading state when expanded without a seeded detail', () => {
     const html = renderToStaticMarkup(<LogRow entry={entry()} defaultExpanded />)
     expect(html).toContain('aria-expanded="true"')
-    expect(html).toContain('Loading…')
+    // The ruled block, still to be typed on, says what it waits for.
+    expect(html).toMatch(/role="status" aria-label="Loading the entry"/)
     expect(html).not.toContain('Copy as cURL')
   })
 })
@@ -683,8 +737,10 @@ describe('LogRow schema validation', () => {
   it("marks each side's heading with its outcome instead of a separate validation row", () => {
     const full = validated({ request: 'ok', response: 'failed', issues: { response: { list: [], total: 2 } } })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('aria-label="Request matches the endpoint schema"')
-    expect(html).toContain('aria-label="Response doesn&#x27;t match the endpoint schema — 2 issues"')
+    expect(html).toMatch(/data-tone="neutral"[^>]*title="Request matches the endpoint schema"><svg[^>]*lucide-circle-check[^>]*>.*?<\/svg>matches schema</)
+    expect(html).toMatch(/data-tone="alert"[^>]*title="Response doesn&#x27;t match the endpoint schema — 2 issues"><svg[^>]*lucide-circle-x[^>]*>.*?<\/svg>2 schema issues</)
+    // Two issues in all, none of them listed: the rest is a count.
+    expect(html).toContain('+2 more issues')
     expect(html).not.toContain('>validation<')
     expect(html).not.toContain('request: ok')
   })
@@ -692,8 +748,9 @@ describe('LogRow schema validation', () => {
   it('marks a drifted side as a warning, and leaves an unchecked side unmarked', () => {
     const full = validated({ response: 'drift_warning' })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('aria-label="Response drifted from the endpoint schema — a warning only, nothing was blocked"')
-    expect(html).not.toContain('aria-label="Request')
+    expect(html).toMatch(/data-tone="pick"[^>]*title="Response drifted from the endpoint schema — a warning only, nothing was blocked"><svg[^>]*lucide-triangle-alert[^>]*>.*?<\/svg>drift</)
+    expect(html).toContain('>A warning only. Nothing was blocked.<')
+    expect(html).not.toContain('title="Request')
   })
 
   it("keeps a bodiless request's heading when its query or headers failed validation", () => {
@@ -707,7 +764,7 @@ describe('LogRow schema validation', () => {
       },
     })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    expect(html).toContain('aria-label="Request doesn&#x27;t match the endpoint schema — 1 issue"')
+    expect(html).toContain('title="Request doesn&#x27;t match the endpoint schema — 1 issue"')
     expect(html).toContain('must be &lt;= 100')
     expect(html).toContain('No body.')
   })
@@ -756,7 +813,7 @@ describe('LogRow schema validation', () => {
     })
     const html = renderToStaticMarkup(<LogRow entry={both} defaultExpanded initialDetail={both} />)
     const requestHeading = html.indexOf('>Request<')
-    const responseHeading = html.indexOf('>Response<')
+    const responseHeading = html.indexOf('>Response · ')
     expect(requestHeading).toBeLessThan(html.indexOf('bad request'))
     expect(html.indexOf('bad request')).toBeLessThan(responseHeading)
     expect(responseHeading).toBeLessThan(html.indexOf('bad response'))

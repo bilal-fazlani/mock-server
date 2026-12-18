@@ -2,12 +2,17 @@
 
 import { Fragment, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, Server, TriangleAlert, UserRound } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, CircleCheck, CircleX, Copy, TriangleAlert, UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { formatTimestamp } from '../../../lib/format'
 import type { ValidationIssues, ValidationResult } from '../../../lib/logs/store'
 import type { ProfileChange } from '../../../lib/profiles/changes'
 import { Tag, type TagTone } from '../../components/ui/tag'
+import { Button } from '../../components/ui/button'
+import { CodeBlock, CodeBlockLoading } from '../../components/ui/code-block'
+import { KeyValue, KeyValueRow } from '../../components/ui/key-value'
+import { Pair } from '../../components/ui/pair'
+import { quietLinkClass } from '../../components/EndpointBlock'
 import { TableCell, TableDivider, TableHead, TableRow } from '../../components/ui/table'
 import { cn } from '../../../lib/utils'
 import { systemOrigin } from '../system-origin'
@@ -15,9 +20,6 @@ import { profileWasMissing } from './profile-presence'
 import { ProfileChanges } from './ProfileChanges'
 import type { LogSearchKey } from './search'
 import type { LogBodyHtml, LogDetailResponse, LogEntryView, LogSummaryView } from './types'
-
-const curlButtonClass =
-  'inline-flex items-center gap-1.5 bg-card px-2.5 py-1 text-[0.78rem] text-secondary-foreground hover:border-muted-foreground hover:text-foreground'
 
 /** How many columns the log table has, for the rows that span all of them. */
 export function logColumnCount(showSystem: boolean, showProfile = true): number {
@@ -341,10 +343,10 @@ export function LogRow({
                 resolverScenarios={resolverScenarios}
                 port={entry.system ? systemPorts[entry.system] : undefined}
               />
+            ) : detailError ? (
+              <p className="m-0 font-sans text-small text-ink-muted">Entry no longer available.</p>
             ) : (
-              <p className="m-0 font-mono text-label text-ink-muted">
-                {detailError ? 'Entry no longer available.' : 'Loading…'}
-              </p>
+              <CodeBlockLoading lines={4} label="Loading the entry" />
             )}
           </td>
         </tr>
@@ -406,6 +408,8 @@ function capitalize(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1)
 }
 
+const labelClass = 'font-mono text-label text-ink-muted'
+
 function LogDetail({
   entry,
   bodyHtml = {},
@@ -438,153 +442,119 @@ function LogDetail({
       ? captureSelectorLabels[captureSelectorLabelKey(entry.system, entry.endpoint, namespace)]
       : undefined
   const schemaErrorSide = entry.error ? SCHEMA_ERROR_SIDES[entry.error.code] : undefined
-  const hasTraceFlow =
+  const showError =
     entry.kind === 'request' && !!entry.error && !(schemaErrorSide && trace.validation?.[schemaErrorSide])
-  const hasTraceMeta =
-    trace.upstream ||
+  const hasFacts =
+    showError ||
     trace.profileResolution ||
     scenario ||
+    trace.captures?.length ||
+    trace.upstream ||
     metaTiming ||
-    trace.captures?.length
+    entry.traceId
   return (
-    <div className="flex flex-col gap-3 border-t border-border bg-background pb-3.5 pl-9 pr-3.5 pt-3">
-      {hasTraceFlow && (
-        <div className="flex flex-col gap-1.5">
-          {entry.error && (
-            <span className="inline-flex items-center gap-1.5 text-[0.85rem]" title={entry.error.code}>
-              <CircleX className="size-3.5 flex-none stroke-[2.4] text-[#d92d20]" aria-hidden="true" />
-              <span className="text-foreground [overflow-wrap:anywhere]">{entry.error.message}</span>
-            </span>
-          )}
-        </div>
-      )}
-
-      {entry.trace.profileChanges && entry.trace.profileChanges.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          <span className={traceMetaDtTextClass}>{entry.trace.profileCreated ? 'created with' : 'changed'}</span>
+    <div className="grid min-w-0 gap-space-3">
+      {trace.profileChanges && trace.profileChanges.length > 0 && (
+        <>
+          <span className={labelClass}>{trace.profileCreated ? 'created with' : 'changed'}</span>
           <ProfileChanges
-            changes={entry.trace.profileChanges}
-            created={entry.trace.profileCreated}
+            changes={trace.profileChanges}
+            created={trace.profileCreated}
             labels={{ endpointLabels, endpointRoutes, scenarioLabels, resolverScenarios }}
           />
-        </div>
+        </>
       )}
 
-      {hasTraceMeta && (
-        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-[0.8rem]">
-          {trace.upstream && (
-            <>
-              <dt className={traceMetaDtClass}>upstream</dt>
-              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
-                <SegGroup className="min-w-0 bg-card">
-                  <SegIcon className="bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]">
-                    <Server className="size-[13px] flex-none stroke-[2.4]" aria-hidden="true" />
-                  </SegIcon>
-                  <Seg className="bg-card text-foreground">{upstreamBaseUrl(trace.upstream.url)}</Seg>
-                </SegGroup>
-              </dd>
-            </>
+      {hasFacts && (
+        <KeyValue>
+          {showError && entry.error && (
+            <KeyValueRow label="Error">
+              <span title={entry.error.code}>{entry.error.message}</span>
+            </KeyValueRow>
           )}
           {trace.profileResolution && (
-            <>
-              <dt className={traceMetaDtClass}>profile id</dt>
-              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
-                <ProfileResolutionValue
-                  resolution={trace.profileResolution}
-                  profileId={entry.profileId}
-                  missing={profileWasMissing(entry)}
-                />
-              </dd>
-            </>
+            <KeyValueRow label="Profile ID" icon={<UserRound aria-hidden="true" />}>
+              <ProfileResolutionValue
+                resolution={trace.profileResolution}
+                profileId={entry.profileId}
+                missing={profileWasMissing(entry)}
+              />
+            </KeyValueRow>
           )}
           {scenario && (
-            <>
-              <dt className={traceMetaDtClass}>scenario</dt>
-              <dd className="m-0 flex min-h-7 min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                <span className="font-medium text-foreground [overflow-wrap:anywhere]">{scenario.name}</span>
-                <span className="text-muted-foreground/60" aria-hidden="true">
-                  ·
+            <KeyValueRow label="Scenario">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {scenario.name}{' '}
+                <span className="text-ink-muted" title={scenario.explanation}>
+                  · {scenario.reason}
                 </span>
-                <span
-                  className="text-secondary-foreground underline decoration-muted-foreground/40 decoration-dotted underline-offset-2"
-                  title={scenario.explanation}
-                >
-                  {scenario.reason}
-                </span>
-                {scenario.change && (
-                  <Link
-                    href={scenario.change.href}
-                    className="ml-1 inline-flex items-center gap-0.5 text-[0.75rem] text-muted-foreground hover:text-foreground"
-                  >
-                    {scenario.change.label}
-                    <ArrowUpRight className="size-3" aria-hidden="true" />
-                  </Link>
-                )}
-              </dd>
-            </>
-          )}
-          {metaTiming && (
-            <>
-              <dt className={traceMetaDtClass}>{metaTiming.label}</dt>
-              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className="text-secondary-foreground [overflow-wrap:anywhere]">{metaTiming.value}</span>
-              </dd>
-            </>
+              </span>
+              {scenario.change && (
+                <Link href={scenario.change.href} className={quietLinkClass}>
+                  {scenario.change.label}
+                  <ArrowUpRight className="size-icon-small" aria-hidden="true" />
+                </Link>
+              )}
+            </KeyValueRow>
           )}
           {trace.captures && trace.captures.length > 0 && (
-            <>
-              <dt className={traceMetaDtClass}>captured</dt>
-              <dd className="m-0 flex min-w-0 flex-wrap items-center gap-1.5">
-                {trace.captures.map((c) => (
-                  <CapturedKeyPill
-                    key={`${c.namespace}:${c.key}`}
-                    namespace={c.namespace}
-                    value={c.key}
-                    selector={captureSelector(c.namespace)}
-                  />
-                ))}
-              </dd>
-            </>
+            <KeyValueRow label="Captured">
+              {trace.captures.map((c) => (
+                <Pair key={`${c.namespace}:${c.key}`} place={c.namespace} title={captureSelector(c.namespace)}>
+                  {c.key}
+                </Pair>
+              ))}
+            </KeyValueRow>
           )}
-        </dl>
-      )}
-
-      {entry.request && (
-        <PayloadBlock
-          label="Request"
-          payload={entry.request}
-          html={bodyHtml.request}
-          validation={trace.validation?.request}
-          issues={trace.validation?.issues?.request}
-        />
-      )}
-      {entry.response && (
-        <PayloadBlock
-          label="Response"
-          payload={entry.response}
-          meta={timing?.value}
-          html={bodyHtml.response}
-          validation={trace.validation?.response}
-          issues={trace.validation?.issues?.response}
-        />
-      )}
-
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-          <code className="font-mono text-[0.72rem] text-muted-foreground">{entry.logId}</code>
+          {trace.upstream && (
+            <KeyValueRow label="Upstream" mono>
+              {upstreamBaseUrl(trace.upstream.url)}
+            </KeyValueRow>
+          )}
+          {metaTiming && (
+            <KeyValueRow label={capitalize(metaTiming.label)} mono>
+              {metaTiming.value}
+            </KeyValueRow>
+          )}
           {entry.traceId && (
-            <code
-              className="font-mono text-[0.72rem] text-muted-foreground [overflow-wrap:anywhere]"
-              title="Trace ID from the caller's traceparent / x-request-id header"
-            >
-              trace {entry.traceId}
-            </code>
+            <KeyValueRow label="Trace" mono>
+              <span title="Trace ID from the caller's traceparent / x-request-id header">{entry.traceId}</span>
+            </KeyValueRow>
+          )}
+        </KeyValue>
+      )}
+
+      {(entry.request || entry.response) && (
+        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-start gap-x-space-4 gap-y-space-3">
+          {entry.request && (
+            <PayloadBlock
+              side="request"
+              payload={entry.request}
+              html={bodyHtml.request}
+              validation={trace.validation?.request}
+              issues={trace.validation?.issues?.request}
+            />
+          )}
+          {entry.response && (
+            <PayloadBlock
+              side="response"
+              payload={entry.response}
+              meta={timing?.value}
+              html={bodyHtml.response}
+              validation={trace.validation?.response}
+              issues={trace.validation?.issues?.response}
+            />
           )}
         </div>
+      )}
+
+      <div className="flex min-w-0 flex-wrap items-center gap-x-space-3 gap-y-space-2">
+        <code className="font-mono text-small text-ink-muted">{entry.logId}</code>
         {entry.kind === 'request' && (
-          <button
+          <Button
             type="button"
-            className={curlButtonClass}
+            size="sm"
+            className="ml-auto"
             onClick={() => {
               void navigator.clipboard.writeText(buildCurl(entry, port)).then(() => {
                 setCopied(true)
@@ -592,34 +562,12 @@ function LogDetail({
               })
             }}
           >
-            {copied ? <Check className="size-[13px]" aria-hidden="true" /> : <Copy className="size-[13px]" aria-hidden="true" />}
+            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
             {copied ? 'Copied' : 'Copy as cURL'}
-          </button>
+          </Button>
         )}
       </div>
     </div>
-  )
-}
-
-const traceMetaDtTextClass = 'text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground'
-const traceMetaDtClass = `self-center ${traceMetaDtTextClass}`
-
-function CapturedKeyPill({
-  namespace,
-  value,
-  selector,
-}: {
-  namespace: string
-  value: string
-  selector?: string
-}) {
-  return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
-      <SegGroup title={selector}>
-        <Seg className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{namespace}</Seg>
-        <Seg className="bg-card text-foreground">{value}</Seg>
-      </SegGroup>
-    </span>
   )
 }
 
@@ -629,7 +577,7 @@ type ValidationSide = 'request' | 'response'
 
 const VALIDATION_SIDES: ValidationSide[] = ['request', 'response']
 
-/** Errors that only report a failed schema check, which that side's heading already shows in full. */
+/** Errors that only report a failed schema check, which that side's label line already shows in full. */
 const SCHEMA_ERROR_SIDES: Record<string, ValidationSide> = {
   request_schema_invalid: 'request',
   response_schema_invalid: 'response',
@@ -655,24 +603,57 @@ function validationAlerts(validation: ValidationTrace, errorCode?: string): Vali
   })
 }
 
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+/** A side's schema result on its label line: a Tag with an icon and a word, the sentence on hover. */
+function SchemaTag({ side, result, total }: { side: ValidationSide; result: ValidationResult; total?: number }) {
+  if (result === 'ok') {
+    return (
+      <Tag title={`${capitalize(side)} matches the endpoint schema`}>
+        <CircleCheck aria-hidden="true" />
+        matches schema
+      </Tag>
+    )
+  }
+  const title = validationSentence(side, result, total)
+  if (result === 'failed') {
+    return (
+      <Tag tone="alert" title={title}>
+        <CircleX aria-hidden="true" />
+        {total ? plural(total, 'schema issue') : 'fails schema'}
+      </Tag>
+    )
+  }
+  return (
+    <Tag tone="pick" title={title}>
+      <TriangleAlert aria-hidden="true" />
+      {total ? `drift · ${plural(total, 'issue')}` : 'drift'}
+    </Tag>
+  )
+}
+
+const issueLine =
+  'flex min-w-0 flex-wrap items-center gap-x-space-2 gap-y-space-1 border-b border-solid border-rule pt-[5px] pb-1 font-sans text-small text-ink'
+
 function ValidationIssueList({ side, issues }: { side: ValidationSide; issues: ValidationIssues }) {
   const list = issues.list ?? []
   const hidden = issues.total - list.length
+  if (list.length === 0 && hidden <= 0) return null
   return (
-    <ul className="m-0 flex min-w-0 list-none flex-col gap-1 p-0">
+    <ul
+      aria-label={`${capitalize(side)} schema issues`}
+      className="m-0 grid min-w-0 list-none border-t border-solid border-rule p-0"
+    >
       {list.map((issue, i) => (
-        <li
-          key={`${side}:${issue.path}:${issue.message}:${i}`}
-          className="flex min-w-0 flex-wrap items-center gap-2"
-        >
-          <IssuePathPill path={issue.path} />
-          <span className="min-w-0 text-[0.8rem] text-secondary-foreground [overflow-wrap:anywhere]">
-            {issue.message}
-          </span>
+        <li key={`${side}:${issue.path}:${issue.message}:${i}`} className={issueLine}>
+          <IssuePath path={issue.path} />
+          <span className="min-w-0 [overflow-wrap:anywhere]">{issue.message}</span>
         </li>
       ))}
       {hidden > 0 && (
-        <li className="text-[0.75rem] text-muted-foreground">
+        <li className={cn(issueLine, 'font-mono text-label leading-5 text-ink-muted')}>
           +{hidden} more {hidden === 1 ? 'issue' : 'issues'}
         </li>
       )}
@@ -681,25 +662,28 @@ function ValidationIssueList({ side, issues }: { side: ValidationSide; issues: V
 }
 
 /**
- * An issue path is either a body JSON pointer (`/amount`) or a parameter path
- * prefixed with its location (`query/limit`). The two can never collide — a
- * pointer always leads with `/` — so the prefix is split out into its own
- * segment, matching how selectors read elsewhere in the UI.
+ * An issue path is either a body JSON pointer (`/amount`), one segment, or a
+ * parameter path prefixed with its place (`query/limit`), two. A pointer always
+ * leads with `/`, so the two never collide.
  */
-function IssuePathPill({ path }: { path: string }) {
+function IssuePath({ path }: { path: string }) {
   const param = /^(path|query|header)\/(.+)$/.exec(path)
-  if (!param) {
+  return param ? <Pair place={param[1]}>{param[2]}</Pair> : <Pair>{path}</Pair>
+}
+
+/** The profile a request resolved to, linked while it exists; crossed out when it named nothing. */
+function ProfileName({ id, missing, title }: { id: string; missing: boolean; title?: string }) {
+  if (missing) {
     return (
-      <code className="inline-flex min-h-[26px] items-center rounded-full border border-border bg-card px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-foreground [overflow-wrap:anywhere]">
-        {path}
-      </code>
+      <span className="font-mono text-small text-ink-muted line-through" title={title}>
+        {id}
+      </span>
     )
   }
   return (
-    <SegGroup className="bg-card">
-      <Seg className="bg-[rgba(var(--accent-rgb),0.12)] text-[var(--accent-strong)]">{param[1]}</Seg>
-      <Seg className="bg-card text-foreground">{param[2]}</Seg>
-    </SegGroup>
+    <Link href={`/profiles/${encodeURIComponent(id)}`} className="font-mono text-small" title={title}>
+      {id}
+    </Link>
   )
 }
 
@@ -713,191 +697,84 @@ function ProfileResolutionValue({
   /** The resolved ID matched no stored profile, so it names nothing. */
   missing?: boolean
 }) {
-  // The selector resolved fine; it is the profile it points at that is absent.
-  // Marking the final segment (rather than the whole chain) keeps that distinction.
-  const resolvedClass = missing
-    ? 'bg-[var(--warning-bg)] text-[var(--warning-text)]'
-    : 'bg-card text-foreground'
-  const iconClass = missing
-    ? 'bg-[var(--warning-bg)] text-[var(--warning-text)]'
-    : 'bg-[rgba(96,165,250,0.14)] text-[#93c5fd]'
-  const missingTitle = missing ? `No profile "${profileId ?? resolution.value}" exists` : undefined
+  const id = profileId ?? resolution.value
+  const missingTitle = missing ? `No profile "${id}" exists` : undefined
 
   if (resolution.via === 'direct') {
     return (
-      <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
-        <SegGroup
-          className="min-w-0"
-          title={missingTitle ? `${resolution.selector}\n${missingTitle}` : resolution.selector}
-        >
-          <SegIcon className={iconClass}>
-            <UserRound className="size-[13px] flex-none stroke-[2.4]" aria-hidden="true" />
-          </SegIcon>
-          <Seg className={resolvedClass}>{profileId ?? resolution.value}</Seg>
-        </SegGroup>
-      </span>
+      <ProfileName
+        id={id}
+        missing={missing}
+        title={missingTitle ? `${resolution.selector}\n${missingTitle}` : resolution.selector}
+      />
     )
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-2 text-[0.85rem]">
-      <SegGroup title={resolution.selector}>
-        <Seg className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{resolution.via.namespace}</Seg>
-        <Seg className="bg-card text-foreground">{resolution.value}</Seg>
-      </SegGroup>
-      <span className="font-[750] text-muted-foreground" aria-hidden="true">
-        →
+    <>
+      <Pair place={resolution.via.namespace} title={resolution.selector}>
+        {resolution.value}
+      </Pair>
+      <span role="img" aria-label="resolved to" className="inline-flex flex-none text-ink-muted">
+        <ArrowRight className="size-icon-small" aria-hidden="true" />
       </span>
-      <span
-        title={missingTitle}
-        className={
-          missing
-            ? 'inline-flex min-h-[26px] items-center gap-1.5 rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-[var(--warning-text)] [overflow-wrap:anywhere]'
-            : 'inline-flex min-h-[26px] items-center gap-1.5 rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)] px-2.5 py-[3px] font-mono text-[0.78rem] font-bold text-[#93c5fd] [overflow-wrap:anywhere]'
-        }
-      >
-        <UserRound className="size-3 flex-none stroke-[2.4]" aria-hidden="true" />
-        {profileId ?? resolution.value}
-      </span>
-    </span>
-  )
-}
-
-function SegGroup({
-  children,
-  className = '',
-  title,
-}: {
-  children: ReactNode
-  className?: string
-  title?: string
-}) {
-  return (
-    <span
-      title={title}
-      className={`inline-flex max-w-full items-center overflow-hidden rounded-full border border-border ${className}`}
-    >
-      {children}
-    </span>
-  )
-}
-
-function Seg({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <code
-      className={`inline-flex min-w-0 min-h-[26px] items-center border-r border-border px-2.5 py-[3px] font-mono text-[0.78rem] font-bold last:border-r-0 [overflow-wrap:anywhere] ${className}`}
-    >
-      {children}
-    </code>
-  )
-}
-
-function SegIcon({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <span
-      className={`inline-flex min-h-[26px] min-w-0 items-center border-r border-border px-2 py-[3px] last:border-r-0 ${className}`}
-    >
-      {children}
-    </span>
+      <ProfileName id={id} missing={missing} title={missingTitle} />
+    </>
   )
 }
 
 function PayloadBlock({
-  label,
+  side,
   payload,
   meta,
   html,
   validation,
   issues,
 }: {
-  label: 'Request' | 'Response'
-  payload: { body: unknown; truncated: boolean; status?: number }
+  side: ValidationSide
+  payload: { headers?: Record<string, string>; body: unknown; truncated: boolean; status?: number }
   meta?: string
-  /** Shiki markup from the detail route; absent until it arrives, or for string bodies. */
+  /** Highlighted markup from the detail route; absent until it arrives, or for string bodies. */
   html?: string
   /** This side's schema check; absent when none ran. */
   validation?: ValidationResult
   issues?: ValidationIssues
 }) {
+  const label = capitalize(side)
   const hasBody = payload.body !== null && payload.body !== undefined
-  // A bodiless side still has something to show: a failed check on its query or
-  // headers, or the response's duration, which the collapsed row doesn't carry.
-  if (!hasBody && !validation && !meta) return null
+  const headers = Object.entries(payload.headers ?? {})
+  // A bodiless side still has something to show: its headers, a failed check on
+  // its query or headers, or the response's duration, which the closed row doesn't carry.
+  if (!hasBody && !validation && !meta && headers.length === 0) return null
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="inline-flex items-center gap-2 text-[0.68rem] font-bold uppercase tracking-[0.06em] text-muted-foreground">
-        <span className="inline-flex items-center gap-1.5">
-          {validation && <ValidationIcon side={label} result={validation} total={issues?.total} />}
-          {label}
-        </span>
-        {meta && (
-          <span className="font-mono text-[0.72rem] font-[650] normal-case tracking-normal text-secondary-foreground">
-            {meta}
-          </span>
+    <div className="grid min-w-0 gap-1.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-space-3 gap-y-space-2">
+        <span className={labelClass}>{meta ? `${label} · ${meta}` : label}</span>
+        {validation && <SchemaTag side={side} result={validation} total={issues?.total} />}
+        {validation === 'drift_warning' && (
+          <span className="font-sans text-small text-ink-muted">A warning only. Nothing was blocked.</span>
         )}
-        {payload.truncated && (
-          <span className="rounded-full border border-[var(--warning-border)] bg-[var(--warning-bg)] px-[7px] py-px text-[0.68rem] normal-case tracking-normal text-[var(--warning-text)]">
-            truncated
-          </span>
-        )}
+        {payload.truncated && <Tag tone="outline">truncated</Tag>}
       </span>
-      {issues && <ValidationIssueList side={label === 'Request' ? 'request' : 'response'} issues={issues} />}
-      {!hasBody ? (
-        <p className="m-0 text-[0.75rem] text-muted-foreground">No body.</p>
-      ) : html ? (
-        <div
-          className="code-scroll overflow-x-auto rounded-sm border border-border text-[0.76rem] leading-[1.5] [&_pre]:m-0 [&_pre]:inline-block [&_pre]:min-w-full [&_pre]:px-3 [&_pre]:py-2.5"
-          dangerouslySetInnerHTML={{ __html: html }}
+      {issues && <ValidationIssueList side={side} issues={issues} />}
+      {headers.length > 0 && (
+        <KeyValue aria-label={`${label} headers`}>
+          {headers.map(([name, value]) => (
+            <KeyValueRow key={name} label={name} mono>
+              {value}
+            </KeyValueRow>
+          ))}
+        </KeyValue>
+      )}
+      {hasBody ? (
+        <CodeBlock
+          code={typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body, null, 2)}
+          html={html}
         />
       ) : (
-        <pre className="m-0 overflow-x-auto rounded-sm border border-border bg-card px-3 py-2.5 font-mono text-[0.76rem] leading-[1.5]">
-          {typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body, null, 2)}
-        </pre>
+        <p className="m-0 font-sans text-small text-ink-muted">No body.</p>
       )}
     </div>
-  )
-}
-
-/** A side's schema-check outcome as an icon before its heading, with the outcome in words on hover. */
-function ValidationIcon({
-  side,
-  result,
-  total,
-}: {
-  side: 'Request' | 'Response'
-  result: ValidationResult
-  total?: number
-}) {
-  const count = total ? ` — ${total} issue${total === 1 ? '' : 's'}` : ''
-  if (result === 'ok') {
-    const label = `${side} matches the endpoint schema`
-    return (
-      <CircleCheck
-        className="size-3.5 flex-none stroke-[2.4] text-[var(--success)]"
-        role="img"
-        aria-label={label}
-      >
-        <title>{label}</title>
-      </CircleCheck>
-    )
-  }
-  if (result === 'failed') {
-    const label = `${side} doesn't match the endpoint schema${count}`
-    return (
-      <CircleX className="size-3.5 flex-none stroke-[2.4] text-[#d92d20]" role="img" aria-label={label}>
-        <title>{label}</title>
-      </CircleX>
-    )
-  }
-  const label = `${side} drifted from the endpoint schema — a warning only, nothing was blocked${count}`
-  return (
-    <TriangleAlert
-      className="size-3.5 flex-none stroke-[2.4] text-[var(--warning-text)]"
-      role="img"
-      aria-label={label}
-    >
-      <title>{label}</title>
-    </TriangleAlert>
   )
 }
 

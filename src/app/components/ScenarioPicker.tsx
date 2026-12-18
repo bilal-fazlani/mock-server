@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { FileCode, Globe, TriangleAlert } from 'lucide-react'
 import type { ScenarioOption } from '../../lib/scenarios'
 import { cn } from '@/lib/utils'
@@ -27,13 +27,24 @@ const choiceCheckedTone: Record<ScenarioTone, string> = {
  * The slot before a scenario's name: a punched hole for a fixture, filled once
  * picked; the file-code icon for a resolver; the globe for Passthrough.
  */
-export function ScenarioSlot({ kind, picked }: { kind: ScenarioOption['kind']; picked?: boolean }) {
+export function ScenarioSlot({
+  kind,
+  picked,
+  small = false,
+}: {
+  kind: ScenarioOption['kind']
+  picked?: boolean
+  small?: boolean
+}) {
   if (kind === 'fixture') {
     return (
       <span
         aria-hidden="true"
         data-slot="choice-hole"
-        className="grid size-[14px] flex-none place-content-center rounded-[50%] border border-solid border-current"
+        className={cn(
+          'grid flex-none place-content-center rounded-[50%] border border-solid border-current',
+          small ? 'size-3' : 'size-[14px]',
+        )}
       >
         <span
           className={cn(
@@ -47,6 +58,49 @@ export function ScenarioSlot({ kind, picked }: { kind: ScenarioOption['kind']; p
   const Icon = kind === 'resolver' ? FileCode : Globe
   const label = kind === 'resolver' ? 'Resolved by code at request time' : 'Forwards to the live upstream'
   return <Icon className="size-icon-small flex-none" aria-label={label} role="img" />
+}
+
+/**
+ * A scenario shown, not offered: the picker's chip at 28px, not clickable. A
+ * picked chip carries its state colour; one that was replaced is crossed out.
+ * A sequence step shows its number in place of the hole.
+ */
+export function ScenarioChip({
+  kind,
+  tone,
+  picked = false,
+  was = false,
+  step,
+  children,
+}: {
+  kind: ScenarioOption['kind']
+  tone: ScenarioTone
+  picked?: boolean
+  was?: boolean
+  step?: number
+  children: ReactNode
+}) {
+  return (
+    <span
+      data-slot="scenario-chip"
+      data-tone={tone}
+      data-picked={picked || undefined}
+      data-was={was || undefined}
+      className={cn(
+        'inline-flex min-h-control-small max-w-full items-center gap-1.5 rounded-card border border-solid border-edge bg-card py-[3px] pr-space-2 pl-1.5 font-sans text-small text-ink-muted',
+        picked && ['font-semibold text-tab-ink', choicePicked[tone]],
+      )}
+    >
+      {step !== undefined ? (
+        <span className="-ml-0.5 grid size-[18px] flex-none place-content-center rounded-[50%] border border-solid border-current font-mono text-[10px] leading-none font-semibold">
+          {step}
+        </span>
+      ) : (
+        <ScenarioSlot kind={kind} picked={picked} small />
+      )}
+      <span className={cn('min-w-0 [overflow-wrap:anywhere]', was && 'line-through')}>{children}</span>
+    </span>
+  )
 }
 
 export function PassthroughUnsetIcon({ unset }: { unset: string[] }) {
