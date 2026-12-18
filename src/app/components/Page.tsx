@@ -36,7 +36,9 @@ export function Page({
       className={cn(
         "mx-auto my-space-8 flex w-full max-w-page flex-col items-start px-space-6 phone:my-space-4 phone:px-space-2",
         wide && "max-w-[1920px]",
-        dock && actions && "phone:pb-[61px]",
+        dock &&
+          actions &&
+          "phone:pb-[61px] phone:has-[[data-dock]>[data-size=default]:not([data-variant=primary])]:pb-[113px]",
       )}
     >
       <Tab size="page">{tab}</Tab>
@@ -46,7 +48,7 @@ export function Page({
       >
         <div
           data-slot="page-head"
-          className="sticky top-0 z-20 mb-space-4 phone:static flex flex-wrap items-end gap-x-space-3 gap-y-space-2 border-0 border-b-2 border-solid border-red bg-card pt-space-4 pb-space-2"
+          className="sticky top-0 z-20 mb-space-4 flex flex-wrap items-end gap-x-space-3 gap-y-space-2 border-0 border-b-2 border-solid border-red bg-card pt-space-4 pb-space-2 phone:static"
         >
           {back && (
             <Button asChild size="sm">
@@ -67,7 +69,7 @@ export function Page({
               className={cn(
                 "ml-auto flex items-center gap-space-2 phone:ml-0 phone:w-full phone:flex-wrap",
                 dock &&
-                  "phone:fixed phone:inset-x-0 phone:bottom-0 phone:z-30 phone:m-0 phone:flex-nowrap phone:border-0 phone:border-t phone:border-solid phone:border-edge phone:bg-card phone:px-space-4 phone:py-space-2 phone:[&>[data-variant=primary]]:flex-1",
+                  "phone:fixed phone:inset-x-0 phone:bottom-0 phone:z-30 phone:m-0 phone:border-0 phone:border-t phone:border-solid phone:border-edge phone:bg-card phone:px-space-4 phone:py-space-2 phone:[&>[data-variant=primary]]:flex-1 phone:[&>[data-size=default]:not([data-variant=primary])]:basis-full",
               )}
             >
               {actions}

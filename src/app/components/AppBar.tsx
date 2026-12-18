@@ -20,7 +20,7 @@ export function AppBar({
         <span className="font-mono text-wordmark whitespace-nowrap text-ink">mock-server/</span>
       </Link>
       <span
-        className="-ml-[calc(var(--space-6)-var(--space-2))] self-center phone:-ml-[calc(var(--space-3)-var(--space-2))] font-mono text-label leading-none text-ink-muted"
+        className="-ml-[calc(var(--space-6)-var(--space-2))] self-center font-mono text-label leading-none text-ink-muted phone:-ml-[calc(var(--space-3)-var(--space-2))]"
         title={`git ${commit}`}
       >
         v{version}

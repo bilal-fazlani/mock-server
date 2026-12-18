@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { Page } from '../../src/app/components/Page'
 import { Table, TableBody, TableCell, TableRow } from '../../src/app/components/ui/table'
 import { Search } from '../../src/app/components/ui/search'
+import { Button } from '../../src/app/components/ui/button'
 import { EnvironmentView } from '../../src/app/(ui)/environment/EnvironmentView'
 import { LogRow } from '../../src/app/(ui)/logs/LogRow'
 import type { LogEntryView } from '../../src/app/(ui)/logs/types'
@@ -12,7 +13,8 @@ import type { LogEntryView } from '../../src/app/(ui)/logs/types'
 const globals = readFileSync('src/app/globals.css', 'utf8')
 
 function classOf(html: string, slot: string): string[] {
-  return (html.match(new RegExp(`data-slot="${slot}"[^>]*class="([^"]*)"`))?.[1] ?? '').split(' ')
+  const raw = html.match(new RegExp(`data-slot="${slot}"[^>]*class="([^"]*)"`))?.[1] ?? ''
+  return raw.replaceAll('&gt;', '>').replaceAll('&amp;', '&').split(' ')
 }
 
 function sourceFiles(dir: string): string[] {
@@ -60,6 +62,33 @@ describe('Page at phone width', () => {
     expect(listed).not.toContain('data-dock')
     expect(classOf(listed, 'page-actions')).not.toContain('phone:fixed')
     expect(classOf(listed, 'page-actions')).toEqual(expect.arrayContaining(['phone:w-full', 'phone:ml-0']))
+  })
+
+  it('wraps a secondary text action onto its own line above the dock, padding the page for the taller dock', () => {
+    const html = renderToStaticMarkup(
+      <Page
+        tab="Profiles"
+        title="t"
+        dock
+        actions={
+          <>
+            <Button>Switch passthrough to mocks</Button>
+            <Button size="icon" aria-label="Delete profile" />
+            <Button variant="primary">Save profile</Button>
+          </>
+        }
+      />,
+    )
+    const dock = classOf(html, 'page-actions')
+
+    expect(dock).not.toContain('phone:flex-nowrap')
+    expect(dock).toContain('phone:flex-wrap')
+    expect(dock).toContain('phone:[&>[data-size=default]:not([data-variant=primary])]:basis-full')
+    expect(classOf(html, 'page')).toContain(
+      'phone:has-[[data-dock]>[data-size=default]:not([data-variant=primary])]:pb-[113px]',
+    )
+    expect(html).toMatch(/data-size="default"[^>]*>Switch passthrough/)
+    expect(html).toMatch(/data-size="icon"[^>]*aria-label="Delete profile"/)
   })
 
   it('docks on profile, new profile and global mocks only', () => {
@@ -144,6 +173,7 @@ describe('Table restacking', () => {
     expect(cells[0]).toContain('data-toggle')
     expect(cells.filter((c) => c.includes('data-line="true"'))).toHaveLength(2)
     expect(cells.at(-1)).toContain('data-end="true"')
+    expect(cells.at(-1)).toContain('phone:overflow-visible')
   })
 
   it('keeps the dash before an admin entry’s tag', () => {

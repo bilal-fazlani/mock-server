@@ -298,7 +298,7 @@ export function LogRow({
         )}
         {showProfile && !entry.profileId && <TableCell empty end />}
         {showProfile && entry.profileId && (
-          <TableCell mono end className={cn(lineCell, 'phone:max-w-[60%]')}>
+          <TableCell mono end className={cn(lineCell, 'phone:max-w-[60%] phone:overflow-visible')}>
             <span className="flex min-w-0 items-center gap-1">
               {entry.profileId &&
                 filterButton(
