@@ -414,78 +414,98 @@
   margin: var(--line) 0;
 }
 
-/* screenshot: a browser window filed as a card */
+/* Screenshot: a Safari window. The address is the only control in the markup; the figure's background draws
+   the window buttons, and pseudo-elements draw the other controls. */
 .md-typeset .ms-shot {
   position: relative;
-  margin: calc(var(--line) + 26px) 0 var(--line);
+  display: flow-root;
+  width: auto;
+  margin: var(--line) 0 var(--space-8);
   text-align: left;
-  background: var(--card);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-card);
-  border-top-left-radius: 0;
+  background:
+    radial-gradient(circle at 17px 20px, var(--window-close) 4.6px, transparent 5.1px),
+    radial-gradient(circle at 33px 20px, var(--window-minimise) 4.6px, transparent 5.1px),
+    radial-gradient(circle at 49px 20px, var(--window-zoom) 4.6px, transparent 5.1px),
+    var(--window-bar);
+  border-radius: var(--radius-window);
+  box-shadow: var(--window-shadow);
 }
 
-.md-typeset .ms-shot__tab {
-  position: absolute;
-  bottom: 100%;
-  left: -1px;
-  max-width: calc(100% + 2px);
-  overflow: hidden;
-  font: 500 11px/1 var(--font-mono);
-  color: var(--tab-ink);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: var(--manila);
-  border: 1px solid var(--edge);
-  border-bottom: 0;
-  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
-  padding: 6px 9px 5px;
-}
-
-/* The address bar. Its ::before draws the three window buttons in the tab colours; the
-   two offset copies are box-shadows with no blur, the only box-shadow in the guide. */
-.md-typeset .ms-shot__url {
-  position: relative;
-  margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 51px);
-  overflow: hidden;
-  font: 500 12px/18px var(--font-mono);
-  color: var(--ink-muted);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: var(--chip);
-  border-bottom: 1px solid var(--edge);
-  border-radius: 0 var(--radius-card) 0 0;
-}
-
-.md-typeset .ms-shot__url::before {
+.md-typeset .ms-shot::before,
+.md-typeset .ms-shot::after,
+.md-typeset .ms-shot p::before {
   content: "";
   position: absolute;
-  top: calc(50% - 4.5px);
-  left: var(--space-3);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--tab-warn);
-  box-shadow:
-    15px 0 0 var(--manila),
-    30px 0 0 var(--tab-tip);
+  top: 7px;
+  height: 26px;
+  background: var(--window-control) no-repeat;
+  border-radius: 13px;
+  box-shadow: var(--window-control-shadow);
+}
+
+.md-typeset .ms-shot::before {
+  left: 68px;
+  width: 26px;
+  background-image: var(--window-icon-sidebar);
+}
+
+.md-typeset .ms-shot p::before {
+  left: 102px;
+  width: 55px;
+  background-image: var(--window-icon-history);
+}
+
+.md-typeset .ms-shot::after {
+  right: var(--space-3);
+  width: 88px;
+  background-image: var(--window-icon-actions);
+}
+
+.md-typeset .ms-shot__url {
+  margin: 7px 108px 7px 165px;
+  padding: 0 28px;
+  overflow: hidden;
+  font: 400 12.5px/26px var(--font-window);
+  color: var(--window-ink);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--window-icon-reload) calc(100% - 9px) 50% no-repeat var(--window-control);
+  border-radius: 13px;
+  box-shadow: var(--window-control-shadow);
 }
 
 .md-typeset .ms-shot p {
   margin: 0;
+  border-top: 1px solid var(--window-line);
 }
 
 .md-typeset .ms-shot a {
   display: block;
   text-decoration: none;
+  border-radius: 0 0 var(--radius-window) var(--radius-window);
 }
 
 .md-typeset .ms-shot img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  border-radius: 0 0 var(--radius-window) var(--radius-window);
+}
+
+@media screen and (max-width: 600px) {
+  .md-typeset .ms-shot::before,
+  .md-typeset .ms-shot::after,
+  .md-typeset .ms-shot p::before {
+    display: none;
+  }
+
+  .md-typeset .ms-shot__url {
+    margin-right: var(--space-3);
+    margin-left: 68px;
+    padding: 0 var(--space-3);
+    background-image: none;
+  }
 }
 
 [data-md-color-scheme="default"] .md-typeset .ms-shot a:has(img[src$="#only-dark"]),

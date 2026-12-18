@@ -8,7 +8,7 @@ This file is not a page of the guide (it sits outside `docs/`). Read it before y
 
 Every page carries all four. A page with none of them is off-brand.
 
-- **The index card.** Content sits on `--card`, outlined 1px in `--edge`, on a `--desk` background. No shadows, no gradients, no textures. There is no shadow token.
+- **The index card.** Content sits on `--card`, outlined 1px in `--edge`, on a `--desk` background. No shadows, no gradients, no textures. The one exception is the window around a [screenshot](#screenshots).
 - **The divider tab.** A `--manila` tab on a card's top-left corner names what the card is: its section, its admonition type, its direction. The corner under a tab is square.
 - **The red header rule.** A 2px `--red` line under a card's title. One per card. On content cards only the page's `h1` and the filename of a titled code block get it; section headings never do. Navigation and the home page reuse it for the current sidebar item, the header and the home and not-found headings (`navigation.css`, `home.css`); do not add it elsewhere.
 - **Ruled lines.** 1px `--rule` lines at the `--line` pitch separate rows and run under code.
@@ -41,14 +41,14 @@ Every page carries all four. A page with none of them is off-brand.
 
 ### Type
 
-- Headings, labels, tabs, buttons and code are `--font-mono` (IBM Plex Mono). Running text is `--font-sans` (IBM Plex Sans). Use no third family.
+- Headings, labels, tabs, buttons and code are `--font-mono` (IBM Plex Mono). Running text is `--font-sans` (IBM Plex Sans). Use no third family. The address in a screenshot's window is the one exception: it uses the system face (`--font-window`), as Safari does.
 - Running text is left alone: no colour, no mono, no letter-spacing. Character lives in the frame around the text. Mono headings keep their negative tracking.
 - Code lines lie on ruled lines: the code line height equals `--line`, and the `repeating-linear-gradient` on `.highlight pre > code` in `content.css` draws the rules at the same pitch with hard-coded lengths. Change `--line`, the code line height and that gradient together.
 - `brand.css` imports IBM Plex Mono at weights 500 and 600 itself, because the theme's `font.code` setting loads only 400 and 700. Add a weight there before using one.
 
 ### Shape and layout
 
-- Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the cabinet is rounder (`--radius-drawer`, `--radius-cabinet`).
+- Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the cabinet (`--radius-drawer`, `--radius-cabinet`) and the window around a screenshot (`--radius-window`) are rounder.
 - Borders do all the separating. Pad a card with `--space-4`, separate blocks inside it with `--space-3`.
 - A card with a tab gets a square top-left corner, or top-right when the tab sits on the right.
 - Stamps are tilted. Nothing else is rotated.
@@ -123,22 +123,26 @@ Use at most two stamps on a page, and none where the sentence beside it already 
 
 ### Screenshots
 
-Use a screenshot where a page describes the dashboard: what a page looks like, where a control sits, what a state reads. Do not use one to show anything a code block can: a request, a fixture, console output. A screenshot is a browser window filed as a card: a manila tab names the dashboard page, an address bar shows its URL beside three window buttons in the tab colours, and the shot fills the rest. Write it like this:
+Use a screenshot where a page describes the dashboard: what a page looks like, where a control sits, what a state reads. Do not use one to show anything a code block can: a request, a fixture, console output. A screenshot sits in a Safari window: one toolbar with the page's address in the middle, and the shot below it.
+
+The window deliberately breaks the card rules, with round corners, round controls, a soft shadow and the system typeface. The dashboard shares the guide's cards, tabs and outlines, so a frame drawn in the same style disappears into the page; a window from another program does not. For the same reason the shot and its window take the opposite scheme to the page: dark on the light guide, light on the dark one. Use the `--window-*` tokens, `--radius-window` and `--font-window` here and nowhere else. At phone width the window keeps only the window buttons and the address.
+
+Write it like this:
 
 ```html
 <figure class="ms-shot" markdown>
-<div class="ms-shot__tab">Request logs</div>
 <div class="ms-shot__url">localhost:3000/logs</div>
 
-[![Alt text](../assets/screenshots/logs-list-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-list-light.webp)
-[![Alt text](../assets/screenshots/logs-list-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-list-dark.webp)
+[![Alt text](../assets/screenshots/logs-list-light.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-list-light.webp)
+[![Alt text](../assets/screenshots/logs-list-dark.webp#only-light){ loading=lazy }](../assets/screenshots/logs-list-dark.webp)
 
 </figure>
 ```
 
-- Every shot comes in a light and a dark capture of the dashboard. The `#only-light` and `#only-dark` fragments show the one that matches the guide's scheme; `content.css` hides the other.
+- Every shot comes in a light and a dark capture of the dashboard. The fragment names the guide's scheme the image is shown on, not the capture's own, so the two are crossed: `-light.webp#only-dark` and `-dark.webp#only-light`. `content.css` hides the other.
 - Each image links to itself, so a reader can open it at full size.
-- The tab holds the page's own heading as the dashboard shows it (`Mock profiles`, `Global mocks`). The address is `localhost:3000` and the path, with any query the shot depends on.
+- The address is `localhost:3000` and the path, with any query the shot depends on. Real Safari shows only the host; the path stays because it tells the reader which page this is.
+- The stylesheet draws every other control. Add no markup for them.
 - Write the alt text as what the shot shows, with its real values: "two failed ones marked with a red edge", not "the logs page". Both images carry the same alt text.
 - Put the figure after the paragraph or table that names what it shows, not before.
 - When another page describes the same thing, reuse the shot's files there rather than capturing a near-duplicate.

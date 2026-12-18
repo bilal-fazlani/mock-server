@@ -191,11 +191,10 @@ uses for fixtures. Bodies stored as a raw string — XML, form-encoded, plain te
 are shown as-is rather than coloured with the wrong grammar.
 
 <figure class="ms-shot" markdown>
-<div class="ms-shot__tab">Request logs</div>
 <div class="ms-shot__url">localhost:3000/logs?q=endpoint:wallet_balance profile:customer-123</div>
 
-[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-entry-light.webp)
-[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-entry-dark.webp)
+[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-light.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-entry-light.webp)
+[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-dark.webp#only-light){ loading=lazy }](../assets/screenshots/logs-entry-dark.webp)
 
 </figure>
 Every logged request response carries an `x-mock-log-id` header naming its entry —

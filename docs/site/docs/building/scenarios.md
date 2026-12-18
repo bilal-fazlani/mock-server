@@ -133,11 +133,10 @@ fixed sequence can defer to a resolver (e.g. `pending → by-amount → default`
 A one-step sequence is saved as a plain single pick.
 
 <figure class="ms-shot" markdown>
-<div class="ms-shot__tab">Frozen account, flaky greeting</div>
 <div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
 
-[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
-[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
+[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
+[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
 
 </figure>
 

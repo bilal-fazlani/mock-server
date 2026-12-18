@@ -320,11 +320,10 @@ same icon, hover card, and reset button are available on the **Global mocks**
 page for global endpoints.
 
 <figure class="ms-shot" markdown>
-<div class="ms-shot__tab">Global mocks</div>
 <div class="ms-shot__url">localhost:3000/global-mocks</div>
 
-[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-light.webp#only-light){ loading=lazy }](../assets/screenshots/resolver-hover-card-light.webp)
-[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/resolver-hover-card-dark.webp)
+[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-light.webp#only-dark){ loading=lazy }](../assets/screenshots/resolver-hover-card-light.webp)
+[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-dark.webp#only-light){ loading=lazy }](../assets/screenshots/resolver-hover-card-dark.webp)
 
 </figure>
 
