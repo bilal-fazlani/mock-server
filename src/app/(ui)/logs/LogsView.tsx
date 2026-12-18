@@ -241,7 +241,6 @@ export function LogsView({
       tab="Logs"
       title="Request logs"
       count={<span data-logs-timezone>Times in {zone.label}</span>}
-      wide
       actions={
         <>
           <Button

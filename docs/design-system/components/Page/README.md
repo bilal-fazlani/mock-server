@@ -6,7 +6,7 @@ Every page is one index card on the desk: a tab names its section, its title sit
 - A count or fact beside the title is `ink-muted` mono, not a tag.
 - Under the head: an optional meta line in `label` type, then the content. Group filed rows under a Divider; use a `section` heading for anything else. Section headings never get a red rule.
 - Do not put cards inside the page card to group things. The only boxes on it are fields, choices, code blocks and notes.
-- The card is `page` (1280px) wide at most with a `space-6` gutter; the log page may grow to 1920px. Padding is 18px; `space-8` above and below.
+- The card is `page` (2400px) wide at most with a `space-6` gutter, on every page. Use the width for columns of things to read; scenario pickers stay one to a row. Padding is 18px; `space-8` above and below.
 - Every page therefore carries all four marks: the card, the tab, the red rule and ruled lines.
 
 You provide: the section, the title, the actions and the content.

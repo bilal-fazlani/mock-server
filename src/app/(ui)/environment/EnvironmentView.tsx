@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { Page } from '@/app/components/Page'
 import { Divider } from '@/app/components/ui/divider'
 import { KeyValue, KeyValueRow } from '@/app/components/ui/key-value'
@@ -26,39 +25,41 @@ export function EnvironmentView({ rows }: { rows: EnvironmentRow[] }) {
         </KeyValueRow>
       </KeyValue>
 
-      {groups.map((group) => (
-        <Fragment key={group.category}>
-          <Divider name={group.category} meta={variables(group.rows.length)} />
-          <Table stack>
-            <TableHeader>
-              <tr>
-                <TableHead className="w-[25%]">Name</TableHead>
-                <TableHead className="w-[23%]">Value</TableHead>
-                <TableHead className="w-[10%]">Status</TableHead>
-                <TableHead>Description</TableHead>
-              </tr>
-            </TableHeader>
-            <TableBody>
-              {group.rows.map((row) => (
-                <TableRow key={row.name}>
-                  <TableCell mono className="font-semibold wrap-anywhere">
-                    {row.name}
-                  </TableCell>
-                  <TableCell mono line label="Value" className={cn('wrap-anywhere', isStandIn(row) && 'text-ink-muted')}>
-                    {row.value}
-                  </TableCell>
-                  <TableCell>
-                    <StatusTag status={row.status} />
-                  </TableCell>
-                  <TableCell line className="text-small text-ink-muted">
-                    <Description row={row} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </Fragment>
-      ))}
+      <div className="mt-space-6 grid grid-cols-[repeat(auto-fill,minmax(min(100%,860px),1fr))] items-start gap-space-6">
+        {groups.map((group) => (
+          <section key={group.category} aria-label={group.category} className="min-w-0">
+            <Divider name={group.category} meta={variables(group.rows.length)} />
+            <Table stack>
+              <TableHeader>
+                <tr>
+                  <TableHead className="w-[28%]">Name</TableHead>
+                  <TableHead className="w-[21%]">Value</TableHead>
+                  <TableHead className="w-[10%]">Status</TableHead>
+                  <TableHead>Description</TableHead>
+                </tr>
+              </TableHeader>
+              <TableBody>
+                {group.rows.map((row) => (
+                  <TableRow key={row.name}>
+                    <TableCell mono className="font-semibold wrap-anywhere">
+                      {row.name}
+                    </TableCell>
+                    <TableCell mono line label="Value" className={cn('wrap-anywhere', isStandIn(row) && 'text-ink-muted')}>
+                      {row.value}
+                    </TableCell>
+                    <TableCell>
+                      <StatusTag status={row.status} />
+                    </TableCell>
+                    <TableCell line className="text-small text-ink-muted">
+                      <Description row={row} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </section>
+        ))}
+      </div>
     </Page>
   )
 }

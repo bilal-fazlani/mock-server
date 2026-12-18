@@ -34,13 +34,10 @@ describe('phone width breakpoint', () => {
 })
 
 describe('Page at phone width', () => {
-  it('holds the page width itself, wider only when marked wide', () => {
-    const narrow = classOf(renderToStaticMarkup(<Page tab="Catalog" title="Catalog" />), 'page')
-    const wide = classOf(renderToStaticMarkup(<Page tab="Logs" title="Logs" wide />), 'page')
+  it('holds the page width itself', () => {
+    const page = classOf(renderToStaticMarkup(<Page tab="Catalog" title="Catalog" />), 'page')
 
-    expect(narrow).toEqual(expect.arrayContaining(['max-w-page', 'px-space-6', 'phone:px-space-2']))
-    expect(narrow).not.toContain('max-w-[1920px]')
-    expect(wide).toContain('max-w-[1920px]')
+    expect(page).toEqual(expect.arrayContaining(['max-w-page', 'px-space-6', 'phone:px-space-2']))
   })
 
   it('runs the card nearly edge to edge and stops the head sticking', () => {

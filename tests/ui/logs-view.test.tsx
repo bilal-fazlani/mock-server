@@ -64,9 +64,8 @@ describe('LogsView search', () => {
 })
 
 describe('LogsView page', () => {
-  it('is one page card under the Logs tab, wide, with the zone beside the title', () => {
+  it('is one page card under the Logs tab, with the zone beside the title', () => {
     const html = renderToStaticMarkup(<LogsView initialEntries={[summary('lg_1')]} options={options} />)
-    expect(html).toContain('data-wide-page="true"')
     expect(html).toMatch(/data-slot="tab"[^>]*>Logs</)
     expect(html).toMatch(/<h1[^>]*>Request logs<span[^>]*><span data-logs-timezone="true">Times in UTC</)
     expect(html).toContain('placeholder="Search path, profile, log ID… or status:4xx"')

@@ -40,9 +40,4 @@ describe('Page', () => {
 
     expect(html).toMatch(/<a [^>]*href="\/catalog"[^>]*><svg[\s\S]*?<\/svg>Catalog<\/a><h1/)
   })
-
-  it('marks only a wide page as wide', () => {
-    expect(renderToStaticMarkup(<Page tab="Logs" title="Logs" wide />)).toContain('data-wide-page="true"')
-    expect(renderToStaticMarkup(<Page tab="Catalog" title="Catalog" />)).not.toContain('data-wide-page')
-  })
 })

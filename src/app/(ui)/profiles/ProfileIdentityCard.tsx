@@ -50,7 +50,7 @@ export function ProfileIdentityCard({
   }
 
   return (
-    <section className="grid grid-cols-2 items-start gap-x-space-4 gap-y-space-4 max-[720px]:grid-cols-1">
+    <section className="grid max-w-[1280px] grid-cols-2 items-start gap-x-space-4 gap-y-space-4 max-[720px]:grid-cols-1">
       <div className="grid min-w-0 gap-1.5">
         <span className="flex h-3 items-center justify-between gap-space-3">
           <FieldLabel htmlFor={bulk ? 'profileIds' : 'profileId'}>

@@ -480,6 +480,7 @@ function LogDetail({
     trace.upstream ||
     metaTiming ||
     entry.traceId
+  const hasBodies = entry.request || entry.response
   return (
     <div className="grid min-w-0 gap-space-3">
       {trace.profileChanges && trace.profileChanges.length > 0 && (
@@ -493,90 +494,99 @@ function LogDetail({
         </>
       )}
 
-      {hasFacts && (
-        <KeyValue>
-          {showError && entry.error && (
-            <KeyValueRow label="Error">
-              <span title={entry.error.code}>{entry.error.message}</span>
-            </KeyValueRow>
+      <div className="@container min-w-0">
+        <div
+          className={cn(
+            'grid min-w-0 items-start gap-x-space-6 gap-y-space-3',
+            hasFacts && hasBodies && '@min-[1200px]:grid-cols-[minmax(0,380px)_minmax(0,1fr)]',
           )}
-          {trace.profileResolution && (
-            <KeyValueRow label="Profile ID" icon={<UserRound aria-hidden="true" />}>
-              <ProfileResolutionValue
-                resolution={trace.profileResolution}
-                profileId={entry.profileId}
-                missing={profileWasMissing(entry)}
-              />
-            </KeyValueRow>
-          )}
-          {scenario && (
-            <KeyValueRow label="Scenario">
-              <span className="min-w-0 [overflow-wrap:anywhere]">
-                {scenario.name}{' '}
-                <span className="text-ink-muted" title={scenario.explanation}>
-                  · {scenario.reason}
-                </span>
-              </span>
-              {scenario.change && (
-                <Link href={scenario.change.href} className={quietLinkClass}>
-                  {scenario.change.label}
-                  <ArrowUpRight className="size-icon-small" aria-hidden="true" />
-                </Link>
+        >
+          {hasFacts && (
+            <KeyValue>
+              {showError && entry.error && (
+                <KeyValueRow label="Error">
+                  <span title={entry.error.code}>{entry.error.message}</span>
+                </KeyValueRow>
               )}
-            </KeyValueRow>
+              {trace.profileResolution && (
+                <KeyValueRow label="Profile ID" icon={<UserRound aria-hidden="true" />}>
+                  <ProfileResolutionValue
+                    resolution={trace.profileResolution}
+                    profileId={entry.profileId}
+                    missing={profileWasMissing(entry)}
+                  />
+                </KeyValueRow>
+              )}
+              {scenario && (
+                <KeyValueRow label="Scenario">
+                  <span className="min-w-0 [overflow-wrap:anywhere]">
+                    {scenario.name}{' '}
+                    <span className="text-ink-muted" title={scenario.explanation}>
+                      · {scenario.reason}
+                    </span>
+                  </span>
+                  {scenario.change && (
+                    <Link href={scenario.change.href} className={quietLinkClass}>
+                      {scenario.change.label}
+                      <ArrowUpRight className="size-icon-small" aria-hidden="true" />
+                    </Link>
+                  )}
+                </KeyValueRow>
+              )}
+              {trace.captures && trace.captures.length > 0 && (
+                <KeyValueRow label="Captured">
+                  {trace.captures.map((c) => (
+                    <Pair key={`${c.namespace}:${c.key}`} place={c.namespace} title={captureSelector(c.namespace)}>
+                      {c.key}
+                    </Pair>
+                  ))}
+                </KeyValueRow>
+              )}
+              {trace.upstream && (
+                <KeyValueRow label="Upstream" mono>
+                  {upstreamBaseUrl(trace.upstream.url)}
+                </KeyValueRow>
+              )}
+              {metaTiming && (
+                <KeyValueRow label={capitalize(metaTiming.label)} mono>
+                  {metaTiming.value}
+                </KeyValueRow>
+              )}
+              {entry.traceId && (
+                <KeyValueRow label="Trace" mono>
+                  <span title="Trace ID from the caller's traceparent / x-request-id header">{entry.traceId}</span>
+                </KeyValueRow>
+              )}
+            </KeyValue>
           )}
-          {trace.captures && trace.captures.length > 0 && (
-            <KeyValueRow label="Captured">
-              {trace.captures.map((c) => (
-                <Pair key={`${c.namespace}:${c.key}`} place={c.namespace} title={captureSelector(c.namespace)}>
-                  {c.key}
-                </Pair>
-              ))}
-            </KeyValueRow>
-          )}
-          {trace.upstream && (
-            <KeyValueRow label="Upstream" mono>
-              {upstreamBaseUrl(trace.upstream.url)}
-            </KeyValueRow>
-          )}
-          {metaTiming && (
-            <KeyValueRow label={capitalize(metaTiming.label)} mono>
-              {metaTiming.value}
-            </KeyValueRow>
-          )}
-          {entry.traceId && (
-            <KeyValueRow label="Trace" mono>
-              <span title="Trace ID from the caller's traceparent / x-request-id header">{entry.traceId}</span>
-            </KeyValueRow>
-          )}
-        </KeyValue>
-      )}
 
-      {(entry.request || entry.response) && (
-        <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-start gap-x-space-4 gap-y-space-3">
-          {entry.request && (
-            <PayloadBlock
-              side="request"
-              payload={entry.request}
-              html={bodyHtml.request}
-              typed={typed}
-              validation={trace.validation?.request}
-              issues={trace.validation?.issues?.request}
-            />
-          )}
-          {entry.response && (
-            <PayloadBlock
-              side="response"
-              payload={entry.response}
-              meta={timing?.value}
-              html={bodyHtml.response}
-              typed={typed}
-              validation={trace.validation?.response}
-              issues={trace.validation?.issues?.response}
-            />
+          {hasBodies && (
+            <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,340px),1fr))] items-start gap-x-space-4 gap-y-space-3">
+              {entry.request && (
+                <PayloadBlock
+                  side="request"
+                  payload={entry.request}
+                  html={bodyHtml.request}
+                  typed={typed}
+                  validation={trace.validation?.request}
+                  issues={trace.validation?.issues?.request}
+                />
+              )}
+              {entry.response && (
+                <PayloadBlock
+                  side="response"
+                  payload={entry.response}
+                  meta={timing?.value}
+                  html={bodyHtml.response}
+                  typed={typed}
+                  validation={trace.validation?.response}
+                  issues={trace.validation?.issues?.response}
+                />
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-space-3 gap-y-space-2">
         <code className="font-mono text-small text-ink-muted">{entry.logId}</code>

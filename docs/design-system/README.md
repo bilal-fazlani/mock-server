@@ -99,7 +99,7 @@ State is shown with the four tab colours as fills, with `tab-ink` text, and alwa
 - Space with the tokens: `space-2` between a control and its icon, `space-3` between blocks, `space-4` inside cards, `space-6` between sections, `line` wherever rows are ruled.
 - Controls are `control` high in page heads, dialogs and forms, and `control-small` inside rows.
 - Stamps are tilted. Nothing else is rotated.
-- The page card is at most `page` wide.
+- The page card fills the window up to `page`. As it widens, what is only read goes into columns: an endpoint's scenarios side by side from 640px each, the environment's tables from 860px, a log entry's facts beside its bodies. What is picked stays in one: endpoint blocks are stacked, one to a row, however wide the card. Form fields stop at 1280px.
 - Below 720px the same markup restacks. Grids become one column. The app bar becomes two lines and its links scroll sideways. The page head stops sticking, and a page that saves docks its actions to the bottom of the screen. Tables restack into a few lines per row. Controls grow to 44px, small ones to 36px. Nothing is hidden behind a menu and nothing changes colour. The Phone width cards show it.
 
 ## States

@@ -64,61 +64,63 @@ export function EndpointScenarios({
       {scenarios.length === 0 ? (
         <EmptyState title="No scenarios declared." />
       ) : (
-        scenarios.map((scenario, index) => {
-          const isOpen = !collapsedKeys.has(scenario.slug)
-          const panelId = scenarioPanelId(scenario.slug, index)
-          const statusValue = scenario.kind === 'fixture' ? fixtureStatusValue(scenario.json) : null
-          const Chevron = isOpen ? ChevronDown : ChevronRight
-          const passthrough = scenario.kind === 'passthrough'
-          return (
-            <section
-              key={scenario.slug}
-              data-slot="scenario"
-              className="grid min-w-0 gap-space-3 border-b border-solid border-rule py-space-4 first:pt-0 last:border-b-0 last:pb-0"
-            >
-              <h3 className="m-0 flex min-w-0 flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
-                <button
-                  type="button"
-                  className="tap-target -mx-1 inline-flex min-w-0 cursor-pointer items-center gap-[10px] rounded-card border-0 bg-transparent px-1 text-left font-[inherit] text-ink hover:underline"
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => toggleScenario(scenario.slug)}
-                >
-                  <Chevron className="size-icon-small flex-none text-ink-muted" aria-hidden="true" />
-                  {passthrough && <Globe className="size-icon-small flex-none" aria-hidden="true" />}
-                  {scenario.kind === 'resolver' && (
-                    <FileCode className="size-icon-small flex-none" aria-hidden="true" />
-                  )}
-                  <span className="[overflow-wrap:anywhere]">{scenario.displayName}</span>
-                </button>
-                <StatusPill value={statusValue} />
-                {passthrough &&
-                  showBaseUrl &&
-                  (scenario.url ? (
-                    <span className="min-w-0 font-mono text-[13px] leading-[17px] font-normal tracking-normal text-ink-muted [overflow-wrap:anywhere]">
-                      &rarr; {scenario.url}
-                    </span>
-                  ) : (
-                    <Tag tone="alert" problem>
-                      base URL not set
-                    </Tag>
-                  ))}
-                <span className="ml-auto flex items-center gap-space-3">
-                  {scenario.isDefault && <Stamp color="blue">default</Stamp>}
-                  {passthrough && <Stamp>live</Stamp>}
-                </span>
-              </h3>
-              {scenario.summary && (
-                <p className="m-0 font-sans text-small text-ink-muted [overflow-wrap:anywhere]">
-                  {scenario.summary}
-                </p>
-              )}
-              <div id={panelId} className="min-w-0" hidden={!isOpen}>
-                <ScenarioContent scenario={scenario} />
-              </div>
-            </section>
-          )
-        })
+        <div className="-mt-space-4 grid grid-cols-[repeat(auto-fill,minmax(min(100%,640px),1fr))] gap-x-space-6">
+          {scenarios.map((scenario, index) => {
+            const isOpen = !collapsedKeys.has(scenario.slug)
+            const panelId = scenarioPanelId(scenario.slug, index)
+            const statusValue = scenario.kind === 'fixture' ? fixtureStatusValue(scenario.json) : null
+            const Chevron = isOpen ? ChevronDown : ChevronRight
+            const passthrough = scenario.kind === 'passthrough'
+            return (
+              <section
+                key={scenario.slug}
+                data-slot="scenario"
+                className="grid min-w-0 content-start gap-space-3 border-b border-solid border-rule py-space-4"
+              >
+                <h3 className="m-0 flex min-w-0 flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
+                  <button
+                    type="button"
+                    className="tap-target -mx-1 inline-flex min-w-0 cursor-pointer items-center gap-[10px] rounded-card border-0 bg-transparent px-1 text-left font-[inherit] text-ink hover:underline"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleScenario(scenario.slug)}
+                  >
+                    <Chevron className="size-icon-small flex-none text-ink-muted" aria-hidden="true" />
+                    {passthrough && <Globe className="size-icon-small flex-none" aria-hidden="true" />}
+                    {scenario.kind === 'resolver' && (
+                      <FileCode className="size-icon-small flex-none" aria-hidden="true" />
+                    )}
+                    <span className="[overflow-wrap:anywhere]">{scenario.displayName}</span>
+                  </button>
+                  <StatusPill value={statusValue} />
+                  {passthrough &&
+                    showBaseUrl &&
+                    (scenario.url ? (
+                      <span className="min-w-0 font-mono text-[13px] leading-[17px] font-normal tracking-normal text-ink-muted [overflow-wrap:anywhere]">
+                        &rarr; {scenario.url}
+                      </span>
+                    ) : (
+                      <Tag tone="alert" problem>
+                        base URL not set
+                      </Tag>
+                    ))}
+                  <span className="ml-auto flex items-center gap-space-3">
+                    {scenario.isDefault && <Stamp color="blue">default</Stamp>}
+                    {passthrough && <Stamp>live</Stamp>}
+                  </span>
+                </h3>
+                {scenario.summary && (
+                  <p className="m-0 font-sans text-small text-ink-muted [overflow-wrap:anywhere]">
+                    {scenario.summary}
+                  </p>
+                )}
+                <div id={panelId} className="min-w-0" hidden={!isOpen}>
+                  <ScenarioContent scenario={scenario} />
+                </div>
+              </section>
+            )
+          })}
+        </div>
       )}
     </section>
   )

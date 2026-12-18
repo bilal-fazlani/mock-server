@@ -11,7 +11,6 @@ export function Page({
   count,
   actions,
   meta,
-  wide = false,
   dock = false,
   children,
 }: {
@@ -23,8 +22,6 @@ export function Page({
   /** The primary button goes last. */
   actions?: React.ReactNode;
   meta?: React.ReactNode;
-  /** Only the logs page grows past `page`, to 1920px. */
-  wide?: boolean;
   /** A page that saves: below 720px its actions dock to the bottom edge of the screen. */
   dock?: boolean;
   children?: React.ReactNode;
@@ -32,10 +29,8 @@ export function Page({
   return (
     <main
       data-slot="page"
-      data-wide-page={wide || undefined}
       className={cn(
         "mx-auto my-space-8 flex w-full max-w-page flex-col items-start px-space-6 phone:my-space-4 phone:px-space-2",
-        wide && "max-w-[1920px]",
         dock &&
           actions &&
           "phone:pb-[61px] phone:has-[[data-dock]>[data-size=default]:not([data-variant=primary])]:pb-[113px]",
