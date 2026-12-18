@@ -20,6 +20,7 @@ export function EndpointBlock({
   global = false,
   schema = false,
   stale = false,
+  live = false,
   id,
   className,
   children,
@@ -27,6 +28,8 @@ export function EndpointBlock({
   id?: string
   /** A saved pick the catalog no longer has. */
   stale?: boolean
+  /** Picked Passthrough, where the title line carries the stamp rather than the picker. */
+  live?: boolean
   method: string
   path: string
   name: string
@@ -54,6 +57,7 @@ export function EndpointBlock({
         </span>
         {global && <Stamp color="blue">global</Stamp>}
         {schema && <SchemaBadge />}
+        {live && <Stamp>live</Stamp>}
         {stale && (
           <Tag tone="alert" problem>
             stale

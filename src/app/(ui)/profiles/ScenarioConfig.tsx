@@ -107,7 +107,7 @@ export function ScenarioConfig({
           <TabsTrigger value="single">Single</TabsTrigger>
           <TabsTrigger value="sequence">Sequence</TabsTrigger>
         </TabsList>
-        {unavailable.length > 0 && <StaleLine slugs={unavailable} />}
+        {unavailable.length > 0 && <StaleLine slugs={unavailable} className="pt-space-3" />}
         <TabsContent value="single" className={unavailable.length > 0 ? 'pt-space-2' : 'pt-space-3'}>
           <ScenarioPicker
             system={system}
@@ -275,9 +275,9 @@ export function ScenarioConfig({
 }
 
 /** The line above the picker naming the saved picks the catalog no longer has. */
-function StaleLine({ slugs }: { slugs: string[] }) {
+export function StaleLine({ slugs, className }: { slugs: string[]; className?: string }) {
   return (
-    <InlineAlert className="pt-space-3">
+    <InlineAlert className={className}>
       {slugs.length === 1 ? 'The saved pick ' : 'The saved picks '}
       {slugs.map((slug, index) => (
         <Fragment key={slug}>

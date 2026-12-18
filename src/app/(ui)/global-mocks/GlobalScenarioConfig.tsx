@@ -2,45 +2,62 @@
 
 import { useState } from 'react'
 import { involvesResolver, type ScenarioOption } from '../../../lib/scenarios'
-import { EndpointBlockFoot } from '../../components/EndpointBlock'
+import { EndpointBlock, EndpointBlockFoot } from '../../components/EndpointBlock'
 import { ResetButton } from '../../components/ResetButton'
 import { ScenarioPicker } from '../../components/ScenarioPicker'
+import { scenarioTone } from '../../components/scenario-kind'
 
 /**
- * The global-mocks counterpart of the profile form's `ScenarioConfig`: the
- * scenario picker plus the block's foot, which hangs off whatever is *picked*.
- *
- * It exists to make "Reset resolver history" appear the moment a resolver-backed
- * scenario is selected, exactly as it does on a profile — the rest of
- * `GlobalMocksForm` stays a server component, so this is the smallest island
- * that can hold the live selection.
+ * One global endpoint's block. It is a client island so the title line's `live`
+ * stamp and "Reset resolver history" follow whatever is picked, before the save.
  */
 export function GlobalScenarioConfig({
   system,
   endpointSlug,
   endpointDisplayName,
+  method,
+  path,
+  schema,
   fieldName,
   scenarios,
   selected,
-  unavailable,
+  unavailable = [],
+  alerts,
+  className,
   resetDynamicAction,
 }: {
   system: string
   endpointSlug: string
   endpointDisplayName: string
+  method: string
+  path: string
+  schema: boolean
   /** Radio group name — the form is one big grid, so it is endpoint-scoped. */
   fieldName: string
   scenarios: Record<string, ScenarioOption>
   /** The effective selection to start from: stored, or the implicit default. */
   selected: string
   unavailable?: string[]
+  /** The lines above the picker: what is wrong with this endpoint's saved pick. */
+  alerts?: React.ReactNode
+  className?: string
   /** Server action for the reset-resolver-history button, bound to this endpoint. */
   resetDynamicAction: (formData: FormData) => Promise<void>
 }) {
   const [picked, setPicked] = useState(selected)
+  const live = !unavailable.includes(picked) && scenarioTone(picked, scenarios[picked]) === 'live'
 
   return (
-    <>
+    <EndpointBlock
+      method={method}
+      path={path}
+      name={endpointDisplayName}
+      schema={schema}
+      stale={unavailable.length > 0}
+      live={live}
+      className={className}
+    >
+      {alerts}
       <ScenarioPicker
         system={system}
         endpointSlug={endpointSlug}
@@ -50,15 +67,16 @@ export function GlobalScenarioConfig({
         selected={selected}
         unavailable={unavailable}
         onPick={setPicked}
+        liveStamp={false}
       />
       <EndpointBlockFoot
         catalogHref={`/catalog/${system}/${endpointSlug}`}
-        end={
+        start={
           involvesResolver(scenarios, picked) && (
             <ResetButton formAction={resetDynamicAction}>Reset resolver history</ResetButton>
           )
         }
       />
-    </>
+    </EndpointBlock>
   )
 }

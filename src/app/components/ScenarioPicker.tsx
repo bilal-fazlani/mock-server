@@ -167,6 +167,7 @@ export function ScenarioPicker({
   selected,
   unavailable,
   onPick,
+  liveStamp = true,
 }: {
   system: string
   endpointSlug: string
@@ -176,11 +177,13 @@ export function ScenarioPicker({
   selected: string
   unavailable?: string[]
   onPick?: (value: string) => void
+  /** Off where the block's title line carries the stamp instead. */
+  liveStamp?: boolean
 }) {
   const name = fieldName ?? `scenario:${endpointSlug}`
   const [picked, setPicked] = useState(selected)
   const isUnavailable = (key: string) => unavailable?.includes(key) ?? false
-  const live = scenarioTone(picked, scenarios[picked]) === 'live' && !isUnavailable(picked)
+  const live = liveStamp && scenarioTone(picked, scenarios[picked]) === 'live' && !isUnavailable(picked)
 
   return (
     <div className="flex min-w-0 flex-wrap items-center gap-space-3">

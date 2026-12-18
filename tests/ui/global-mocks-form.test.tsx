@@ -48,6 +48,10 @@ function chipForValue(html: string, value: string): string {
   return html.slice(start, end)
 }
 
+function text(html: string): string {
+  return html.replace(/<[^>]*>/g, '')
+}
+
 function render(selections: GlobalMockScenario[]): string {
   return renderToStaticMarkup(
     <GlobalMocksForm
@@ -181,8 +185,8 @@ describe('GlobalMocksForm client certificate warning', () => {
   }
 
   it('warns when passthrough is selected and the client certificate vars are unset', () => {
-    expect(renderMtls({})).toContain('HELLO_CLIENT_CERT and HELLO_CLIENT_KEY are not set')
-    expect(renderMtls({ HELLO_CLIENT_CERT: 'pem' })).toContain('HELLO_CLIENT_KEY is not set')
+    expect(text(renderMtls({}))).toContain('HELLO_CLIENT_CERT and HELLO_CLIENT_KEY are not set')
+    expect(text(renderMtls({ HELLO_CLIENT_CERT: 'pem' }))).toContain('HELLO_CLIENT_KEY is not set')
   })
 
   it('flags an unusable client certificate without rendering the PEM', () => {
@@ -200,5 +204,87 @@ describe('GlobalMocksForm client certificate warning', () => {
     })
     expect(html).not.toContain('unusable')
     expect(html).not.toContain('not set')
+  })
+})
+
+describe('GlobalMocksForm page', () => {
+  it('puts the one Save in the page head, submitting the form by id', () => {
+    const html = render([])
+    const head = html.slice(html.indexOf('data-slot="page-head"'), html.indexOf('<form'))
+    expect(head).toMatch(/<button[^>]*type="submit"[^>]*form="global-mocks-form"[^>]*>.*Save global mocks<\/button>/)
+    expect(html).toContain('<form id="global-mocks-form"')
+    expect(html.match(/type="submit"/g)).toHaveLength(1)
+    expect(text(head)).toContain('1 endpoint')
+  })
+
+  it('files each endpoint under its system divider', () => {
+    const html = render([])
+    expect(html).toMatch(/data-slot="divider"[^>]*>.*Hello System.*:4001 · 1 endpoint/)
+  })
+
+  it('warns about orphaned selections in a warning note under the head', () => {
+    const orphan = { ...selection('default'), system: 'gone', endpoint: 'gone' }
+    const html = render([orphan, { ...orphan, endpoint: 'also-gone' }])
+    expect(html).toMatch(/data-slot="note" data-kind="warning"[^>]*role="alert"/)
+    expect(text(html)).toContain('2 saved global selections no longer match a global catalog endpoint.')
+    expect(text(render([orphan]))).toContain('1 saved global selection no longer matches')
+  })
+
+  it('shows the empty state and no Save when the catalog has no global endpoints', () => {
+    const html = renderToStaticMarkup(
+      <GlobalMocksForm catalog={{ systems: [] }} selections={[]} passthroughAsDefault={false} env={{}} />,
+    )
+    expect(html).toContain('data-slot="empty-state"')
+    expect(text(html)).toContain('No global endpoints defined in the catalog.')
+    expect(html).not.toContain('Save global mocks')
+  })
+})
+
+describe('GlobalMocksForm passthrough', () => {
+  const titleLine = (html: string) => html.slice(html.indexOf('<h3'), html.indexOf('</h3>'))
+
+  it('stamps the title line live when Passthrough is picked, not beside the picker', () => {
+    const html = render([selection('real')])
+    expect(titleLine(html)).toMatch(/data-slot="stamp"[^>]*>live</)
+    expect(html.match(/data-slot="stamp"/g)).toHaveLength(1)
+  })
+
+  it('carries no live stamp on a mock', () => {
+    expect(render([selection('expired')])).not.toContain('data-slot="stamp"')
+  })
+
+  it('names the missing base URL variable above the picker and keeps the chip alert icon', () => {
+    const html = renderToStaticMarkup(
+      <GlobalMocksForm catalog={catalog} selections={[selection('real')]} passthroughAsDefault={false} env={{}} />,
+    )
+    const alert = html.slice(html.indexOf('data-slot="inline-alert"'), html.indexOf('role="radiogroup"'))
+    expect(alert).toContain('<code')
+    expect(text(alert)).toContain('Passthrough is selected, but HELLO_SYSTEM_URL is not set.')
+    expect(chipForValue(html, 'real')).toContain('aria-label="HELLO_SYSTEM_URL is not set"')
+  })
+})
+
+describe('GlobalMocksForm stale pick', () => {
+  it('tags the title line stale, names the slug above the picker and keeps the dashed chip', () => {
+    const html = render([selection('raised-limits')])
+    expect(html.slice(html.indexOf('<h3'), html.indexOf('</h3>'))).toMatch(/data-slot="tag"[^>]*>.*stale/)
+    expect(text(html)).toContain('The saved pick raised-limits is no longer in the catalog. Pick a scenario and save.')
+    expect(html).toMatch(/<label data-stale="true"[^>]*title="No longer in the catalog"/)
+    expect(html).toMatch(/<button[^>]*form="global-mocks-form"(?![^>]*disabled)[^>]*>/)
+  })
+})
+
+describe('GlobalMocksForm systems', () => {
+  it('rules off every system but the last one before the next divider', () => {
+    const twoSystems: Catalog = {
+      systems: [catalog.systems[0], { ...catalog.systems[0], slug: 'other', displayName: 'Other' }],
+    }
+    const html = renderToStaticMarkup(
+      <GlobalMocksForm catalog={twoSystems} selections={[]} passthroughAsDefault={false} env={{}} />,
+    )
+    const blocks = html.match(/data-slot="endpoint-block" class="[^"]*"/g) ?? []
+    expect(blocks).toHaveLength(2)
+    expect(blocks[0]).toContain('last:border-b ')
+    expect(blocks[1]).not.toContain('last:border-b ')
   })
 })
