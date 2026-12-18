@@ -152,7 +152,17 @@ else — here, how `customer-123` gets `insufficient` while everyone else keeps
 seeing a balance.
 
 Open [the dashboard](../driving/ui.md) at `/`, create a profile whose ID is
-`customer-123`, pick **Insufficient funds** for **Wallet Balance**, and save.
+`customer-123`, pick **Insufficient funds** for **Wallet Balance**, and save:
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">New mock profile</div>
+<div class="ms-shot__url">localhost:3000/profiles/new</div>
+
+[![The Wallet Balance card on the new-profile page, with Insufficient funds picked over Balance available and Passthrough](../assets/screenshots/first-mock-profile-light.webp#only-light){ loading=lazy }](../assets/screenshots/first-mock-profile-light.webp)
+[![The Wallet Balance card on the new-profile page, with Insufficient funds picked over Balance available and Passthrough](../assets/screenshots/first-mock-profile-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/first-mock-profile-dark.webp)
+
+</figure>
+
 Repeat the same curl:
 
 ```json

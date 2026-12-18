@@ -318,6 +318,15 @@ the resolver; once selected, a **Reset resolver history** button appears. The
 same icon, hover card, and reset button are available on the **global mocks**
 form for global endpoints.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Global mocks</div>
+<div class="ms-shot__url">localhost:3000/global-mocks</div>
+
+[![The Account Balance card with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-light.webp#only-light){ loading=lazy }](../assets/screenshots/resolver-hover-card-light.webp)
+[![The Account Balance card with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/resolver-hover-card-dark.webp)
+
+</figure>
+
 On the `/catalog` endpoint page, a resolver-backed scenario card shows its
 **JavaScript source**, syntax-highlighted, in place of the JSON body a fixture
 card shows — far more useful than a one-line "resolved at request time"

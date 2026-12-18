@@ -1,0 +1,9 @@
+{
+  "displayName": "Insufficient funds",
+  "status": 402,
+  "headers": { "x-reason": "insufficient_funds" },
+  "body": {
+    "customerId": "{{$.customerId}}",
+    "error": "INSUFFICIENT_FUNDS"
+  }
+}

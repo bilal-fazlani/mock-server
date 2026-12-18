@@ -46,6 +46,15 @@ so it outlasts the log's retention window and survives clearing the log. A
 profile no mocked request has used shows `—`; so does a profile from an earlier
 release, until its next request. Saving a profile doesn't count as using it.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Mock profiles</div>
+<div class="ms-shot__url">localhost:3000/</div>
+
+[![The Mock profiles page: a search box above a table of seven profiles, each with its display name, modified time, expiry and when it was last used](../assets/screenshots/profiles-list-light.webp#only-light){ loading=lazy }](../assets/screenshots/profiles-list-light.webp)
+[![The Mock profiles page: a search box above a table of seven profiles, each with its display name, modified time, expiry and when it was last used](../assets/screenshots/profiles-list-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/profiles-list-dark.webp)
+
+</figure>
+
 A profile whose saved picks reference scenarios the catalog no longer declares
 is flagged with a "needs updating" badge, so catalog drift is visible from the
 list rather than discovered on a `500`.
@@ -115,6 +124,15 @@ A profile's page shows one card per profiled endpoint:
   resolver history** button clears that endpoint's
   [history windows](../building/dynamic.md#history).
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Frozen account, flaky greeting</div>
+<div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
+
+[![The profile page for customer-123: its ID and display name above one card per endpoint, each with a Single or Sequence switch and a chip for every scenario](../assets/screenshots/profile-editor-light.webp#only-light){ loading=lazy }](../assets/screenshots/profile-editor-light.webp)
+[![The profile page for customer-123: its ID and display name above one card per endpoint, each with a Single or Sequence switch and a chip for every scenario](../assets/screenshots/profile-editor-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/profile-editor-dark.webp)
+
+</figure>
+
 Hovering, or tabbing to focus, a chip or a closed step trigger opens a hover
 card with its name, an HTTP status pill (fixture-backed scenarios only — a
 resolver or `Passthrough` has no status of its own), and its `summary` when
@@ -131,6 +149,15 @@ system's `baseUrlEnv` is set, or a warning naming the unset env var
 check (plus one such warning per unset client certificate variable) behind the chip's warning triangle and the [Environment
 page](#environment-environment)'s Upstream group. Opening a step's dropdown
 closes that step's card.
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Frozen account, flaky greeting</div>
+<div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
+
+[![Hovering the Frozen chip on the Customer Status card opens a card reading Frozen, HTTP 200 OK, the scenario's summary and a View full response link](../assets/screenshots/scenario-hover-card-light.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-hover-card-light.webp)
+[![Hovering the Frozen chip on the Customer Status card opens a card reading Frozen, HTTP 200 OK, the scenario's summary and a View full response link](../assets/screenshots/scenario-hover-card-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-hover-card-dark.webp)
+
+</figure>
 
 The card's link is reachable with a pointer; it isn't in the keyboard tab
 order, so on a keyboard or a touch device use the endpoint's **View in
@@ -162,6 +189,15 @@ name and every scenario pick on the page apply to each profile in the batch.
 
 **Single profile**, in the same spot, switches back and keeps the first ID in
 the list.
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">New mock profiles</div>
+<div class="ms-shot__url">localhost:3000/profiles/new</div>
+
+[![The new-profile page in Create several mode: five pasted IDs, a line reading 4 IDs, 1 duplicate ignored, 2 already exist, and a warning listing customer-101 and customer-102 with Skip them and Overwrite them buttons](../assets/screenshots/create-several-light.webp#only-light){ loading=lazy }](../assets/screenshots/create-several-light.webp)
+[![The new-profile page in Create several mode: five pasted IDs, a line reading 4 IDs, 1 duplicate ignored, 2 already exist, and a warning listing customer-101 and customer-102 with Skip them and Overwrite them buttons](../assets/screenshots/create-several-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/create-several-dark.webp)
+
+</figure>
 
 ### Switch passthrough to mocks
 
@@ -213,6 +249,15 @@ PEM, an encrypted key, or a key that does not match the certificate) — in each
 case requests for that endpoint return `500` until it is fixed. The warning
 names the variable at fault, never its value.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Global mocks</div>
+<div class="ms-shot__url">localhost:3000/global-mocks</div>
+
+[![The Global mocks page with the Account Balance endpoint set to its dynamic resolver, shown with a file-code icon, and a Reset resolver history button](../assets/screenshots/global-mocks-light.webp#only-light){ loading=lazy }](../assets/screenshots/global-mocks-light.webp)
+[![The Global mocks page with the Account Balance endpoint set to its dynamic resolver, shown with a file-code icon, and a Reset resolver history button](../assets/screenshots/global-mocks-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/global-mocks-dark.webp)
+
+</figure>
+
 ## Catalog (`/catalog`)
 
 A read-only view of everything the catalog declares. The page opens with a list
@@ -222,6 +267,15 @@ base URL it forwards passthrough and unmatched requests to — the value of its
 `baseUrlEnv` variable. An entry reads **base URL not set** when that variable is
 unset, and the selected system then shows a note naming the variable to set;
 a lock icon marks a system that presents a client certificate when forwarding.
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Catalog</div>
+<div class="ms-shot__url">localhost:3000/catalog</div>
+
+[![The Catalog page: Hello System on port 4001, forwarding to http://localhost:9999, and its five endpoints with their default scenario and scenario counts](../assets/screenshots/catalog-systems-light.webp#only-light){ loading=lazy }](../assets/screenshots/catalog-systems-light.webp)
+[![The Catalog page: Hello System on port 4001, forwarding to http://localhost:9999, and its five endpoints with their default scenario and scenario counts](../assets/screenshots/catalog-systems-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/catalog-systems-dark.webp)
+
+</figure>
 
 Selecting a system lists its endpoints. The selection lives in the query string
 (`/catalog?system=hello-system`), so it survives a reload and can be shared
@@ -236,6 +290,15 @@ source, syntax-highlighted. A **Copy as cURL** button builds a runnable sample
 request for the endpoint, addressed to the system's port on the host you're
 browsing — including a placeholder `authorization` header when
 the endpoint is profiled by a [Bearer selector](../building/profiles.md).
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Hello World</div>
+<div class="ms-shot__url">localhost:3000/catalog/hello-system/hello_world</div>
+
+[![The Hello World endpoint page: its system, its $.customerId profile selector and a card per scenario with the fixture's JSON body](../assets/screenshots/catalog-endpoint-light.webp#only-light){ loading=lazy }](../assets/screenshots/catalog-endpoint-light.webp)
+[![The Hello World endpoint page: its system, its $.customerId profile selector and a card per scenario with the fixture's JSON body](../assets/screenshots/catalog-endpoint-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/catalog-endpoint-dark.webp)
+
+</figure>
 
 Above the scenarios, the endpoint's **profile** row shows its
 `profileIdSelector`. An endpoint that finds its profile through a [profile
@@ -263,6 +326,15 @@ fixed columns:
 | System | The catalog system that received it, shown only when the catalog has more than one |
 | Endpoint · outcome | The matched endpoint and the scenario it served (`Create Order · Accepted`), or the error in red (`Create Order · mapping conflict`) |
 | Profile | The resolved profile, struck through when no such profile exists. Hover for a link to the profile |
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Request logs</div>
+<div class="ms-shot__url">localhost:3000/logs</div>
+
+[![The Request logs page: a search box and Live toggle above rows of requests with their time, status, method, path, endpoint and outcome, and profile, two failed ones marked with a red edge](../assets/screenshots/logs-list-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-list-light.webp)
+[![The Request logs page: a search box and Live toggle above rows of requests with their time, status, method, path, endpoint and outcome, and profile, two failed ones marked with a red edge](../assets/screenshots/logs-list-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-list-dark.webp)
+
+</figure>
 
 A row that ended in an error has a red bar down its left edge. Saving a profile
 or resetting its progress adds an **admin** row (`ADMIN · profile saved`) to the
@@ -314,6 +386,15 @@ side's outcome and lists the offending paths under them. An expanded entry shows
 detail footer, and beside it the caller's [distributed-trace
 ID](request-logs.md#distributed-trace-correlation) when the request carried one.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Request logs</div>
+<div class="ms-shot__url">localhost:3000/logs?q=endpoint:wallet_balance profile:customer-123</div>
+
+[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-entry-light.webp)
+[![A log entry for POST /wallet/balance expanded: profile ID customer-123, scenario Insufficient funds because of the profile's pick, then the request and response bodies and the log ID](../assets/screenshots/logs-entry-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-entry-dark.webp)
+
+</figure>
+
 ### Searching the log
 
 One search box narrows the list as you type. Plain words are matched anywhere
@@ -347,6 +428,15 @@ on: your endpoints with their method and path, your profiles, status ranges,
 and scenarios — only that endpoint's when the search already names one.
 Arrow keys move through the suggestions, and Tab or a click takes one.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Request logs</div>
+<div class="ms-shot__url">localhost:3000/logs?q=endpoint:</div>
+
+[![The log search box holding endpoint: with a list of suggestions below it, one per endpoint with its method and path](../assets/screenshots/logs-search-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-search-light.webp)
+[![The log search box holding endpoint: with a list of suggestions below it, one per endpoint with its method and path](../assets/screenshots/logs-search-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-search-dark.webp)
+
+</figure>
+
 Clicking a status, method, endpoint, scenario, system or profile in any row
 adds it to the search.
 
@@ -373,3 +463,12 @@ adds a row each for its `clientCertEnv` and `clientKeyEnv` variables. Those show
 only whether the variable is set — the certificate and key are never rendered. A
 pair that is set but unusable gets an **Invalid** chip on both rows, with the
 reason in the description.
+
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Environment</div>
+<div class="ms-shot__url">localhost:3000/environment</div>
+
+[![The Environment page: the build version and commit, then a table of settings with their value, a Set or Default status chip and a description](../assets/screenshots/environment-light.webp#only-light){ loading=lazy }](../assets/screenshots/environment-light.webp)
+[![The Environment page: the build version and commit, then a table of settings with their value, a Set or Default status chip and a description](../assets/screenshots/environment-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/environment-dark.webp)
+
+</figure>

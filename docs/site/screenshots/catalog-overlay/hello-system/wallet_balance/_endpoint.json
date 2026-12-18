@@ -1,0 +1,6 @@
+{
+  "displayName": "Wallet Balance",
+  "method": "POST",
+  "path": "/wallet/balance",
+  "profileIdSelector": "$.customerId"
+}

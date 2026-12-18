@@ -413,3 +413,82 @@
 .md-typeset .mermaid {
   margin: var(--line) 0;
 }
+
+/* screenshot: a browser window filed as a card */
+.md-typeset .ms-shot {
+  position: relative;
+  margin: calc(var(--line) + 26px) 0 var(--line);
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  border-top-left-radius: 0;
+}
+
+.md-typeset .ms-shot__tab {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  max-width: calc(100% + 2px);
+  overflow: hidden;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--tab-ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--manila);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+  padding: 6px 9px 5px;
+}
+
+/* The address bar. Its ::before draws the three window buttons in the tab colours; the
+   two offset copies are box-shadows with no blur, the only box-shadow in the guide. */
+.md-typeset .ms-shot__url {
+  position: relative;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) calc(var(--space-3) + 51px);
+  overflow: hidden;
+  font: 500 12px/18px var(--font-mono);
+  color: var(--ink-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background: var(--chip);
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0 var(--radius-card) 0 0;
+}
+
+.md-typeset .ms-shot__url::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4.5px);
+  left: var(--space-3);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tab-warn);
+  box-shadow:
+    15px 0 0 var(--manila),
+    30px 0 0 var(--tab-tip);
+}
+
+.md-typeset .ms-shot p {
+  margin: 0;
+}
+
+.md-typeset .ms-shot a {
+  display: block;
+  text-decoration: none;
+}
+
+.md-typeset .ms-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+[data-md-color-scheme="default"] .md-typeset .ms-shot a:has(img[src$="#only-dark"]),
+[data-md-color-scheme="slate"] .md-typeset .ms-shot a:has(img[src$="#only-light"]) {
+  display: none;
+}

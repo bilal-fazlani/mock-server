@@ -132,6 +132,15 @@ expressible — and any resolver-backed slug too, so one step of an otherwise
 fixed sequence can defer to a resolver (e.g. `pending → by-amount → default`).
 A one-step sequence is saved as a plain single pick.
 
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Frozen account, flaky greeting</div>
+<div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
+
+[![The Hello World card in Sequence mode: two Greeting unavailable steps ticked as served, a third Greeting step marked next, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
+[![The Hello World card in Sequence mode: two Greeting unavailable steps ticked as served, a third Greeting step marked next, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
+
+</figure>
+
 Scenario picks — single or sequence — can also be set without the UI over the
 [Runtime-control API](../driving/api.md), which is how automated tests drive the
 server.

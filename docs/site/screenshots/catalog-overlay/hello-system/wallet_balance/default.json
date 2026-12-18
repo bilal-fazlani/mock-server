@@ -1,0 +1,10 @@
+{
+  "displayName": "Balance available",
+  "status": 200,
+  "body": {
+    "customerId": "{{$.customerId}}",
+    "balance": "4200.00",
+    "currency": "USD",
+    "asOf": "{{now:iso}}"
+  }
+}

@@ -52,7 +52,7 @@ Every page carries all four. A page with none of them is off-brand.
 - Borders do all the separating. Pad a card with `--space-4`, separate blocks inside it with `--space-3`.
 - A card with a tab gets a square top-left corner, or top-right when the tab sits on the right.
 - Stamps are tilted. Nothing else is rotated.
-- Icons are the Lucide outline set the theme ships. Use arrows as text glyphs (← →). Draw no new pictorial icons; the only illustration is the logo mark.
+- Icons are the Lucide outline set the theme ships. Use arrows as text glyphs (← →). Draw no new pictorial icons; the only illustration is the logo mark. Screenshots of the dashboard are not illustration: they follow [Screenshots](#screenshots).
 
 ## Where things live
 
@@ -62,7 +62,7 @@ All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by
 |---|---|
 | `extra.css` | One small table fix. Not a place for new work. |
 | `brand.css` | Every token for both schemes, the mapping of tokens onto the theme's `--md-*` variables, the font import, headings, the focus ring and the shared primitives (`.ms-card`, `.ms-tab`, `.ms-tabbed`, `.ms-btn`). **The only stylesheet that may contain a hex colour.** |
-| `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams. |
+| `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams, screenshots. |
 | `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar and back-to-top. |
 | `home.css` | The home page (hero, bands, how it works, cabinet) and the not-found page. |
 
@@ -120,6 +120,30 @@ A stamp is a tilted rubber-stamp label for a rule about a file or field. Write i
 To mark a file as required, use the red stamp: `<span class="ms-stamp">required</span>` next to the file's name. Use red for a rule the reader must follow and `ms-stamp--blue` for a fact about the system (`implicit`, `optional`, `default`). The text is uppercased by the stylesheet.
 
 Use at most two stamps on a page, and none where the sentence beside it already says the same. No page uses a stamp today; adding one is optional.
+
+### Screenshots
+
+Use a screenshot where a page describes the dashboard: what a page looks like, where a control sits, what a state reads. Do not use one to show anything a code block can: a request, a fixture, console output. A screenshot is a browser window filed as a card: a manila tab names the dashboard page, an address bar shows its URL beside three window buttons in the tab colours, and the shot fills the rest. Write it like this:
+
+```html
+<figure class="ms-shot" markdown>
+<div class="ms-shot__tab">Request logs</div>
+<div class="ms-shot__url">localhost:3000/logs</div>
+
+[![Alt text](../assets/screenshots/logs-list-light.webp#only-light){ loading=lazy }](../assets/screenshots/logs-list-light.webp)
+[![Alt text](../assets/screenshots/logs-list-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/logs-list-dark.webp)
+
+</figure>
+```
+
+- Every shot comes in a light and a dark capture of the dashboard. The `#only-light` and `#only-dark` fragments show the one that matches the guide's scheme; `content.css` hides the other.
+- Each image links to itself, so a reader can open it at full size.
+- The tab holds the page's own heading as the dashboard shows it (`Mock profiles`, `Global mocks`). The address is `localhost:3000` and the path, with any query the shot depends on.
+- Write the alt text as what the shot shows, with its real values: "two failed ones marked with a red edge", not "the logs page". Both images carry the same alt text.
+- Put the figure after the paragraph or table that names what it shows, not before.
+- When another page describes the same thing, reuse the shot's files there rather than capturing a near-duplicate.
+
+Shots are WebP files in `docs/assets/screenshots/`, named `<shot>-light.webp` and `<shot>-dark.webp`. Never edit or retake one by hand. `docs/site/screenshots/capture.mjs` takes them all from the built server: it runs the example catalog with `screenshots/catalog-overlay/` laid on top (the Wallet Balance endpoint from the tutorial), seeds profiles and traffic through the API, and shoots at 960px wide at twice the pixel density. To add a shot, add an entry to its `shots` list and run it. Retake them all when the dashboard's look changes, so that no page shows an older dashboard than its neighbours: the version in the header of every shot gives a stale one away.
 
 ### Tables, tabs and the rest
 
