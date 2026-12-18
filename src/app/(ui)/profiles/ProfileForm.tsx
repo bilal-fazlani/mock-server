@@ -4,6 +4,7 @@ import type { MockProfile } from '../../../lib/profiles/store'
 import { implicitScenario, isProfiledEndpoint, scenariosWithPassthrough } from '../../../lib/scenarios'
 import { Alert } from '../../components/Alert'
 import { EndpointBlock } from '../../components/EndpointBlock'
+import { Divider } from '../../components/ui/divider'
 import { resetDynamicHistoryAction, resetScenarioProgressAction, saveProfile } from './actions'
 import { ProfileIdentityCard } from './ProfileIdentityCard'
 import { ScenarioConfig } from './ScenarioConfig'
@@ -39,7 +40,7 @@ export function ProfileForm({
   const gapFallback = implicitScenario(passthroughAsDefault)
   return (
     <>
-      <form id={formId} action={saveProfile} className="grid w-full min-w-0 gap-5">
+      <form id={formId} action={saveProfile} className="w-full min-w-0">
         <ProfileIdentityCard
           profileId={profile?.profileId}
           initialProfileId={initialProfileId}
@@ -52,8 +53,11 @@ export function ProfileForm({
           const endpoints = system.endpoints.filter(isProfiledEndpoint)
           if (endpoints.length === 0) return null
           return (
-          <section key={system.displayName} className="grid min-w-0 gap-3">
-            <h2 className="mt-1 text-secondary-foreground">{system.displayName}</h2>
+          <section key={system.displayName} className="mt-space-6 min-w-0">
+            <Divider
+              name={system.displayName}
+              meta={`:${system.port} · ${endpoints.length} ${endpoints.length === 1 ? 'endpoint' : 'endpoints'}`}
+            />
             {endpoints.map((endpoint) => {
               const selected = profile?.endpointScenarios[endpoint.slug]
               const isStale = endpoint.slug in stale

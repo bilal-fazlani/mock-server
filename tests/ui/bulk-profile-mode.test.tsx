@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Catalog } from '../../src/lib/catalog/types'
 import { planBulkSave } from '../../src/lib/profiles/bulk-ids'
 import { BulkProfileProvider, bulkSaveLabel } from '../../src/app/(ui)/profiles/BulkProfileMode'
@@ -49,5 +49,30 @@ describe('bulk profile mode', () => {
     expect(bulkSaveLabel(summary(['a', 'b', 'c'], ['b'], 'skip'))).toBe('Create 2 profiles')
     expect(bulkSaveLabel(summary(['a', 'b', 'c'], ['b'], 'overwrite'))).toBe('Save 3 profiles')
     expect(bulkSaveLabel(summary(['b'], ['b'], 'skip'))).toBe('Create profiles')
+  })
+})
+
+describe('the existing-ID conflict', () => {
+  it('posts the chosen policy and offers it as a radio group in a warning note', async () => {
+    vi.resetModules()
+    vi.doMock('../../src/app/(ui)/profiles/BulkProfileMode', () => ({
+      useBulkProfile: () => ({
+        bulk: true,
+        setBulk: () => {},
+        text: 'a\nb',
+        setText: () => {},
+        policy: 'overwrite',
+        setPolicy: () => {},
+        summary: summary(['a', 'b'], ['a'], 'overwrite'),
+      }),
+    }))
+    const { ProfileIdentityCard } = await import('../../src/app/(ui)/profiles/ProfileIdentityCard')
+    const html = renderToStaticMarkup(<ProfileIdentityCard />)
+    vi.doUnmock('../../src/app/(ui)/profiles/BulkProfileMode')
+    expect(html).toContain('name="existing" value="overwrite"')
+    expect(html).toMatch(/data-kind="warning"[^>]*role="alert"/)
+    expect(html).toMatch(/role="radiogroup"[^>]*aria-label="Existing profiles"/)
+    expect(html).toMatch(/role="radio" aria-checked="true"[^>]*>Overwrite them</)
+    expect(html).toMatch(/1 ID already has a profile: <code[^>]*>a<\/code>/)
   })
 })

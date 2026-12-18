@@ -86,7 +86,7 @@ export function SaveProfileButton({ formId }: { formId: string }) {
       form={formId}
       disabled={summary !== null && summary.plan.save.length === 0}
     >
-      <Save className="size-4" aria-hidden="true" />
+      <Save aria-hidden="true" />
       {summary ? bulkSaveLabel(summary) : 'Save profile'}
     </Button>
   )

@@ -41,12 +41,10 @@ export function CopyProfileIdButton({ value }: { value: string }) {
   return (
     <Button
       type="button"
-      variant="default"
       size="icon"
       aria-label={copied ? 'Copied profile ID' : 'Copy profile ID'}
       title={copied ? 'Copied' : 'Copy profile ID'}
       onClick={copyProfileId}
-      className="text-ink-muted hover:text-ink"
     >
       <Copy aria-hidden="true" />
     </Button>

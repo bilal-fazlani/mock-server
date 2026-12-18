@@ -1,20 +1,20 @@
 'use client'
 
-import { useRef } from 'react'
+import { Fragment, useRef } from 'react'
 import { ListPlus, Minus } from 'lucide-react'
-import { parseProfileIdList } from '../../../lib/profiles/bulk-ids'
-import { Alert } from '../../components/Alert'
+import { cn } from '@/lib/utils'
+import { parseProfileIdList, type ExistingProfilePolicy } from '../../../lib/profiles/bulk-ids'
+import { quietLinkClass } from '../../components/EndpointBlock'
+import { Field, FieldHint, FieldLabel } from '../../components/ui/field'
 import { Input } from '../../components/ui/input'
-import { Label } from '../../components/ui/label'
+import { Note } from '../../components/ui/note'
+import { Segmented, SegmentedItem } from '../../components/ui/segmented'
 import { Textarea } from '../../components/ui/textarea'
 import { useBulkProfile, type BulkSummary } from './BulkProfileMode'
 import { CopyProfileIdButton } from './CopyProfileIdButton'
+import { inlineCodeClass } from './inline-code'
 
 const EXISTING_SHOWN = 8
-
-const segmentOn =
-  'rounded-none border-0 bg-[var(--accent-tint)] px-3 py-1 text-[0.78rem] font-semibold text-[var(--accent-strong)]'
-const segmentOff = 'rounded-none border-0 bg-transparent px-3 py-1 text-[0.78rem] text-muted-foreground'
 
 export function ProfileIdentityCard({
   profileId,
@@ -50,54 +50,55 @@ export function ProfileIdentityCard({
   }
 
   return (
-    <section className="grid grid-cols-2 items-start gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm max-[700px]:grid-cols-1">
-      <div className="grid min-w-0 grid-rows-[auto_minmax(1rem,auto)_auto] gap-1 max-[700px]:grid-rows-none">
-        <Label className="text-[0.9rem] font-semibold" htmlFor={bulk ? 'profileIds' : 'profileId'}>
-          {bulk ? 'Profile IDs' : 'Profile ID'}
-        </Label>
-        <span className="flex items-baseline justify-between gap-3">
-          <span className="text-[0.8rem] text-muted-foreground">
-            {bulk
-              ? 'One per line, or separated by commas or spaces'
-              : 'Business identifier, e.g. customer-123'}
-          </span>
+    <section className="grid grid-cols-2 items-start gap-x-space-4 gap-y-space-4 max-[720px]:grid-cols-1">
+      <div className="grid min-w-0 gap-1.5">
+        <span className="flex h-3 items-center justify-between gap-space-3">
+          <FieldLabel htmlFor={bulk ? 'profileIds' : 'profileId'}>
+            {bulk ? 'Profile IDs' : 'Profile ID'}
+          </FieldLabel>
           {state && !profileId && (
             <button
               type="button"
               onClick={switchMode}
-              className="inline-flex flex-none items-center gap-1.5 rounded border-0 bg-transparent p-0 text-[0.78rem] text-muted-foreground hover:text-foreground"
+              className={cn(quietLinkClass, 'cursor-pointer border-0 bg-transparent p-0')}
             >
               {bulk ? (
-                <Minus className="size-3.5" aria-hidden="true" />
+                <Minus className="size-icon-small" aria-hidden="true" />
               ) : (
-                <ListPlus className="size-3.5" aria-hidden="true" />
+                <ListPlus className="size-icon-small" aria-hidden="true" />
               )}
               {bulk ? 'Single profile' : 'Create several'}
             </button>
           )}
         </span>
+        <FieldHint id="profileId-hint">
+          {bulk ? 'One per line, or separated by commas or spaces' : 'Business identifier, e.g. customer-123'}
+        </FieldHint>
         {bulk && state ? (
-          <span className="row-start-3 grid gap-1 max-[700px]:row-start-auto">
+          <>
             <Textarea
               ref={bulkRef}
               id="profileIds"
               name="profileIds"
+              mono
               rows={7}
               spellCheck={false}
               autoComplete="off"
+              aria-describedby="profileId-hint"
               placeholder={'customer-101\ncustomer-102\ncustomer-103'}
               value={state.text}
               onChange={(e) => state.setText(e.target.value)}
-              className="min-h-[168px] resize-y"
             />
             <BulkSummaryLine summary={state.summary} />
-          </span>
+          </>
         ) : (
-          <span className="row-start-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          <span className="flex min-w-0 gap-space-2">
             <Input
               ref={singleRef}
               id="profileId"
               name="profileId"
+              mono
+              aria-describedby="profileId-hint"
               defaultValue={profileId ?? initialProfileId}
               readOnly={!!profileId}
               onPaste={(e) => {
@@ -110,77 +111,47 @@ export function ProfileIdentityCard({
                 state.setBulk(true)
                 requestAnimationFrame(() => bulkRef.current?.focus())
               }}
-              className={
-                profileId
-                  ? 'cursor-default border-[color-mix(in_srgb,var(--border)_75%,var(--background))] bg-background text-muted-foreground focus-visible:border-[color-mix(in_srgb,var(--border)_75%,var(--background))] focus-visible:ring-0 dark:bg-background'
-                  : undefined
-              }
             />
             {profileId && <CopyProfileIdButton value={profileId} />}
           </span>
         )}
       </div>
-      <label className="grid min-w-0 grid-rows-[auto_minmax(1rem,auto)_auto] gap-1 max-[700px]:grid-rows-none">
-        <span className="text-[0.9rem] font-semibold">
-          Display name{' '}
-          <span className="font-normal text-muted-foreground">(optional)</span>
-        </span>
-        {bulk && (
-          <span className="text-[0.8rem] text-muted-foreground">Applied to every profile</span>
-        )}
-        <Input
-          name="displayName"
-          defaultValue={displayName}
-          className="row-start-3 max-[700px]:row-start-auto"
-        />
-      </label>
+      <Field
+        id="displayName"
+        label="Display name"
+        optional
+        hint={bulk ? 'Applied to every profile' : 'Shown in the profile list and in logs'}
+      >
+        <Input name="displayName" defaultValue={displayName} />
+      </Field>
       {bulk && state && state.summary.existing.length > 0 && (
         <div className="col-span-full">
           <input type="hidden" name="existing" value={state.policy} />
-          <Alert>
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-              <span>
-                {state.summary.existing.length === 1
-                  ? '1 ID already has a profile: '
-                  : `${state.summary.existing.length} IDs already have profiles: `}
-                {state.summary.existing.slice(0, EXISTING_SHOWN).map((id) => (
-                  <code
-                    key={id}
-                    className="mr-1 rounded bg-[color-mix(in_srgb,var(--warning-border)_30%,transparent)] px-[5px] py-px whitespace-nowrap"
-                  >
-                    {id}
-                  </code>
-                ))}
-                {state.summary.existing.length > EXISTING_SHOWN &&
-                  `and ${state.summary.existing.length - EXISTING_SHOWN} more`}
-              </span>
-              <div
-                className="inline-flex flex-none overflow-hidden rounded-md border border-border bg-card"
-                role="group"
+          <Note
+            kind="warning"
+            role="alert"
+            action={
+              <Segmented
                 aria-label="Existing profiles"
+                value={state.policy}
+                onValueChange={(value) => state.setPolicy(value as ExistingProfilePolicy)}
               >
-                <button
-                  type="button"
-                  aria-pressed={state.policy === 'skip'}
-                  className={state.policy === 'skip' ? segmentOn : segmentOff}
-                  onClick={() => state.setPolicy('skip')}
-                >
-                  Skip them
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={state.policy === 'overwrite'}
-                  className={
-                    (state.policy === 'overwrite' ? segmentOn : segmentOff) +
-                    ' border-l border-border'
-                  }
-                  onClick={() => state.setPolicy('overwrite')}
-                >
-                  Overwrite them
-                </button>
-              </div>
-            </div>
-          </Alert>
+                <SegmentedItem value="skip">Skip them</SegmentedItem>
+                <SegmentedItem value="overwrite">Overwrite them</SegmentedItem>
+              </Segmented>
+            }
+          >
+            {state.summary.existing.length === 1
+              ? '1 ID already has a profile: '
+              : `${state.summary.existing.length} IDs already have profiles: `}
+            {state.summary.existing.slice(0, EXISTING_SHOWN).map((id) => (
+              <Fragment key={id}>
+                <code className={inlineCodeClass}>{id}</code>{' '}
+              </Fragment>
+            ))}
+            {state.summary.existing.length > EXISTING_SHOWN &&
+              `and ${state.summary.existing.length - EXISTING_SHOWN} more`}
+          </Note>
         </div>
       )}
     </section>
@@ -189,32 +160,19 @@ export function ProfileIdentityCard({
 
 function BulkSummaryLine({ summary }: { summary: BulkSummary }) {
   if (summary.ids.length === 0) {
-    return (
-      <span className="mt-0.5 text-[0.8rem] text-muted-foreground">
-        Paste a column from a spreadsheet, a CSV line, or type one ID per line.
-      </span>
-    )
+    return <FieldHint>Paste a column from a spreadsheet, a CSV line, or type one ID per line.</FieldHint>
   }
-  const dot = <span aria-hidden="true" className="size-[3px] rounded-full bg-border" />
   return (
-    <span className="mt-0.5 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[0.8rem] text-muted-foreground">
-      <span className="font-semibold text-foreground">
+    <FieldHint className="flex flex-wrap items-baseline gap-x-space-3 gap-y-space-1">
+      <strong className="font-semibold text-ink">
         {summary.ids.length} {summary.ids.length === 1 ? 'ID' : 'IDs'}
-      </span>
+      </strong>
       {summary.duplicates > 0 && (
-        <>
-          {dot}
-          <span>
-            {summary.duplicates} {summary.duplicates === 1 ? 'duplicate' : 'duplicates'} ignored
-          </span>
-        </>
+        <span>
+          {summary.duplicates} {summary.duplicates === 1 ? 'duplicate' : 'duplicates'} ignored
+        </span>
       )}
-      {summary.existing.length > 0 && (
-        <>
-          {dot}
-          <span className="text-[var(--warning-text)]">{summary.existing.length} already exist</span>
-        </>
-      )}
-    </span>
+      {summary.existing.length > 0 && <span>{summary.existing.length} already exist</span>}
+    </FieldHint>
   )
 }

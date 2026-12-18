@@ -47,33 +47,16 @@ function chipForValue(html: string, value: string): string {
 }
 
 describe('ProfileForm', () => {
-  it('styles profile cards to use more page width and two identity columns', () => {
-    const profile = {
-      profileId: 'c1',
-      endpointScenarios: {},
-      createdAt: new Date(),
-      modifiedAt: new Date(),
-    }
-    const html = renderToStaticMarkup(
-      <ProfileForm catalog={catalog} profile={profile} passthroughAsDefault={false} />,
-    )
-    // The form imposes no width cap of its own: it fills the page shell's
-    // content box, so it lines up with the sticky header above and the Recent
-    // activity card below. A cap here made that card overhang it by 32px.
-    expect(html).toContain('<form id="profile-form" class="grid w-full min-w-0 gap-5"')
-    expect(html).not.toContain('max-w-[1200px]')
-    // identity card: two columns, collapsing to one below 700px
-    expect(html).toContain(
-      'class="grid grid-cols-2 items-start gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm max-[700px]:grid-cols-1"',
-    )
-    // each identity field reserves a label row, a hint row, and a control row
-    expect(html).toContain('class="grid min-w-0 grid-rows-[auto_minmax(1rem,auto)_auto] gap-1 max-[700px]:grid-rows-none"')
-    // the control for each field sits in row 3 of that grid
-    expect(html).toContain('<span class="row-start-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2">')
-    expect(html).toContain('row-start-3 max-[700px]:row-start-auto" name="displayName"')
+  it('labels the identity fields, marking only the display name optional', () => {
+    const html = renderToStaticMarkup(<ProfileForm catalog={catalog} passthroughAsDefault={false} />)
+    expect(html).toMatch(/<label[^>]*for="profileId">Profile ID<\/label>/)
+    expect(html).toContain('Business identifier, e.g. customer-123')
+    expect(html).toMatch(/<label[^>]*for="displayName">Display name<span[^>]*> \(optional\)<\/span><\/label>/)
+    expect(html).toContain('Shown in the profile list and in logs')
+    expect(profileIdInput(html)).toContain('aria-describedby="profileId-hint"')
   })
 
-  it('styles read-only profile IDs as disabled-looking copyable controls', () => {
+  it('shows a saved profile ID read-only with a copy button beside it', () => {
     const profile = {
       profileId: 'c1',
       endpointScenarios: {},
@@ -83,12 +66,8 @@ describe('ProfileForm', () => {
     const html = renderToStaticMarkup(
       <ProfileForm catalog={catalog} profile={profile} passthroughAsDefault={false} />,
     )
-    // the input + copy button sit side by side: input takes remaining space, button is auto-sized
-    expect(html).toContain('class="row-start-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2"')
-    // the read-only profile ID input looks receded/disabled
-    expect(html).toContain('cursor-default border-[color-mix(in_srgb,var(--border)_75%,var(--background))] bg-background text-muted-foreground')
-    expect(html).toContain('dark:bg-background" id="profileId" readOnly=""')
-    // the copy control is an icon-only button next to it
+    expect(profileIdInput(html)).toContain('readOnly=""')
+    expect(profileIdInput(html)).toContain('value="c1"')
     expect(html).toMatch(/<button[^>]*data-size="icon"[^>]*type="button" aria-label="Copy profile ID"/)
   })
 
@@ -100,11 +79,12 @@ describe('ProfileForm', () => {
     expect(html).not.toContain('Save profile')
   })
 
-  it('allows endpoint cards and paths to shrink on narrow screens', () => {
+  it("files each system's endpoint blocks under a divider naming its port and endpoint count", () => {
     const html = renderToStaticMarkup(
       <ProfileForm catalog={catalog} passthroughAsDefault={false} />,
     )
-    expect(html).toContain('<section class="grid min-w-0 gap-3">')
+    expect(html).toMatch(/data-slot="divider"[^>]*>.*Hello System.*:4001 · 1 endpoint</)
+    expect(html.indexOf('data-slot="divider"')).toBeLessThan(html.indexOf('data-slot="endpoint-block"'))
     expect(html).toMatch(/<section data-slot="endpoint-block" class="[^"]*min-w-0/)
     expect(html).toMatch(/<span class="min-w-0 [^"]*\[overflow-wrap:anywhere\]">\/hello\/world<\/span>/)
   })

@@ -9,6 +9,7 @@ import {
   type ScenarioRadio,
 } from '../../../lib/profiles/mock-all'
 import { Button } from '../../components/ui/button'
+import { Count } from '../../components/ui/tag'
 
 /**
  * Header button for PASSTHROUGH_AS_DEFAULT=true: switches every Single-mode
@@ -77,8 +78,6 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
     return (
       <Button
         type="button"
-        variant="default"
-        className="h-9 gap-2 px-3.5"
         title="Put these endpoints back on Passthrough"
         onClick={() =>
           run(() => {
@@ -87,7 +86,7 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
           })
         }
       >
-        <Undo2 className="size-4" aria-hidden="true" />
+        <Undo2 aria-hidden="true" />
         Undo — {undoSlugs.length} switched to mocks
       </Button>
     )
@@ -98,8 +97,6 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
   return (
     <Button
       type="button"
-      variant="default"
-      className="h-9 gap-2 px-3.5"
       title="Switch every endpoint on Passthrough to its default mock. Nothing is saved until you press Save profile."
       onClick={() =>
         run(() => {
@@ -108,11 +105,9 @@ export function MockAllPassthroughButton({ formId }: { formId: string }) {
         })
       }
     >
-      <CheckCheck className="size-4" aria-hidden="true" />
+      <CheckCheck aria-hidden="true" />
       Switch passthrough to mocks
-      <span className="rounded-card border border-edge bg-tab-tip px-[7px] text-[0.72rem] font-[650] text-tab-ink">
-        {count}
-      </span>
+      <Count>{count}</Count>
     </Button>
   )
 }

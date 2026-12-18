@@ -1,7 +1,10 @@
 'use client'
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { Check, X } from 'lucide-react'
+import { X } from 'lucide-react'
+import { Button } from '@/app/components/ui/button'
+import { Note } from '@/app/components/ui/note'
+import { inlineCodeClass } from './inline-code'
 import { PROFILE_FLASH_COOKIE, profileFlashMessage, type ProfileFlash } from '../../../lib/profiles/flash'
 
 const SHOWN_KEY = 'mock-profile-flash-shown'
@@ -54,20 +57,32 @@ export function ProfileFlashBanner() {
   const [dismissed, setDismissed] = useState(false)
   if (!flash || dismissed) return null
   return (
-    <div
+    <Note
+      kind={flash.kind === 'deleted' ? 'note' : 'saved'}
       role="status"
-      className="flex items-center gap-2.5 rounded-md border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-[var(--success-tint)] px-3 py-2.5 text-[0.9rem] leading-[1.45]"
+      action={
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Dismiss"
+          onClick={() => setDismissed(true)}
+        >
+          <X aria-hidden="true" />
+        </Button>
+      }
     >
-      <Check className="size-4 flex-none text-[var(--success)]" aria-hidden="true" />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{profileFlashMessage(flash)}</span>
-      <button
-        type="button"
-        aria-label="Dismiss"
-        onClick={() => setDismissed(true)}
-        className="ml-auto inline-flex border-0 bg-transparent p-0.5 text-muted-foreground hover:text-foreground"
-      >
-        <X className="size-3.5" aria-hidden="true" />
-      </button>
-    </div>
+      <FlashMessage flash={flash} />
+    </Note>
+  )
+}
+
+function FlashMessage({ flash }: { flash: ProfileFlash }) {
+  if (flash.kind === 'bulk') return <>{profileFlashMessage(flash)}</>
+  const verb = flash.kind === 'deleted' ? 'Deleted' : flash.created ? 'Created' : 'Saved'
+  return (
+    <>
+      {verb} <code className={inlineCodeClass}>{flash.profileId}</code>.
+    </>
   )
 }

@@ -40,10 +40,14 @@ describe('ProfileList', () => {
   it('renders no sentinel once every profile is loaded', () => {
     const html = render([row('c1')])
     expect(html).not.toContain('data-profiles-sentinel')
-    expect(html).not.toContain('All 1 profiles shown')
+    expect(html).toContain('1 profile shown.')
   })
 
-  it('marks a profile the save created as New and one it overwrote as Updated', () => {
+  it('says where the list ends', () => {
+    expect(render([row('a'), row('b')])).toContain('All 2 profiles shown.')
+  })
+
+  it('marks a profile the save created as new and one it overwrote as updated', () => {
     const html = render([row('made', 2000, 2000), row('edited', 2000, 100), row('untouched')], {
       kind: 'bulk',
       at: 2000,
@@ -52,29 +56,54 @@ describe('ProfileList', () => {
       skipped: [],
       skippedCount: 0,
     })
-    expect(html.match(/>New</g)).toHaveLength(1)
-    expect(html.match(/>Updated</g)).toHaveLength(1)
+    expect(html.match(/data-tone="ok"[^>]*>new</g)).toHaveLength(1)
+    expect(html.match(/data-tone="info"[^>]*>updated</g)).toHaveLength(1)
     const made = html.indexOf('href="/profiles/made"')
     const edited = html.indexOf('href="/profiles/edited"')
     const untouched = html.indexOf('href="/profiles/untouched"')
-    expect(html.indexOf('>New<')).toBeGreaterThan(made)
-    expect(html.indexOf('>New<')).toBeLessThan(edited)
-    expect(html.indexOf('>Updated<')).toBeGreaterThan(edited)
-    expect(html.indexOf('>Updated<')).toBeLessThan(untouched)
-    expect(html).toContain('animate-[save-marker-fade_6s_ease-in_forwards]')
+    expect(html.indexOf('>new<')).toBeGreaterThan(made)
+    expect(html.indexOf('>new<')).toBeLessThan(edited)
+    expect(html.indexOf('>updated<')).toBeGreaterThan(edited)
+    expect(html.indexOf('>updated<')).toBeLessThan(untouched)
   })
 
-  it('shows the flash message as a banner', () => {
+  it('confirms a save in a dismissible saved note', () => {
     const html = render([row('c1')], { kind: 'saved', at: 1000, profileId: 'c1', created: false })
-    expect(html).toContain('role="status"')
-    expect(html).toContain('Saved c1.')
-    expect(html).toContain('>Updated<')
+    expect(html).toMatch(/data-slot="note" data-kind="saved"[^>]*role="status"/)
+    expect(html).toMatch(/Saved <code[^>]*>c1<\/code>\./)
+    expect(html).toContain('aria-label="Dismiss"')
+    expect(html).toContain('>updated<')
   })
 
-  it('marks no rows after a delete', () => {
+  it('confirms a bulk save in words', () => {
+    const html = render([row('c1')], {
+      kind: 'bulk',
+      at: 1,
+      created: 2,
+      overwritten: 0,
+      skipped: [],
+      skippedCount: 0,
+    })
+    expect(html).toContain('Created 2 profiles.')
+  })
+
+  it('marks no rows after a delete, and confirms it in a plain note', () => {
     const html = render([row('c1')], { kind: 'deleted', at: 1000, profileId: 'gone' })
-    expect(html).toContain('Deleted gone.')
-    expect(html).not.toMatch(/>(New|Updated)</)
+    expect(html).toMatch(/data-kind="note"[^>]*role="status"/)
+    expect(html).toMatch(/Deleted <code[^>]*>gone<\/code>\./)
+    expect(html).not.toMatch(/>(new|updated)</)
+  })
+
+  it('tags a profile with stale selections, with the reason in its title', () => {
+    const html = render([{ ...row('old'), needsUpdate: true }])
+    expect(html).toMatch(
+      /data-tone="alert"[^>]*title="Needs updating: has stale scenario selections"><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg>stale</,
+    )
+  })
+
+  it('shows an em dash for an empty display name and expiry', () => {
+    const html = render([row('c1')])
+    expect(html.match(/data-empty="true"[^>]*>—</g)?.length).toBeGreaterThanOrEqual(3)
   })
 
   it('shows when a request last used each profile, with the exact time on hover', () => {
