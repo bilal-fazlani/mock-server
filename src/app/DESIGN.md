@@ -110,7 +110,7 @@ The tickets that build each primitive add its row.
 
 | Piece | File | Reference |
 |---|---|---|
-| AppBar: the mark, `mock-server/`, the version (commit in its title), the environment tab, the page links, the theme button | `components/AppBar.tsx`, `components/AppBarNav.tsx`, `components/Mark.tsx`, `components/ThemeToggle.tsx` | `AppBar` |
+| AppBar: the mark, `mock-server/`, the version (commit in its title), the environment tab, the page links, the docs link, the theme button | `components/AppBar.tsx`, `components/AppBarNav.tsx`, `components/Mark.tsx`, `components/DocsLink.tsx`, `components/ThemeToggle.tsx` | `AppBar` |
 | Page: the page width, the sticky head on the red rule, the meta line, the card, the dock | `components/Page.tsx` | `Page` |
 
 `(ui)/layout.tsx` draws the app bar on every route. `Page` holds the page width: `page` wide with a `space-6` gutter. `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
@@ -150,7 +150,7 @@ A new page returns one `Page` and nothing else at its top level:
 Below 720px the same markup restacks, as the `Phone…` previews and "Shape and layout" in the README draw it. Nothing is hidden behind a menu and nothing changes colour. Write the narrow layout with the `phone:` variant (`@media (max-width: 720px)`), never with Tailwind's `sm:`/`md:` breakpoints, so every screen switches at the same width.
 
 - **Controls.** `globals.css` sets `control` to 44px and `control-small` to 36px, so every `h-control` and `h-control-small` grows on its own. Anything tappable that is still shorter carries `tap-target`.
-- **App bar.** Brand, version, environment tab and theme button on the first line; the page links on a second line that scrolls sideways, the current one scrolled into view.
+- **App bar.** Brand, version, environment tab, docs (a book icon) and theme buttons on the first line; the page links on a second line that scrolls sideways, the current one scrolled into view.
 - **Page.** 8px of desk each side, 12px of padding, the head not sticky, the actions on their own line under the title. With `dock`, the actions are fixed to the bottom edge on `card` with an `edge` line, the primary button takes the width, and the page gets 61px of bottom padding so the dock covers nothing.
 - **Tables.** A table of more than three columns takes `stack`: the head row goes, a `line` cell takes a line of its own, a `label` cell gets its column name in front, an `end` cell sits at the far end of the first line, and an `empty` cell is left out. A table that cannot restack scrolls sideways inside the card; the page never does, so no table gets a fixed `min-w-[…px]`.
 - **Grids** become one column (`phone:grid-cols-1`). Search hides its `/` hint.

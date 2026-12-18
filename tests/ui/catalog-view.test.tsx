@@ -146,6 +146,7 @@ describe('CatalogView', () => {
       const html = render({ HELLO_SYSTEM_URL: 'http://upstream.test' })
       expect(html).not.toContain('HELLO_SYSTEM_URL')
       expect(html.indexOf('PAYMENTS_GATEWAY_URL')).toBeGreaterThan(html.indexOf('<section id="payments-gateway"'))
+      expect(html).toMatch(/<a [^>]*>How passthrough works<\/a>/)
     })
   })
 

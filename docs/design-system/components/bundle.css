@@ -1177,6 +1177,35 @@ label:has(input:focus-visible) {
   margin-left: auto;
 }
 
+.ms-appbar__book {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .ms-appbar__end {
+    gap: 0;
+  }
+
+  .ms-appbar__docs {
+    width: var(--control-small);
+    padding: 0;
+  }
+
+  .ms-appbar__docs > :not(.ms-appbar__book) {
+    display: none;
+  }
+
+  .ms-appbar__book {
+    display: block;
+  }
+}
+
+@media (max-width: 380px) {
+  .ms-appbar__version {
+    display: none;
+  }
+}
+
 /* ── page: one index card per page ────────────────────────────────── */
 .ms-page {
   display: flex;

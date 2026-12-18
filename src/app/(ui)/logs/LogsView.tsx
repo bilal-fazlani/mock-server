@@ -16,6 +16,7 @@ import {
 import type { LogSummaryView } from './types'
 import { Page } from '../../components/Page'
 import { Button, ButtonDot } from '../../components/ui/button'
+import { DocsLink } from '../../components/DocsLink'
 import { EmptyState } from '../../components/ui/empty-state'
 import { menuItemClass, menuListClass } from '../../components/ui/menu-list'
 import { InlineAlert } from '../../components/ui/note'
@@ -284,7 +285,10 @@ export function LogsView({
           applied ? (
             <EmptyState title="No log entries match this search." />
           ) : (
-            <EmptyState title="No log entries yet">Send a request to the mock server and it shows up here.</EmptyState>
+            <EmptyState title="No log entries yet">
+              Send a request to the mock server and it shows up here.{' '}
+              <DocsLink topic="firstRequest">Send your first request</DocsLink>
+            </EmptyState>
           )
         ) : (
           <div

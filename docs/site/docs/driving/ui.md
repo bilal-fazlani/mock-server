@@ -25,6 +25,10 @@ The header reads `mock-server/` and the server's version. When
 `staging`, `ci`, `dev-alex` — so a browser tab pointed at a shared instance is
 never mistaken for your local one. Leave it unset and no tab appears. See [Configuration](../reference/configuration.md).
 
+**Docs**, at the right end of the header, opens this guide in a new tab; on a
+phone it is a book icon. The guide describes the latest release, so compare it
+with the version in the header when something here is missing from your server.
+
 ## Profiles (`/`)
 
 The home page lists every stored [profile](../building/profiles.md), with

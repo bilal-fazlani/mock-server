@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mark } from "@/app/components/Mark";
 import { AppBarNav } from "@/app/components/AppBarNav";
+import { DocsButton } from "@/app/components/DocsLink";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
 import { Tab } from "@/app/components/ui/tab";
 
@@ -20,7 +21,7 @@ export function AppBar({
         <span className="font-mono text-wordmark whitespace-nowrap text-ink">mock-server/</span>
       </Link>
       <span
-        className="-ml-[calc(var(--space-6)-var(--space-2))] self-center font-mono text-label leading-none text-ink-muted phone:-ml-[calc(var(--space-3)-var(--space-2))]"
+        className="-ml-[calc(var(--space-6)-var(--space-2))] self-center font-mono text-label leading-none text-ink-muted phone:-ml-[calc(var(--space-3)-var(--space-2))] max-[380px]:hidden"
         title={`git ${commit}`}
       >
         v{version}
@@ -34,7 +35,8 @@ export function AppBar({
         </Tab>
       )}
       <AppBarNav />
-      <div className="ml-auto flex items-center gap-space-2">
+      <div className="ml-auto flex items-center gap-space-2 phone:gap-0">
+        <DocsButton />
         <ThemeToggle />
       </div>
     </header>

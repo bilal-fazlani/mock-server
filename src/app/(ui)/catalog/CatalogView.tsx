@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Lock } from 'lucide-react'
 import type { Catalog, SystemDef } from '../../../lib/catalog/types'
+import { DocsLink } from '../../components/DocsLink'
 import { MethodBadge } from '../../components/MethodBadge'
 import { Page } from '../../components/Page'
 import { SchemaBadge } from '../../components/SchemaBadge'
@@ -94,7 +95,8 @@ function SystemEndpoints({
       {!baseUrl && (
         <Note kind="warning" className="my-space-3">
           Set <code className="font-mono font-semibold">{system.baseUrlEnv}</code> to forward
-          passthrough and unmatched requests. Until then they fail.
+          passthrough and unmatched requests. Until then they fail.{' '}
+          <DocsLink topic="passthrough">How passthrough works</DocsLink>
         </Note>
       )}
       {system.endpoints.length === 0 ? (
