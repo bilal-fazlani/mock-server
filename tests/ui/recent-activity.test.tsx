@@ -61,6 +61,14 @@ describe('RecentActivity', () => {
     expect(html).toContain('Times in UTC')
   })
 
+  it('heads the section with an h2 that names it, not a card of its own', () => {
+    const html = renderToStaticMarkup(
+      <RecentActivity profileId="customer 123" initialEntries={[summary()]} />,
+    )
+    expect(html).toMatch(/^<section aria-labelledby="recent-activity-heading"><h2 id="recent-activity-heading"[^>]*>Recent activity</)
+    expect(html).toMatch(/<h2[^>]*>.*<a[^>]*>View all logs<\/a><\/h2>/)
+  })
+
   it('shows the empty state when the profile has no logged requests', () => {
     const html = renderToStaticMarkup(
       <RecentActivity profileId="customer-123" initialEntries={[]} />,

@@ -32,6 +32,14 @@ function triggerTagForName(html: string, label: string): string {
   return html.slice(start, html.indexOf('>', start) + 1)
 }
 
+// The trigger of the step whose struck-through slug is `gone`.
+function staleStepTrigger(html: string): string {
+  const slugIndex = html.indexOf('>gone</s>')
+  if (slugIndex === -1) throw new Error('stale step not found')
+  const start = html.lastIndexOf('<button', slugIndex)
+  return html.slice(start, html.indexOf('>', start) + 1)
+}
+
 function triggerClassForName(html: string, label: string): string {
   const match = triggerTagForName(html, label).match(/class="([^"]*)"/)
   if (!match) throw new Error(`trigger class for ${label} not found`)
@@ -215,7 +223,7 @@ describe('ScenarioConfig', () => {
     expect(html).not.toContain('calls served')
   })
 
-  it('shows a dangling single selection as a disabled, checked, labeled option', () => {
+  it('shows a dangling single selection as a disabled, checked, struck-through chip under a line naming it', () => {
     const html = renderToStaticMarkup(
       <ScenarioConfig
         system="hello-system"
@@ -226,11 +234,13 @@ describe('ScenarioConfig', () => {
         fallback="default"
       />,
     )
-    expect(html).toContain('ghost — unavailable')
+    expect(html).toMatch(/<s class="[^"]*">ghost<\/s>/)
+    expect(html).not.toContain('unavailable')
     expect(html).toMatch(/<input type="radio" disabled=""[^>]*checked="" value="ghost"/)
+    expect(html).toMatch(/The saved pick <code[^>]*>ghost<\/code> is no longer in the catalog\. Pick a scenario and save\./)
   })
 
-  it('shows a dangling sequence step with its unavailable label', () => {
+  it('shows a dangling sequence step as the dashed, struck-through chip', () => {
     const html = renderToStaticMarkup(
       <ScenarioConfig
         system="hello-system"
@@ -241,7 +251,9 @@ describe('ScenarioConfig', () => {
         fallback="default"
       />,
     )
-    expect(html).toContain('gone — unavailable')
+    expect(staleStepTrigger(html)).toContain('data-stale="true"')
+    expect(staleStepTrigger(html)).toMatch(/class="[^"]*border-dashed/)
+    expect(html).not.toContain('role="option"')
   })
 
   it('renders each sequence step trigger as a hover-card trigger', () => {
@@ -290,8 +302,8 @@ describe('ScenarioConfig', () => {
     expect(triggerTagForName(html, 'Success')).toContain('data-state="closed"')
     // …but a dangling pin has no catalog entry — its view route 404s, so the
     // trigger must stay bare rather than offer a permanently-failing modal.
-    expect(triggerTagForName(html, 'gone — unavailable')).not.toContain('data-state')
-    expect(triggerTagForName(html, 'gone — unavailable')).not.toContain('hover-card-trigger')
+    expect(staleStepTrigger(html)).not.toContain('data-state')
+    expect(staleStepTrigger(html)).not.toContain('hover-card-trigger')
   })
 })
 

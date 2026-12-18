@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Check, ChevronsUpDown, GripVertical, Plus, Repeat, X } from 'lucide-react'
 import type { ScenarioSelection } from '../../../lib/profiles/store'
 import {
@@ -18,12 +18,16 @@ import {
   PassthroughUnsetIcon,
   ScenarioPicker,
   ScenarioSlot,
+  staleChipClass,
+  StaleSlug,
 } from '../../components/ScenarioPicker'
 import { passthroughLast, scenarioTone, unsetPassthroughSettings } from '../../components/scenario-kind'
 import { Button } from '../../components/ui/button'
 import { menuListClass } from '../../components/ui/menu-list'
+import { InlineAlert } from '../../components/ui/note'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs'
 import { Tag } from '../../components/ui/tag'
+import { inlineCodeClass } from './inline-code'
 
 type Mode = 'single' | 'sequence'
 
@@ -103,7 +107,8 @@ export function ScenarioConfig({
           <TabsTrigger value="single">Single</TabsTrigger>
           <TabsTrigger value="sequence">Sequence</TabsTrigger>
         </TabsList>
-        <TabsContent value="single" className="pt-space-3">
+        {unavailable.length > 0 && <StaleLine slugs={unavailable} />}
+        <TabsContent value="single" className={unavailable.length > 0 ? 'pt-space-2' : 'pt-space-3'}>
           <ScenarioPicker
             system={system}
             endpointSlug={endpointSlug}
@@ -114,7 +119,7 @@ export function ScenarioConfig({
             onPick={setSingleValue}
           />
         </TabsContent>
-        <TabsContent value="sequence" className="pt-space-3">
+        <TabsContent value="sequence" className={unavailable.length > 0 ? 'pt-space-2' : 'pt-space-3'}>
           <ol
             className="m-0 grid list-none gap-space-2 p-0"
             // Accept the drop anywhere in the sequence area (including the gaps
@@ -269,6 +274,22 @@ export function ScenarioConfig({
   )
 }
 
+/** The line above the picker naming the saved picks the catalog no longer has. */
+function StaleLine({ slugs }: { slugs: string[] }) {
+  return (
+    <InlineAlert className="pt-space-3">
+      {slugs.length === 1 ? 'The saved pick ' : 'The saved picks '}
+      {slugs.map((slug, index) => (
+        <Fragment key={slug}>
+          {index > 0 && (index === slugs.length - 1 ? ' and ' : ', ')}
+          <code className={inlineCodeClass}>{slug}</code>
+        </Fragment>
+      ))}
+      {slugs.length === 1 ? ' is' : ' are'} no longer in the catalog. Pick a scenario and save.
+    </InlineAlert>
+  )
+}
+
 /**
  * One row of the step dropdown. Nothing in the popup is interactive beyond
  * picking the option, so the summary is an always-visible second line rather
@@ -368,12 +389,19 @@ function ScenarioSelect({
 
   const option = scenarios[value]
   const tone = scenarioTone(value, option)
+  const stale = unavailable?.includes(value) ?? false
   const trigger = (
     <button
       ref={triggerRef}
       type="button"
-      data-tone={tone}
-      className={cn(choiceBase, choicePicked[tone], 'w-full min-w-[240px] font-semibold text-tab-ink hover:text-tab-ink')}
+      data-tone={stale ? undefined : tone}
+      data-stale={stale || undefined}
+      title={stale ? 'No longer in the catalog' : undefined}
+      className={cn(
+        choiceBase,
+        'w-full min-w-[240px]',
+        stale ? cn(staleChipClass, 'cursor-pointer') : cn(choicePicked[tone], 'font-semibold text-tab-ink hover:text-tab-ink'),
+      )}
       aria-haspopup="listbox"
       aria-expanded={open}
       aria-label={ariaLabel}
@@ -385,9 +413,13 @@ function ScenarioSelect({
         }
       }}
     >
-      <ScenarioSlot kind={option?.kind ?? 'fixture'} picked />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{option?.displayName ?? value}</span>
-      <PassthroughUnsetIcon unset={option ? unsetPassthroughSettings(option) : []} />
+      <ScenarioSlot kind={stale ? 'fixture' : (option?.kind ?? 'fixture')} picked />
+      {stale ? (
+        <StaleSlug slug={value} />
+      ) : (
+        <span className="min-w-0 [overflow-wrap:anywhere]">{option?.displayName ?? value}</span>
+      )}
+      <PassthroughUnsetIcon unset={option && !stale ? unsetPassthroughSettings(option) : []} />
       <ChevronsUpDown className="ml-auto size-icon-small flex-none" aria-hidden="true" />
     </button>
   )
@@ -398,7 +430,7 @@ function ScenarioSelect({
         view route 404s — wrapping it would offer a "View full response" that can
         only fail. Leave it bare, exactly as single mode leaves dangling chips.
       */}
-      {unavailable?.includes(value) ? (
+      {stale ? (
         trigger
       ) : (
         <ScenarioDisclosure
@@ -432,7 +464,9 @@ function ScenarioSelect({
             }
           }}
         >
-          {passthroughLast(scenarios).map(([key, option]) => {
+          {passthroughLast(scenarios)
+            .filter(([key]) => !unavailable?.includes(key))
+            .map(([key, option]) => {
             const selected = key === value
             return (
               <ScenarioOptionRow

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Button } from '../../components/ui/button'
 import { Table } from '../../components/ui/table'
+import { Count } from '../../components/ui/tag'
 import type { LogLabels } from '../logs/labels'
 import { LogDayDivider, LogRow, LogTableHeader } from '../logs/LogRow'
 import { logsHref, withLogSearchFilter } from '../logs/search'
@@ -54,23 +55,21 @@ export function RecentActivity({
   }, [profileId])
 
   return (
-    <section
-      className="grid gap-2.5 rounded-lg border border-edge bg-card px-5 py-[18px]"
-      aria-label="Recent activity"
-    >
-      <div className="flex items-center justify-between gap-2.5">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <h2 className="m-0 text-[0.95rem]">Recent activity</h2>
-          <span className="text-[0.72rem] text-ink-muted" data-logs-timezone>
-            Times in {zone.label}
-          </span>
-        </div>
-        <Button asChild variant="default" size="sm">
+    <section aria-labelledby="recent-activity-heading">
+      <h2
+        id="recent-activity-heading"
+        className="mt-space-6 mb-space-3 flex flex-wrap items-baseline gap-space-2 font-mono text-section"
+      >
+        Recent activity
+        <Count className="text-[13px]" data-logs-timezone>
+          Times in {zone.label}
+        </Count>
+        <Button asChild size="sm" className="ml-auto tracking-normal">
           <Link href={logsHref(withLogSearchFilter('', 'profile', profileId))}>View all logs</Link>
         </Button>
-      </div>
+      </h2>
       {entries.length === 0 ? (
-        <p className="text-[0.85rem] text-ink-muted">
+        <p className="m-0 text-small text-ink-muted">
           No requests logged for this profile yet — activity from the last 24 hours shows up here
           live.
         </p>

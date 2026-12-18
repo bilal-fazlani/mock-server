@@ -43,21 +43,19 @@ export default async function ProfileDetailPage({
       formId={profileFormId}
       passthroughAsDefault={runtime.passthroughAsDefault}
     >
-      <div className="grid gap-4">
-        <ProfileForm
-          catalog={runtime.catalog}
-          profile={profile}
-          passthroughAsDefault={runtime.passthroughAsDefault}
-          scenarioProgress={progressByEndpoint(profile, progress)}
-          formId={profileFormId}
-          env={process.env}
-        />
-        <RecentActivity
-          profileId={profile.profileId}
-          initialEntries={recentLogs.map(toLogSummaryView)}
-          labels={logLabels(runtime.catalog)}
-        />
-      </div>
+      <ProfileForm
+        catalog={runtime.catalog}
+        profile={profile}
+        passthroughAsDefault={runtime.passthroughAsDefault}
+        scenarioProgress={progressByEndpoint(profile, progress)}
+        formId={profileFormId}
+        env={process.env}
+      />
+      <RecentActivity
+        profileId={profile.profileId}
+        initialEntries={recentLogs.map(toLogSummaryView)}
+        labels={logLabels(runtime.catalog)}
+      />
     </ProfilePage>
   )
 }

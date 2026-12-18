@@ -60,6 +60,50 @@ export function PassthroughUnsetIcon({ unset }: { unset: string[] }) {
   )
 }
 
+export const staleChipClass = 'cursor-default border-dashed bg-card text-ink hover:text-ink'
+
+/** A slug the catalog no longer declares, drawn struck through in mono. */
+export function StaleSlug({ slug }: { slug: string }) {
+  return <s className="min-w-0 font-mono text-[13px] leading-5 [overflow-wrap:anywhere]">{slug}</s>
+}
+
+/**
+ * A saved pick the catalog no longer has: first in the group, never choosable.
+ * Its disabled radio stays checked, so the hole stays filled, until another
+ * scenario is picked; then it fades to `ink-muted` and stays until the save.
+ */
+function StaleChip({
+  name,
+  slug,
+  checked,
+  released,
+}: {
+  name: string
+  slug: string
+  checked: boolean
+  released: boolean
+}) {
+  return (
+    <label
+      data-stale
+      data-released={released || undefined}
+      title="No longer in the catalog"
+      className={cn(choiceBase, staleChipClass, released && 'text-ink-muted hover:text-ink-muted')}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={slug}
+        defaultChecked={checked}
+        disabled
+        className="pointer-events-none absolute opacity-0"
+      />
+      <ScenarioSlot kind="fixture" />
+      <StaleSlug slug={slug} />
+    </label>
+  )
+}
+
 export function ScenarioPicker({
   system,
   endpointSlug,
@@ -97,48 +141,52 @@ export function ScenarioPicker({
           onPick?.(target.value)
         }}
       >
-        {passthroughLast(scenarios).map(([key, option]) => {
-          const tone = scenarioTone(key, option)
-          const disabled = isUnavailable(key)
-          const chip = (
-            <label
+        {unavailable
+          ?.filter((key) => key in scenarios)
+          .map((key) => (
+            <StaleChip
               key={key}
-              data-tone={tone}
-              data-unavailable={disabled || undefined}
-              className={cn(
-                choiceBase,
-                'has-[:checked]:font-semibold has-[:checked]:text-tab-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link has-[:focus-visible]:outline-solid',
-                choiceCheckedTone[tone],
-                disabled && 'cursor-not-allowed border-dashed line-through hover:text-ink-muted',
-              )}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={key}
-                defaultChecked={key === selected}
-                disabled={disabled}
-                className="pointer-events-none absolute opacity-0"
-              />
-              <ScenarioSlot kind={option.kind} />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{option.displayName}</span>
-              <PassthroughUnsetIcon unset={unsetPassthroughSettings(option)} />
-            </label>
-          )
-          if (disabled) return chip
-          return (
-            <ScenarioDisclosure
-              key={key}
-              system={system}
-              endpointSlug={endpointSlug}
-              endpointDisplayName={endpointDisplayName}
+              name={name}
               slug={key}
-              option={option}
-            >
-              {chip}
-            </ScenarioDisclosure>
-          )
-        })}
+              checked={key === selected}
+              released={key !== picked}
+            />
+          ))}
+        {passthroughLast(scenarios)
+          .filter(([key]) => !isUnavailable(key))
+          .map(([key, option]) => {
+            const tone = scenarioTone(key, option)
+            return (
+              <ScenarioDisclosure
+                key={key}
+                system={system}
+                endpointSlug={endpointSlug}
+                endpointDisplayName={endpointDisplayName}
+                slug={key}
+                option={option}
+              >
+                <label
+                  data-tone={tone}
+                  className={cn(
+                    choiceBase,
+                    'has-[:checked]:font-semibold has-[:checked]:text-tab-ink has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link has-[:focus-visible]:outline-solid',
+                    choiceCheckedTone[tone],
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name={name}
+                    value={key}
+                    defaultChecked={key === selected}
+                    className="pointer-events-none absolute opacity-0"
+                  />
+                  <ScenarioSlot kind={option.kind} />
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{option.displayName}</span>
+                  <PassthroughUnsetIcon unset={unsetPassthroughSettings(option)} />
+                </label>
+              </ScenarioDisclosure>
+            )
+          })}
       </div>
       {live && <Stamp>live</Stamp>}
     </div>

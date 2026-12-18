@@ -2,12 +2,12 @@ import type { Catalog } from '../../../lib/catalog/types'
 import { renderableStaleEndpoints, staleScenarios } from '../../../lib/profiles/stale'
 import type { MockProfile } from '../../../lib/profiles/store'
 import { implicitScenario, isProfiledEndpoint, scenariosWithPassthrough } from '../../../lib/scenarios'
-import { Alert } from '../../components/Alert'
 import { EndpointBlock } from '../../components/EndpointBlock'
 import { Divider } from '../../components/ui/divider'
 import { resetDynamicHistoryAction, resetScenarioProgressAction, saveProfile } from './actions'
 import { ProfileIdentityCard } from './ProfileIdentityCard'
 import { ScenarioConfig } from './ScenarioConfig'
+import { endpointBlockId } from './stale-ids'
 import { StaleSelectionGuard } from './StaleSelectionGuard'
 
 export function ProfileForm({
@@ -37,10 +37,21 @@ export function ProfileForm({
     Object.fromEntries(Object.entries(stale).map(([name, joined]) => [name, joined.split(', ')])),
     catalog,
   )
+  const endpointNames = Object.fromEntries(
+    catalog.systems.flatMap((s) => s.endpoints.map((e) => [e.slug, e.displayName] as const)),
+  )
   const gapFallback = implicitScenario(passthroughAsDefault)
   return (
     <>
       <form id={formId} action={saveProfile} className="w-full min-w-0">
+        {profile && Object.keys(staleByEndpoint).length > 0 && (
+          <StaleSelectionGuard
+            formId={formId}
+            saveButtonId="profile-save-button"
+            staleByEndpoint={staleByEndpoint}
+            endpointNames={endpointNames}
+          />
+        )}
         <ProfileIdentityCard
           profileId={profile?.profileId}
           initialProfileId={initialProfileId}
@@ -64,17 +75,14 @@ export function ProfileForm({
               return (
                 <EndpointBlock
                   key={endpoint.slug}
+                  id={endpointBlockId(endpoint.slug)}
                   method={endpoint.method}
                   path={endpoint.path}
                   name={endpoint.displayName}
                   schema={Boolean(endpoint.schema)}
+                  stale={isStale}
+                  className={profile ? 'last:border-b last:pb-space-4' : undefined}
                 >
-                  {isStale && (
-                    <Alert>
-                      Stale selection &ldquo;{stale[endpoint.slug]}&rdquo; no longer valid — pick a
-                      new scenario and save.
-                    </Alert>
-                  )}
                   <ScenarioConfig
                     system={system.slug}
                     endpointSlug={endpoint.slug}
@@ -96,13 +104,6 @@ export function ProfileForm({
           </section>
           )
         })}
-        {profile && Object.keys(staleByEndpoint).length > 0 && (
-          <StaleSelectionGuard
-            formId={formId}
-            saveButtonId="profile-save-button"
-            staleByEndpoint={staleByEndpoint}
-          />
-        )}
       </form>
     </>
   )

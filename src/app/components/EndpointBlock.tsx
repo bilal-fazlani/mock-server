@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { MethodBadge } from './MethodBadge'
 import { SchemaBadge } from './SchemaBadge'
 import { Stamp } from './ui/stamp'
+import { Tag } from './ui/tag'
 
 export const quietLinkClass =
   'inline-flex items-center gap-space-1 font-mono text-[12px] leading-none font-medium text-ink-muted no-underline hover:text-ink hover:underline hover:decoration-1'
@@ -18,9 +19,14 @@ export function EndpointBlock({
   name,
   global = false,
   schema = false,
+  stale = false,
+  id,
   className,
   children,
 }: {
+  id?: string
+  /** A saved pick the catalog no longer has. */
+  stale?: boolean
   method: string
   path: string
   name: string
@@ -31,9 +37,10 @@ export function EndpointBlock({
 }) {
   return (
     <section
+      id={id}
       data-slot="endpoint-block"
       className={cn(
-        'grid min-w-0 gap-space-3 border-b border-solid border-rule py-space-4 last:border-b-0 last:pb-0',
+        'grid min-w-0 scroll-mt-[96px] gap-space-3 border-b border-solid border-rule py-space-4 last:border-b-0 last:pb-0',
         className,
       )}
     >
@@ -47,6 +54,11 @@ export function EndpointBlock({
         </span>
         {global && <Stamp color="blue">global</Stamp>}
         {schema && <SchemaBadge />}
+        {stale && (
+          <Tag tone="alert" problem>
+            stale
+          </Tag>
+        )}
       </h3>
       {children}
     </section>

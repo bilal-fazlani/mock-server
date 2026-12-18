@@ -1,26 +1,30 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { unresolvedStaleEndpoints } from '../../../lib/profiles/stale'
-import { Alert } from '../../components/Alert'
+import { Button } from '../../components/ui/button'
+import { Note } from '../../components/ui/note'
+import { endpointBlockId, staleNoteId } from './stale-ids'
 
 /**
- * Client-side guard that blocks the profile Save button while any stale
- * (dangling) scenario pin is still selected. It never mutates the selection —
- * it only disables Save and shows a banner until the user picks a valid
- * scenario for every stale endpoint. The server-side `assertDeclared`
+ * Holds the profile's Save button while any stale (dangling) scenario pin is
+ * still selected, and says why in a warning Note under the page head. It never
+ * mutates the selection. The server-side `assertDeclared`
  * (parseEndpointScenarios) remains the no-JS backstop.
  */
 export function StaleSelectionGuard({
   formId,
   saveButtonId,
   staleByEndpoint,
+  endpointNames,
 }: {
   formId: string
   saveButtonId: string
   staleByEndpoint: Record<string, string[]>
+  /** Display name per endpoint slug, for the Note. */
+  endpointNames: Record<string, string>
 }) {
-  const [blocked, setBlocked] = useState(true)
+  const [unresolved, setUnresolved] = useState<string[]>(() => Object.keys(staleByEndpoint))
 
   useEffect(() => {
     const form = document.getElementById(formId)
@@ -50,10 +54,11 @@ export function StaleSelectionGuard({
       for (const endpointSlug of Object.keys(staleByEndpoint)) {
         currentSelections[endpointSlug] = readCurrent(endpointSlug)
       }
-      const unresolved = unresolvedStaleEndpoints(staleByEndpoint, currentSelections)
-      const isBlocked = unresolved.length > 0
-      saveButton.disabled = isBlocked
-      setBlocked(isBlocked)
+      const next = unresolvedStaleEndpoints(staleByEndpoint, currentSelections)
+      saveButton.disabled = next.length > 0
+      if (next.length > 0) saveButton.setAttribute('aria-describedby', staleNoteId)
+      else saveButton.removeAttribute('aria-describedby')
+      setUnresolved((current) => (current.join('\n') === next.join('\n') ? current : next))
     }
 
     // React updates controlled hidden fields (sequence mode) after its render,
@@ -75,11 +80,44 @@ export function StaleSelectionGuard({
       form.removeEventListener('input', schedule)
       form.removeEventListener('click', schedule)
       saveButton.disabled = false
+      saveButton.removeAttribute('aria-describedby')
     }
   }, [formId, saveButtonId, staleByEndpoint])
 
-  if (!blocked) return null
+  if (unresolved.length === 0) return null
+  const one = unresolved.length === 1
   return (
-    <Alert>Resolve the stale selection(s) highlighted above before saving.</Alert>
+    <Note
+      kind="warning"
+      role="alert"
+      id={staleNoteId}
+      className="mb-space-4"
+      action={
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            const block = document.getElementById(endpointBlockId(unresolved[0]))
+            if (!block) return
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            block.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+            block.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true })
+          }}
+        >
+          {one ? 'Show it' : 'Show the first'}
+        </Button>
+      }
+    >
+      {unresolved.length} stale {one ? 'selection' : 'selections'}.{' '}
+      {unresolved.map((slug, index) => (
+        <Fragment key={slug}>
+          {index > 0 && (index === unresolved.length - 1 ? ' and ' : ', ')}
+          <strong className="font-semibold">{endpointNames[slug] ?? slug}</strong>
+        </Fragment>
+      ))}{' '}
+      {one
+        ? 'is set to a scenario the catalog no longer has. Pick a new one to save this profile.'
+        : 'are set to scenarios the catalog no longer has. Pick new ones to save this profile.'}
+    </Note>
   )
 }

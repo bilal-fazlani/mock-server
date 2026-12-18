@@ -85,7 +85,7 @@ describe('ProfileForm', () => {
     )
     expect(html).toMatch(/data-slot="divider"[^>]*>.*Hello System.*:4001 · 1 endpoint</)
     expect(html.indexOf('data-slot="divider"')).toBeLessThan(html.indexOf('data-slot="endpoint-block"'))
-    expect(html).toMatch(/<section data-slot="endpoint-block" class="[^"]*min-w-0/)
+    expect(html).toMatch(/<section id="endpoint-hello_world" data-slot="endpoint-block" class="[^"]*min-w-0/)
     expect(html).toMatch(/<span class="min-w-0 [^"]*\[overflow-wrap:anywhere\]">\/hello\/world<\/span>/)
   })
 
@@ -307,5 +307,84 @@ describe('ProfileForm', () => {
     expect(chipForValue(html, 'hold')).not.toContain('aria-label="Resolved by code at request time"')
     expect(chipForValue(html, 'hold')).toContain('data-slot="choice-hole"')
     expect(html).toContain('Reset resolver history')
+  })
+
+  describe('a stale selection', () => {
+    const staleProfile = (endpointScenarios: Record<string, string | string[]>) => ({
+      profileId: 'c1',
+      endpointScenarios,
+      createdAt: new Date(),
+      modifiedAt: new Date(),
+    })
+
+    it('puts a warning Note first that counts and names the endpoint and offers to show it', () => {
+      const html = renderToStaticMarkup(
+        <ProfileForm catalog={catalog} profile={staleProfile({ hello_world: 'premium-tier' })} passthroughAsDefault={false} />,
+      )
+      const note = html.indexOf('data-slot="note"')
+      expect(note).toBeGreaterThan(-1)
+      expect(note).toBeLessThan(html.indexOf('name="profileId"'))
+      expect(html).toMatch(/<div[^>]*data-kind="warning"[^>]*role="alert"[^>]*id="stale-selection-note"/)
+      expect(html).toContain(
+        '1 stale selection. <strong class="font-semibold">Hello World</strong> is set to a scenario the catalog no longer has. Pick a new one to save this profile.',
+      )
+      expect(html).toMatch(/<button[^>]*>Show it<\/button>/)
+    })
+
+    it('marks the endpoint with the stale tag and a line naming the gone pick', () => {
+      const html = renderToStaticMarkup(
+        <ProfileForm catalog={catalog} profile={staleProfile({ hello_world: 'premium-tier' })} passthroughAsDefault={false} />,
+      )
+      const title = html.slice(html.indexOf('<h3'), html.indexOf('</h3>'))
+      expect(title).toMatch(/data-tone="alert"[^>]*>.*stale<\/span>/)
+      expect(html).toMatch(/data-slot="inline-alert"[^>]*>.*The saved pick <code[^>]*>premium-tier<\/code> is no longer in the catalog\. Pick a scenario and save\./)
+      expect(html).toMatch(/<input type="radio" disabled=""[^>]*checked="" value="premium-tier"/)
+    })
+
+    it('draws a stale sequence step as the dashed, struck-through chip', () => {
+      const html = renderToStaticMarkup(
+        <ProfileForm
+          catalog={catalog}
+          profile={staleProfile({ hello_world: ['default', 'premium-tier'] })}
+          passthroughAsDefault={false}
+        />,
+      )
+      expect(html).toMatch(/<button[^>]*data-stale="true"[^>]*title="No longer in the catalog"[^>]*class="[^"]*border-dashed[^"]*"[^>]*aria-label="Scenario for step 2"/)
+      expect(html).toMatch(/<s class="[^"]*font-mono[^"]*">premium-tier<\/s>/)
+    })
+
+    it('names every stale endpoint when there are several', () => {
+      const twoEndpoints: Catalog = {
+        systems: [
+          {
+            ...catalog.systems[0],
+            endpoints: [
+              catalog.systems[0].endpoints[0],
+              { ...catalog.systems[0].endpoints[0], slug: 'status', displayName: 'Customer Status', path: '/status' },
+            ],
+          },
+        ],
+      }
+      const html = renderToStaticMarkup(
+        <ProfileForm
+          catalog={twoEndpoints}
+          profile={staleProfile({ hello_world: 'gone', status: 'also-gone' })}
+          passthroughAsDefault={false}
+        />,
+      )
+      expect(html).toContain(
+        '2 stale selections. <strong class="font-semibold">Hello World</strong> and <strong class="font-semibold">Customer Status</strong> are set to scenarios the catalog no longer has.',
+      )
+      expect(html).toMatch(/<button[^>]*>Show the first<\/button>/)
+    })
+
+    it('shows no Note, tag or line on a profile without stale picks', () => {
+      const html = renderToStaticMarkup(
+        <ProfileForm catalog={catalog} profile={staleProfile({ hello_world: 'failure' })} passthroughAsDefault={false} />,
+      )
+      expect(html).not.toContain('stale-selection-note')
+      expect(html).not.toContain('data-slot="inline-alert"')
+      expect(html).not.toContain('data-stale')
+    })
   })
 })

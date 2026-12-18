@@ -201,10 +201,10 @@ describe('ScenarioPicker', () => {
     // trigger — no hover card, no modal, however it is styled.
     expect(labelTagForValue(html, 'ghost')).not.toContain('data-state')
     expect(labelTagForValue(html, 'ghost')).not.toContain('hover-card-trigger')
-    expect(labelTagForValue(html, 'ghost')).toContain('data-unavailable="true"')
+    expect(labelTagForValue(html, 'ghost')).toContain('data-stale="true"')
   })
 
-  it('renders an unavailable scenario as a disabled radio that still shows as selected', () => {
+  it('renders a stale pick first, dashed and struck through, as a disabled radio that still shows as selected', () => {
     const html = renderToStaticMarkup(
       <ScenarioPicker
         system="hello-system"
@@ -215,11 +215,14 @@ describe('ScenarioPicker', () => {
         unavailable={['dynamic']}
       />,
     )
-    // Marked as unavailable: struck through, and it cannot be picked.
-    expect(labelTagForValue(html, 'dynamic')).toContain('data-unavailable="true"')
-    expect(labelClassForValue(html, 'dynamic')).toContain('line-through')
-    expect(labelClassForValue(html, 'dynamic')).toContain('cursor-not-allowed')
+    expect(labelTagForValue(html, 'dynamic')).toContain('data-stale="true"')
+    expect(labelTagForValue(html, 'dynamic')).toContain('title="No longer in the catalog"')
+    expect(labelTagForValue(html, 'dynamic')).not.toContain('data-released')
+    expect(labelClassForValue(html, 'dynamic')).toContain('border-dashed')
+    expect(chipForValue(html, 'dynamic')).toMatch(/<s class="[^"]*font-mono[^"]*">dynamic<\/s>/)
+    expect(chipForValue(html, 'dynamic')).not.toContain('unavailable')
     expect(html).toMatch(/<input type="radio" disabled=""[^>]*checked="" value="dynamic"/)
+    expect(html.indexOf('value="dynamic"')).toBeLessThan(html.indexOf('value="success"'))
   })
 
   it('shows an inline warning icon on the passthrough chip when its base URL is not set', () => {
@@ -291,8 +294,8 @@ describe('ScenarioPicker', () => {
         unavailable={['failure']}
       />,
     )
-    expect(labelTagForValue(html, 'success')).not.toContain('data-unavailable')
-    expect(labelClassForValue(html, 'success')).not.toContain('line-through')
+    expect(labelTagForValue(html, 'success')).not.toContain('data-stale')
+    expect(chipForValue(html, 'success')).not.toContain('<s ')
     expect(html).not.toContain('disabled="" value="success"')
   })
 })

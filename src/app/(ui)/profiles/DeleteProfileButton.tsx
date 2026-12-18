@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-react'
 import { Button } from '../../components/ui/button'
 import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from '../../components/ui/dialog'
 import { deleteProfileAction } from './actions'
+import { inlineCodeClass } from './inline-code'
 
 function ConfirmDelete() {
   const { pending } = useFormStatus()
@@ -36,7 +37,7 @@ export function DeleteProfileButton({ profileId }: { profileId: string }) {
         title="Delete profile"
         onClick={() => setOpen(true)}
       >
-        <Trash2 className="size-4" aria-hidden="true" />
+        <Trash2 aria-hidden="true" />
       </Button>
       <DialogContent
         aria-describedby={undefined}
@@ -51,7 +52,7 @@ export function DeleteProfileButton({ profileId }: { profileId: string }) {
           <p className="m-0">
             This deletes the profile and everything tied to it: its scenario picks, its log entries, the
             profile keys captured for it, its sequence progress and its resolver history. Requests for{' '}
-            <code className="rounded-card bg-chip px-[5px] font-mono text-[0.9em] [overflow-wrap:anywhere]">{profileId}</code>{' '}
+            <code className={inlineCodeClass}>{profileId}</code>{' '}
             are then handled as an unknown caller. This can&rsquo;t be undone.
           </p>
         </DialogBody>
