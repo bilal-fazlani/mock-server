@@ -13,7 +13,7 @@ function TabsList({ className, ...props }: React.ComponentProps<typeof TabsPrimi
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("flex gap-space-1 border-b border-solid border-edge", className)}
+      className={cn("flex min-h-[28px] items-end gap-space-1 border-b border-solid border-edge", className)}
       {...props}
     />
   )
@@ -24,7 +24,7 @@ function TabsTrigger({ className, ...props }: React.ComponentProps<typeof TabsPr
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "tap-target cursor-pointer rounded-none rounded-t-tab border border-b-0 border-solid border-edge bg-card px-[9px] pt-1.5 pb-[5px] font-mono text-[11px] leading-none font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed data-[state=active]:bg-manila data-[state=active]:text-tab-ink",
+        "tap-target cursor-pointer transition-[color,background-color,padding-bottom] ease-land rounded-none rounded-t-tab border border-b-0 border-solid border-edge bg-card px-[9px] pt-1.5 pb-[5px] font-mono text-[11px] leading-none font-medium text-ink-muted hover:text-ink disabled:cursor-not-allowed hover:pb-[7px] data-[state=active]:pb-[9px] data-[state=active]:bg-manila data-[state=active]:text-tab-ink",
         className
       )}
       {...props}

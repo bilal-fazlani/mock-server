@@ -182,6 +182,7 @@ export function ScenarioPicker({
 }) {
   const name = fieldName ?? `scenario:${endpointSlug}`
   const [picked, setPicked] = useState(selected)
+  const [touched, setTouched] = useState(false)
   const isUnavailable = (key: string) => unavailable?.includes(key) ?? false
   const live = liveStamp && scenarioTone(picked, scenarios[picked]) === 'live' && !isUnavailable(picked)
 
@@ -195,6 +196,7 @@ export function ScenarioPicker({
           const target = e.target as HTMLInputElement
           if (target?.name !== name) return
           setPicked(target.value)
+          setTouched(true)
           onPick?.(target.value)
         }}
       >
@@ -245,7 +247,7 @@ export function ScenarioPicker({
             )
           })}
       </div>
-      {live && <Stamp>live</Stamp>}
+      {live && <Stamp landing={touched}>live</Stamp>}
     </div>
   )
 }

@@ -26,6 +26,8 @@ export type ProfileFlash =
       kind: 'deleted'
       at: number
       profileId: string
+      /** The profile's modifiedAt in epoch ms: where its row was filed. Absent when it was already gone. */
+      modifiedAt?: number
     }
 
 export function serializeProfileFlash(flash: ProfileFlash): string {
@@ -53,7 +55,12 @@ export function parseProfileFlash(raw: string | undefined): ProfileFlash | null 
     return { kind: 'saved', at: v.at, profileId: v.profileId, created: v.created }
   }
   if (v.kind === 'deleted' && typeof v.profileId === 'string') {
-    return { kind: 'deleted', at: v.at, profileId: v.profileId }
+    return {
+      kind: 'deleted',
+      at: v.at,
+      profileId: v.profileId,
+      ...(isCount(v.modifiedAt) && { modifiedAt: v.modifiedAt }),
+    }
   }
   if (
     v.kind === 'bulk' &&

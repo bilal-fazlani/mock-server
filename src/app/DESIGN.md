@@ -50,6 +50,25 @@ IBM Plex Sans (400, 600) and IBM Plex Mono (400, 500, 600), no italics, load in 
 
 `globals.css` styles bare elements, so markup inherits the system before it is restyled: the `desk` page, `body` type in sans and `ink`, `h1`/`h2`/`h3` as `page-title`/`section`/`block-title` in mono, links in `link` (underlined inside sentences, thicker on hover), the 2px `link` focus outline offset 2px on every focusable element, 150ms colour and outline transitions, and nothing moving under `prefers-reduced-motion`.
 
+## Motion
+
+`docs/design-system/README.md` has the rules. `src/app/motion.ts` plays the movements that answer an event (`rattle`, `pullCarbon`, `slideFilm`, and `play` for anything else); the `animate-*` utilities in `globals.css` play as an element appears. Both do nothing under `prefers-reduced-motion`.
+
+An `animate-*` utility also plays when the server renders the element, so never put one on something that is there when the page loads. Pass the fact that the user caused it instead: `Stamp` and `Note` take `landing`, `CodeBlock` takes `typed`.
+
+| Movement | Where |
+|---|---|
+| The `live` stamp comes down | `Stamp landing`, from `ScenarioPicker` and `EndpointBlock` |
+| A note's tab rises | `Note landing`, from `ProfileFlashBanner` |
+| The selected tab stands up | `TabsTrigger` |
+| Loaded code is typed on | `CodeBlock typed` |
+| A carbon is pulled on copy | `CodeBlock`'s copy button |
+| A new row drops in; a deleted one is stamped and pulled out | `ProfileList` |
+| Save rattles while a stale pick holds it, then the pick does | `StaleSelectionGuard` |
+| A log entry's detail slides out from under its row | `LogRow` |
+| The new theme slides across | `ThemeToggle` |
+| The mark's tab pops up and its rules are drawn again | `Mark`, inside a hovered link |
+
 ## Primitives
 
 Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui/`, restyled in place where a file exists. Composed pieces (`AppBar`, `Page`, `EndpointBlock`, `ScenarioPicker`) live in `src/app/components/`. Screens stay under `src/app/(ui)/`. The reference's `ms-` class names are not used in the app; components use Tailwind utilities on tokens.

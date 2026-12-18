@@ -15,6 +15,15 @@ export function useProfileFlash(): ProfileFlash | null {
   return useContext(ProfileFlashContext)
 }
 
+/** Whether this tab has yet to show the flash. False once the provider's effect has run. */
+export function isFlashNew(flash: ProfileFlash): boolean {
+  try {
+    return sessionStorage.getItem(SHOWN_KEY) !== String(flash.at)
+  } catch {
+    return false
+  }
+}
+
 /**
  * Shows a save or delete flash once. The cookie is cleared as soon as the list
  * mounts, so a refresh drops it; Back can still replay the cached page, so the
@@ -60,6 +69,7 @@ export function ProfileFlashBanner() {
     <Note
       kind={flash.kind === 'deleted' ? 'note' : 'saved'}
       role="status"
+      landing
       action={
         <Button
           type="button"

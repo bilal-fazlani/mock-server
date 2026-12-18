@@ -8,7 +8,14 @@ export function ScenarioContentSkeleton({ fileName }: { fileName?: string }) {
   return <CodeBlockLoading label="Loading response" fileName={fileName} />
 }
 
-export function ScenarioContent({ scenario }: { scenario: ScenarioView }) {
+export function ScenarioContent({
+  scenario,
+  typed,
+}: {
+  scenario: ScenarioView
+  /** Types the code on, where this replaces the skeleton. */
+  typed?: boolean
+}) {
   if (scenario.kind === 'passthrough') {
     return (
       <div className="grid gap-space-2">
@@ -30,7 +37,7 @@ export function ScenarioContent({ scenario }: { scenario: ScenarioView }) {
         <p className="m-0 font-sans text-small text-ink-muted">
           Resolved at request time by <code className="font-mono">{scenario.slug}.mjs</code>.
         </p>
-        <CodeBlock code={scenario.code} html={scenario.html} fileName={`${scenario.slug}.mjs`} />
+        <CodeBlock code={scenario.code} html={scenario.html} fileName={`${scenario.slug}.mjs`} typed={typed} />
       </div>
     )
   }
@@ -39,10 +46,20 @@ export function ScenarioContent({ scenario }: { scenario: ScenarioView }) {
     return <InlineAlert>{scenario.message}</InlineAlert>
   }
 
-  return <FixtureContent fileName={`${scenario.slug}.json`} json={scenario.json} html={scenario.html} />
+  return <FixtureContent fileName={`${scenario.slug}.json`} json={scenario.json} html={scenario.html} typed={typed} />
 }
 
-function FixtureContent({ fileName, json, html }: { fileName: string; json: string; html: string }) {
+function FixtureContent({
+  fileName,
+  json,
+  html,
+  typed,
+}: {
+  fileName: string
+  json: string
+  html: string
+  typed?: boolean
+}) {
   const fixture = parseFixtureJson(json)
   const body = (fixture && JSON.stringify(fixture.body, null, 2)) ?? ''
   const headers = fixture && isRecord(fixture.headers) ? Object.entries(fixture.headers) : []
@@ -58,7 +75,7 @@ function FixtureContent({ fileName, json, html }: { fileName: string; json: stri
           ))}
         </KeyValue>
       )}
-      <CodeBlock code={body} html={html} fileName={fileName} />
+      <CodeBlock code={body} html={html} fileName={fileName} typed={typed} />
     </div>
   )
 }

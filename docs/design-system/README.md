@@ -114,9 +114,14 @@ State is shown with the four tab colours as fills, with `tab-ink` text, and alwa
 
 ## Motion
 
-- Colour and outline changes take 150ms. A dialog fades in 150ms. A loading block breathes.
-- Nothing slides, scales, bounces or flashes. Rows that arrive or move do so at once.
-- With reduced motion, everything is instant and the loading block is still.
+Motion is part of the character. Things move as the objects they are drawn as: a card is pulled, filed or dropped, a stamp comes down, a tab stands up.
+
+- **It has weight.** Movement is short and heavy and stops dead. Nothing springs, floats or drifts.
+- **The user causes it.** It answers a click, a key or a hover. Nothing plays on page load or loops, except a loading block, which breathes.
+- **It is quick.** About 200ms at most for one movement, and it never holds up the next click or key.
+- **What someone is reading stays put.** Log rows that arrive by themselves appear at once.
+- Colour and outline changes take 150ms. A dialog fades in 150ms.
+- With reduced motion, everything is instant, the loading block is still, and every state reads the same.
 
 ## Iconography
 

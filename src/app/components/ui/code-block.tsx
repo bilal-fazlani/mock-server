@@ -5,6 +5,7 @@ import { Check, Copy } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
+import { pullCarbon } from "../../motion"
 import { splitPlaceholders } from "./code-placeholders"
 
 const codeBlockClass =
@@ -59,8 +60,11 @@ function CopyCodeButton({ code, name }: { code: string; name: string }) {
       aria-label={copied ? `Copied ${name}` : `Copy ${name}`}
       title={copied ? "Copied" : "Copy"}
       className="-mt-[6px] -mr-2 -mb-[5px] ml-auto"
-      onClick={async () => {
-        if (await copyText(code)) setCopied(true)
+      onClick={async (e) => {
+        const block = e.currentTarget.closest('[data-slot="code-block"]')
+        if (!(await copyText(code))) return
+        setCopied(true)
+        void pullCarbon(block)
       }}
     >
       {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
@@ -98,31 +102,42 @@ function PlainCode({ code, placeholders }: { code: string; placeholders: boolean
  * without it the code is shown plain. A block with a `fileName` has a header
  * with a copy button, which copies `code` as written. `placeholders={false}`
  * leaves `{{…}}` unmarked, for code that is not a template, such as a logged body.
+ * `typed` types the code on a line at a time, where it replaces a `CodeBlockLoading`.
  */
 function CodeBlock({
   code,
   html,
   fileName,
   placeholders = true,
+  typed = false,
   className,
+  style,
   ...props
 }: Omit<React.ComponentProps<"div">, "children"> & {
   code: string
   html?: string
   fileName?: string
   placeholders?: boolean
+  typed?: boolean
 }) {
+  const lines = { "--lines": code.split("\n").length, ...style } as React.CSSProperties
+  const body = cn(preClass, typed && "[&_code]:block [&_code]:animate-type-on")
   return (
-    <div data-slot="code-block" className={cn(codeBlockClass, className)} {...props}>
+    <div
+      data-slot="code-block"
+      className={cn(codeBlockClass, className)}
+      style={typed ? lines : style}
+      {...props}
+    >
       {fileName != null && (
         <CodeBlockHead name={fileName}>
           <CopyCodeButton code={code} name={fileName} />
         </CodeBlockHead>
       )}
       {html != null ? (
-        <div className={preClass} dangerouslySetInnerHTML={{ __html: html }} />
+        <div className={body} dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
-        <div className={preClass}>
+        <div className={body}>
           <PlainCode code={code} placeholders={placeholders} />
         </div>
       )}

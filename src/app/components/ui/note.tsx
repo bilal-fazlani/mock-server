@@ -18,6 +18,7 @@ function Note({
   kind,
   title,
   action,
+  landing = false,
   className,
   children,
   ...props
@@ -25,6 +26,8 @@ function Note({
   kind: NoteKind
   title?: React.ReactNode
   action?: React.ReactNode
+  /** Its tab rises from behind the card as it appears: it answers what the user just did. */
+  landing?: boolean
 }) {
   return (
     <div
@@ -33,7 +36,9 @@ function Note({
       className={cn("flex min-w-0 flex-col items-start", className)}
       {...props}
     >
-      <Tab tone={NOTE_TONE[kind]}>{kind}</Tab>
+      <Tab tone={NOTE_TONE[kind]} className={landing ? "animate-tab-rise" : undefined}>
+        {kind}
+      </Tab>
       <div className="flex w-full items-start gap-space-3 rounded-card rounded-tl-none border border-solid border-edge bg-card px-space-3 pt-[9px] pb-2.5 font-sans text-small text-ink">
         <div className="min-w-0 flex-1 wrap-anywhere">
           {title && (

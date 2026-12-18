@@ -122,6 +122,13 @@ export function LogRow({
   timeZone?: string
 }) {
   const [expanded, setExpanded] = useState(defaultExpanded)
+  const [sliding, setSliding] = useState<'out' | 'in' | null>(null)
+  const [typed, setTyped] = useState(false)
+  const toggle = () => {
+    setSliding(expanded ? 'in' : 'out')
+    setTyped(false)
+    setExpanded(!expanded)
+  }
   const [copied, setCopied] = useState(false)
   const [detail, setDetail] = useState<LogEntryView | null>(initialDetail ?? null)
   const [bodyHtml, setBodyHtml] = useState<LogBodyHtml>(initialBodyHtml ?? {})
@@ -136,6 +143,7 @@ export function LogRow({
       .then((data: LogDetailResponse) => {
         if (cancelled) return
         setDetail(data.entry)
+        setTyped(true)
         setBodyHtml(data.bodyHtml ?? {})
       })
       .catch(() => {
@@ -198,7 +206,7 @@ export function LogRow({
         link={expandable}
         data-state={expanded ? 'open' : 'closed'}
         className={cn('group', expanded && 'bg-chip')}
-        onClick={expandable ? () => setExpanded(!expanded) : undefined}
+        onClick={expandable ? toggle : undefined}
         title={expandable ? undefined : entry.logId}
       >
         <TableCell data-toggle className="pr-0 text-ink-muted">
@@ -210,10 +218,10 @@ export function LogRow({
               className="flex size-icon items-center justify-center border-0 bg-transparent p-0 text-ink-muted"
               onClick={(e) => {
                 e.stopPropagation()
-                setExpanded(!expanded)
+                toggle()
               }}
             >
-              <ChevronRight className={cn('size-icon-small', expanded && 'rotate-90')} aria-hidden="true" />
+              <ChevronRight className={cn('size-icon-small transition-[rotate] duration-180 ease-land', expanded && 'rotate-90')} aria-hidden="true" />
             </button>
           )}
         </TableCell>
@@ -325,30 +333,47 @@ export function LogRow({
           </TableCell>
         )}
       </TableRow>
-      {expanded && expandable && (
+      {(expanded || sliding === 'in') && expandable && (
         <tr data-slot="table-detail">
-          <td
-            colSpan={columns}
-            className="border-b border-solid border-edge pt-space-3 pr-space-2 pb-space-4 pl-[34px]"
-          >
-            {detail ? (
-              <LogDetail
-                entry={detail}
-                bodyHtml={bodyHtml}
-                copied={copied}
-                setCopied={setCopied}
-                captureSelectorLabels={captureSelectorLabels}
-                scenarioLabels={scenarioLabels}
-                endpointLabels={endpointLabels}
-                endpointRoutes={endpointRoutes}
-                resolverScenarios={resolverScenarios}
-                port={entry.system ? systemPorts[entry.system] : undefined}
-              />
-            ) : detailError ? (
-              <p className="m-0 font-sans text-small text-ink-muted">Entry no longer available.</p>
-            ) : (
-              <CodeBlockLoading lines={4} label="Loading the entry" />
-            )}
+          <td colSpan={columns} className="border-b border-solid border-edge p-0">
+            <div
+              data-sliding={sliding ?? undefined}
+              inert={!expanded}
+              className={cn(
+                'grid',
+                sliding && 'content-end items-end overflow-clip',
+                sliding === 'out' && 'animate-pull-out',
+                sliding === 'in' && 'animate-push-in',
+              )}
+              onAnimationEnd={(e) => e.target === e.currentTarget && setSliding(null)}
+            >
+              <div
+                className={cn(
+                  'min-w-0 pt-space-3 pr-space-2 pb-space-4 pl-[34px] phone:px-0',
+                  sliding && 'min-h-0',
+                )}
+              >
+                {detail ? (
+                  <LogDetail
+                    entry={detail}
+                    bodyHtml={bodyHtml}
+                    typed={typed}
+                    copied={copied}
+                    setCopied={setCopied}
+                    captureSelectorLabels={captureSelectorLabels}
+                    scenarioLabels={scenarioLabels}
+                    endpointLabels={endpointLabels}
+                    endpointRoutes={endpointRoutes}
+                    resolverScenarios={resolverScenarios}
+                    port={entry.system ? systemPorts[entry.system] : undefined}
+                  />
+                ) : detailError ? (
+                  <p className="m-0 font-sans text-small text-ink-muted">Entry no longer available.</p>
+                ) : (
+                  <CodeBlockLoading lines={4} label="Loading the entry" />
+                )}
+              </div>
+            </div>
           </td>
         </tr>
       )}
@@ -414,6 +439,7 @@ const labelClass = 'font-mono text-label text-ink-muted'
 function LogDetail({
   entry,
   bodyHtml = {},
+  typed,
   copied,
   setCopied,
   captureSelectorLabels,
@@ -425,6 +451,7 @@ function LogDetail({
 }: {
   entry: LogEntryView
   bodyHtml?: LogBodyHtml
+  typed?: boolean
   copied: boolean
   setCopied: (v: boolean) => void
   captureSelectorLabels: Record<string, string>
@@ -532,6 +559,7 @@ function LogDetail({
               side="request"
               payload={entry.request}
               html={bodyHtml.request}
+              typed={typed}
               validation={trace.validation?.request}
               issues={trace.validation?.issues?.request}
             />
@@ -542,6 +570,7 @@ function LogDetail({
               payload={entry.response}
               meta={timing?.value}
               html={bodyHtml.response}
+              typed={typed}
               validation={trace.validation?.response}
               issues={trace.validation?.issues?.response}
             />
@@ -729,6 +758,7 @@ function PayloadBlock({
   payload,
   meta,
   html,
+  typed,
   validation,
   issues,
 }: {
@@ -737,6 +767,8 @@ function PayloadBlock({
   meta?: string
   /** Highlighted markup from the detail route; absent until it arrives, or for string bodies. */
   html?: string
+  /** Types the body on: it has just loaded. */
+  typed?: boolean
   /** This side's schema check; absent when none ran. */
   validation?: ValidationResult
   issues?: ValidationIssues
@@ -762,6 +794,7 @@ function PayloadBlock({
           code={typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body, null, 2)}
           html={html}
           placeholders={false}
+          typed={typed}
         />
       ) : (
         <p className="m-0 font-sans text-small text-ink-muted">No body.</p>

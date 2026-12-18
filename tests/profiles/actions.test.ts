@@ -367,6 +367,12 @@ describe('deleteProfileAction', () => {
     expect(flash()).toMatchObject({ kind: 'deleted', profileId: 'c1' })
   })
 
+  it('tells the list where the deleted row was filed', async () => {
+    getProfileMock.mockResolvedValueOnce({ profileId: 'c1', modifiedAt: new Date(4000) })
+    await expect(deleteProfileAction(formData({ profileId: 'c1' }))).rejects.toThrow('REDIRECT:')
+    expect(flash()).toMatchObject({ kind: 'deleted', profileId: 'c1', modifiedAt: 4000 })
+  })
+
   it('requires a profileId before deleting', async () => {
     await expect(deleteProfileAction(formData({ profileId: ' ' }))).rejects.toThrow(
       /profileId is required/,

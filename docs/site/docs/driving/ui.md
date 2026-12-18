@@ -96,6 +96,10 @@ created, `updated` for one that already existed. The note and tags show once:
 refreshing the page, or coming back to it with the browser's Back button, shows
 the plain list.
 
+A deleted profile's row stays a moment longer, stamped `deleted`, then slides out
+of the list. The profile itself is already gone by then. Turn on your system's
+reduced motion setting to skip this and every other movement in the dashboard.
+
 A profile's page lists every profiled endpoint under a tab for its system,
 which also shows the system's port and how many endpoints it has. Each endpoint
 has two tabs, **Single** and **Sequence**:
@@ -224,8 +228,9 @@ among the endpoint's chips, dashed and with its slug struck through, with no
 hover card or modal to disclose, under a line that names it: "The saved pick
 `frozen` is no longer in the catalog. Pick a scenario and save." A warning note
 under the page heading counts the stale picks and names their endpoints, with
-**Show it** to jump to the first, and **Save profile** stays disabled until
-each has a valid scenario. Below the heading, the page shows when the profile
+**Show it** to jump to the first. Until each has a valid scenario, **Save
+profile** is dashed and saves nothing: pressing it shakes the button, then shows
+you the first stale pick. Below the heading, the page shows when the profile
 was created and modified, and when it expires if it has an expiry. The page
 also carries a copy-the-profile-ID button beside the ID, a **Recent activity**
 section (that profile's slice of the [request log](request-logs.md)), and

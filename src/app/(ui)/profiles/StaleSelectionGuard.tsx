@@ -4,14 +4,42 @@ import { Fragment, useEffect, useState } from 'react'
 import { unresolvedStaleEndpoints } from '../../../lib/profiles/stale'
 import { Button } from '../../components/ui/button'
 import { Note } from '../../components/ui/note'
+import { prefersReducedMotion, rattle } from '../../motion'
 import { endpointBlockId, staleNoteId } from './stale-ids'
 
 /**
  * Holds the profile's Save button while any stale (dangling) scenario pin is
- * still selected, and says why in a warning Note under the page head. It never
- * mutates the selection. The server-side `assertDeclared`
+ * still selected, and says why in a warning Note under the page head. The button
+ * is `aria-disabled` rather than `disabled`, so pressing it can answer: it rattles,
+ * then the first stale pick does. It never mutates the selection. The server-side `assertDeclared`
  * (parseEndpointScenarios) remains the no-JS backstop.
  */
+function showEndpoint(slug: string): HTMLElement | null {
+  const block = document.getElementById(endpointBlockId(slug))
+  block?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' })
+  return block
+}
+
+function isInView(element: Element): boolean {
+  const { top, bottom } = element.getBoundingClientRect()
+  return top >= 0 && bottom <= window.innerHeight
+}
+
+async function refuseSave(saveButton: HTMLElement, slug: string | undefined): Promise<void> {
+  await rattle(saveButton)
+  const pick = slug && document.getElementById(endpointBlockId(slug))?.querySelector('[data-stale]')
+  if (!slug || !pick) return
+  if (!isInView(pick)) {
+    const scrolled = new Promise<void>((resolve) => {
+      document.addEventListener('scrollend', () => resolve(), { once: true })
+      setTimeout(resolve, 600)
+    })
+    showEndpoint(slug)
+    await scrolled
+  }
+  await rattle(pick)
+}
+
 export function StaleSelectionGuard({
   formId,
   saveButtonId,
@@ -49,15 +77,21 @@ export function StaleSelectionGuard({
       return checked ? [checked.value] : []
     }
 
+    let held: string[] = []
     const recompute = () => {
       const currentSelections: Record<string, string[]> = {}
       for (const endpointSlug of Object.keys(staleByEndpoint)) {
         currentSelections[endpointSlug] = readCurrent(endpointSlug)
       }
       const next = unresolvedStaleEndpoints(staleByEndpoint, currentSelections)
-      saveButton.disabled = next.length > 0
-      if (next.length > 0) saveButton.setAttribute('aria-describedby', staleNoteId)
-      else saveButton.removeAttribute('aria-describedby')
+      held = next
+      if (next.length > 0) {
+        saveButton.setAttribute('aria-disabled', 'true')
+        saveButton.setAttribute('aria-describedby', staleNoteId)
+      } else {
+        saveButton.removeAttribute('aria-disabled')
+        saveButton.removeAttribute('aria-describedby')
+      }
       setUnresolved((current) => (current.join('\n') === next.join('\n') ? current : next))
     }
 
@@ -69,17 +103,27 @@ export function StaleSelectionGuard({
       frame = requestAnimationFrame(recompute)
     }
 
+    const holdSubmit = (event: Event) => {
+      recompute()
+      if (held.length === 0) return
+      event.preventDefault()
+      event.stopPropagation()
+      void refuseSave(saveButton, held[0])
+    }
+
     recompute()
+    form.addEventListener('submit', holdSubmit, true)
     form.addEventListener('change', schedule)
     form.addEventListener('input', schedule)
     form.addEventListener('click', schedule)
 
     return () => {
       cancelAnimationFrame(frame)
+      form.removeEventListener('submit', holdSubmit, true)
       form.removeEventListener('change', schedule)
       form.removeEventListener('input', schedule)
       form.removeEventListener('click', schedule)
-      saveButton.disabled = false
+      saveButton.removeAttribute('aria-disabled')
       saveButton.removeAttribute('aria-describedby')
     }
   }, [formId, saveButtonId, staleByEndpoint])
@@ -97,11 +141,8 @@ export function StaleSelectionGuard({
           type="button"
           size="sm"
           onClick={() => {
-            const block = document.getElementById(endpointBlockId(unresolved[0]))
-            if (!block) return
-            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-            block.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
-            block.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true })
+            showEndpoint(unresolved[0])
+              ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({ preventScroll: true })
           }}
         >
           {one ? 'Show it' : 'Show the first'}

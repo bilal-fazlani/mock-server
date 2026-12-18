@@ -93,8 +93,15 @@ export async function deleteProfileAction(formData: FormData): Promise<void> {
   const profileId = String(formData.get('profileId') ?? '').trim()
   if (!profileId) throw new Error('profileId is required')
 
-  await deleteProfile(await getDb(), profileId)
-  await setFlash({ kind: 'deleted', at: Date.now(), profileId })
+  const db = await getDb()
+  const filed = await getProfile(db, profileId)
+  await deleteProfile(db, profileId)
+  await setFlash({
+    kind: 'deleted',
+    at: Date.now(),
+    profileId,
+    ...(filed && { modifiedAt: filed.modifiedAt.getTime() }),
+  })
   redirect('/')
 }
 

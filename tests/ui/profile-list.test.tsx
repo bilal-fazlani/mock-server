@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { ProfileFlash } from '../../src/lib/profiles/flash'
 import { ProfileFlashBanner, ProfileFlashProvider } from '../../src/app/(ui)/profiles/ProfileFlash'
-import { ProfileList } from '../../src/app/(ui)/profiles/ProfileList'
+import { ProfileList, deletedRowIndex } from '../../src/app/(ui)/profiles/ProfileList'
 import type { ProfileRow } from '../../src/app/(ui)/profiles/list-rows'
 
 function row(profileId: string, modifiedAtMs = 1000, createdAtMs = 500): ProfileRow {
@@ -28,6 +28,21 @@ function render(rows: ProfileRow[], flash: ProfileFlash | null = null): string {
   )
 }
 
+describe('deletedRowIndex', () => {
+  const rows = [row('newest', 3000), row('middle', 2000), row('oldest', 1000)]
+
+  it('finds where the row was filed, newest modified first', () => {
+    expect(deletedRowIndex(rows, { profileId: 'x', modifiedAt: 4000 }, false)).toBe(0)
+    expect(deletedRowIndex(rows, { profileId: 'x', modifiedAt: 1500 }, false)).toBe(2)
+    expect(deletedRowIndex(rows, { profileId: 'x', modifiedAt: 500 }, false)).toBe(3)
+  })
+
+  it('gives up when the row is past the loaded page or its place is unknown', () => {
+    expect(deletedRowIndex(rows, { profileId: 'x', modifiedAt: 500 }, true)).toBeNull()
+    expect(deletedRowIndex(rows, { profileId: 'x' }, false)).toBeNull()
+  })
+})
+
 describe('ProfileList', () => {
   it('arms the infinite-scroll sentinel while more profiles remain', () => {
     const html = renderToStaticMarkup(
@@ -41,6 +56,11 @@ describe('ProfileList', () => {
     const html = render([row('c1')])
     expect(html).not.toContain('data-profiles-sentinel')
     expect(html).toContain('1 profile shown.')
+  })
+
+  it('renders no trace of a deleted row on the server', () => {
+    const html = render([row('c1')], { kind: 'deleted', at: 1000, profileId: 'gone', modifiedAt: 900 })
+    expect(html).not.toContain('data-deleted')
   })
 
   it('says where the list ends', () => {

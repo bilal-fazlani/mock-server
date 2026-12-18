@@ -5,6 +5,5 @@ A sequence answers successive calls with successive scenarios: an ordered list o
 - A step already served shows a tick on a `chip` ring instead of its number. The step that answers the next call carries the `next` tag (`tab-info`).
 - The last step says in words that it repeats for every further call.
 - The foot holds Add step on the left; the count of calls served and Reset progress on the right.
-- Reordering moves rows at once with no animation.
 
 You provide: the steps in order, how many calls were served, and the endpoint's scenarios.

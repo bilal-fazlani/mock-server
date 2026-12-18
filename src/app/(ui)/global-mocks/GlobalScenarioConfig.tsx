@@ -45,6 +45,7 @@ export function GlobalScenarioConfig({
   resetDynamicAction: (formData: FormData) => Promise<void>
 }) {
   const [picked, setPicked] = useState(selected)
+  const [touched, setTouched] = useState(false)
   const live = !unavailable.includes(picked) && scenarioTone(picked, scenarios[picked]) === 'live'
 
   return (
@@ -55,6 +56,7 @@ export function GlobalScenarioConfig({
       schema={schema}
       stale={unavailable.length > 0}
       live={live}
+      landing={touched}
       className={className}
     >
       {alerts}
@@ -66,7 +68,10 @@ export function GlobalScenarioConfig({
         scenarios={scenarios}
         selected={selected}
         unavailable={unavailable}
-        onPick={setPicked}
+        onPick={(value) => {
+          setPicked(value)
+          setTouched(true)
+        }}
         liveStamp={false}
       />
       <EndpointBlockFoot

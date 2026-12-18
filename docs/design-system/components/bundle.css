@@ -369,6 +369,8 @@ label:has(input:focus-visible) {
 /* ── tabs: switch the view filed under them ───────────────────────── */
 .ms-tabs {
   display: flex;
+  align-items: flex-end;
+  min-height: 28px;
   gap: var(--space-1);
   border-bottom: 1px solid var(--edge);
 }
@@ -382,15 +384,17 @@ label:has(input:focus-visible) {
   border-radius: var(--radius-tab) var(--radius-tab) 0 0;
   padding: 6px 9px 5px;
   cursor: pointer;
-  transition: color 0.15s;
+  transition: color 0.15s, padding-bottom 0.15s;
 }
 
 .ms-tabs__tab:hover {
+  padding-bottom: 7px;
   color: var(--ink);
 }
 
 .ms-tabs__tab[aria-selected="true"],
 .ms-tabs__tab:has(input:checked) {
+  padding-bottom: 9px;
   color: var(--tab-ink);
   background: var(--manila);
 }

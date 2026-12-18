@@ -21,6 +21,7 @@ export function EndpointBlock({
   schema = false,
   stale = false,
   live = false,
+  landing = false,
   id,
   className,
   children,
@@ -30,6 +31,8 @@ export function EndpointBlock({
   stale?: boolean
   /** Picked Passthrough, where the title line carries the stamp rather than the picker. */
   live?: boolean
+  /** The user just picked Passthrough, so the `live` stamp comes down. */
+  landing?: boolean
   method: string
   path: string
   name: string
@@ -57,7 +60,7 @@ export function EndpointBlock({
         </span>
         {global && <Stamp color="blue">global</Stamp>}
         {schema && <SchemaBadge />}
-        {live && <Stamp>live</Stamp>}
+        {live && <Stamp landing={landing}>live</Stamp>}
         {stale && (
           <Tag tone="alert" problem>
             stale

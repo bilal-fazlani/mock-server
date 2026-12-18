@@ -128,7 +128,7 @@ export function ScenarioResponseModalBody({
           </button>
         </InlineAlert>
       )}
-      {state.kind === 'ready' && <ScenarioContent scenario={state.view} />}
+      {state.kind === 'ready' && <ScenarioContent scenario={state.view} typed />}
       <Link
         href={catalogHref}
         className={`${quietLinkClass} justify-self-start`}

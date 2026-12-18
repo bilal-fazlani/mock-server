@@ -21,11 +21,20 @@ describe('profile flash', () => {
     const flashes: ProfileFlash[] = [
       { kind: 'saved', at: 5, profileId: 'customer-123', created: true },
       { kind: 'deleted', at: 6, profileId: 'customer-123' },
+      { kind: 'deleted', at: 6, profileId: 'customer-123', modifiedAt: 4 },
       bulk({ created: 2, overwritten: 1, skipped: ['a'], skippedCount: 1 }),
     ]
     for (const flash of flashes) {
       expect(parseProfileFlash(serializeProfileFlash(flash))).toEqual(flash)
     }
+  })
+
+  it('drops a tampered filing time but still reports the delete', () => {
+    expect(parseProfileFlash('{"kind":"deleted","at":1,"profileId":"c1","modifiedAt":"x"}')).toEqual({
+      kind: 'deleted',
+      at: 1,
+      profileId: 'c1',
+    })
   })
 
   it('keeps at most five skipped IDs in the cookie', () => {

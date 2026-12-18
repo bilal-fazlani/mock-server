@@ -204,6 +204,20 @@ describe('ScenarioPicker', () => {
     expect(labelTagForValue(html, 'ghost')).toContain('data-stale="true"')
   })
 
+  it('does not bring the live stamp down for a pick that was already saved', () => {
+    const html = renderToStaticMarkup(
+      <ScenarioPicker
+        system="hello-system"
+        endpointSlug="hello_world"
+        endpointDisplayName="Hello World"
+        scenarios={{ ...scenarios, real: { displayName: 'Passthrough', kind: 'passthrough' } }}
+        selected="real"
+      />,
+    )
+    expect(html).toContain('data-slot="stamp"')
+    expect(html).not.toContain('animate-stamp-down')
+  })
+
   it('renders a stale pick first, dashed and struck through, as a disabled radio that still shows as selected', () => {
     const html = renderToStaticMarkup(
       <ScenarioPicker
