@@ -75,7 +75,7 @@ export function RecentActivity({
         </p>
       ) : (
         <div className="max-h-[calc(100vh-180px)] min-w-0 overflow-y-auto">
-          <Table className="table-fixed">
+          <Table stack className="table-fixed">
             <LogTableHeader showSystem={showSystem} showProfile={false} zoneLabel={zone.label} />
             <tbody>
               {entries.map((entry, index) => (

@@ -7,7 +7,7 @@ import { Stamp } from './ui/stamp'
 import { Tag } from './ui/tag'
 
 export const quietLinkClass =
-  'inline-flex items-center gap-space-1 font-mono text-[12px] leading-none font-medium text-ink-muted no-underline hover:text-ink hover:underline hover:decoration-1'
+  'tap-target inline-flex items-center gap-space-1 font-mono text-[12px] leading-none font-medium text-ink-muted no-underline hover:text-ink hover:underline hover:decoration-1'
 
 /**
  * One endpoint on a profile or on the global mocks page: its title line, then

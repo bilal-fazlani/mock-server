@@ -112,7 +112,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "flex justify-end gap-space-2 border-t border-solid border-rule px-3.5 py-space-3",
+        "flex justify-end gap-space-2 border-t border-solid border-rule px-3.5 py-space-3 phone:flex-col-reverse",
         className
       )}
       {...props}

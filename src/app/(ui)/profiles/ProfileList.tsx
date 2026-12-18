@@ -61,7 +61,7 @@ export function ProfileList({
 
   return (
     <div>
-      <Table>
+      <Table stack>
         <TableHeader>
           <tr>
             <TableHead>Profile ID</TableHead>
@@ -80,12 +80,12 @@ export function ProfileList({
                   : 'updated'
                 : null
             return (
-              <TableRow key={row.profileId} className="hover:bg-chip">
-                <TableCell>
+              <TableRow key={row.profileId} className="hover:bg-chip phone:relative">
+                <TableCell line>
                   <span className="inline-flex flex-wrap items-center gap-x-space-2 gap-y-space-1">
                     <Link
                       href={`/profiles/${encodeURIComponent(row.profileId)}`}
-                      className="font-semibold text-ink no-underline hover:text-link hover:underline hover:decoration-1 hover:underline-offset-3"
+                      className="font-semibold text-ink no-underline phone:after:absolute phone:after:inset-0 phone:after:content-[''] hover:text-link hover:underline hover:decoration-1 hover:underline-offset-3"
                     >
                       {row.profileId}
                     </Link>
@@ -97,13 +97,14 @@ export function ProfileList({
                     )}
                   </span>
                 </TableCell>
-                <TableCell empty={!row.displayName}>{row.displayName}</TableCell>
-                <TableCell mono className="text-ink-muted">
+                <TableCell line empty={!row.displayName}>{row.displayName}</TableCell>
+                <TableCell mono label="Modified" className="text-ink-muted">
                   {row.modified}
                 </TableCell>
-                <TableCell empty={!row.expiry}>{row.expiry}</TableCell>
+                <TableCell label="Expiry" empty={!row.expiry}>{row.expiry}</TableCell>
                 <TableCell
                   empty={!row.lastUsed}
+                  label="Last used"
                   className="whitespace-nowrap"
                   title={row.lastUsedAt ?? 'Not used by a mocked request yet'}
                 >

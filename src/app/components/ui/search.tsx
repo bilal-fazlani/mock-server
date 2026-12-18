@@ -60,7 +60,7 @@ function Search({
         aria-keyshortcuts={shortcut ?? undefined}
         autoComplete="off"
         spellCheck={false}
-        className={cn("peer pr-10 pl-[35px] aria-invalid:pl-[34px]", inputClassName)}
+        className={cn("peer pr-10 pl-[35px] aria-invalid:pl-[34px]", shortcut && !value && "phone:pr-space-3", inputClassName)}
         {...props}
       />
       {value ? (
@@ -74,7 +74,7 @@ function Search({
         shortcut && (
           <kbd
             aria-hidden="true"
-            className="pointer-events-none absolute right-2 min-w-5 rounded-card bg-chip px-1.5 pt-[5px] pb-1 text-center font-mono text-label leading-none font-medium text-ink-muted peer-focus:hidden"
+            className="pointer-events-none absolute right-2 min-w-5 rounded-card bg-chip px-1.5 pt-[5px] pb-1 text-center font-mono text-label leading-none font-medium text-ink-muted peer-focus:hidden phone:hidden"
           >
             {shortcut}
           </kbd>

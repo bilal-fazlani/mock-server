@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 const PAGES = [
@@ -22,10 +23,21 @@ export function isCurrentPage(pathname: string, page: (typeof PAGES)[number]) {
 
 export function AppBarNav() {
   const pathname = usePathname() ?? "";
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    const left = current.offsetLeft - nav.offsetLeft;
+    if (left < nav.scrollLeft || left + current.offsetWidth > nav.scrollLeft + nav.clientWidth) {
+      nav.scrollLeft = left - (nav.clientWidth - current.offsetWidth) / 2;
+    }
+  }, [pathname]);
   return (
     <nav
+      ref={navRef}
       aria-label="Main"
-      className="flex min-w-0 items-stretch gap-space-4 overflow-x-auto [scrollbar-width:none]"
+      className="flex min-w-0 items-stretch gap-space-4 overflow-x-auto [scrollbar-width:none] phone:order-1 phone:-mx-space-4 phone:min-h-[41px] phone:flex-[0_0_calc(100%+2*var(--space-4))] phone:gap-5 phone:border-0 phone:border-t phone:border-solid phone:border-rule phone:px-space-4"
     >
       {PAGES.map((page) => (
         <Link

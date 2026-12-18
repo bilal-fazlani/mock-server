@@ -165,7 +165,7 @@ export function ScenarioConfig({
                     ref={(el) => {
                       gripRefs.current[index] = el
                     }}
-                    className="inline-flex cursor-grab touch-none items-center text-ink-muted hover:text-ink active:cursor-grabbing"
+                    className="tap-target inline-flex cursor-grab touch-none items-center text-ink-muted hover:text-ink active:cursor-grabbing"
                     role="button"
                     tabIndex={0}
                     draggable
@@ -224,7 +224,7 @@ export function ScenarioConfig({
                     <X aria-hidden="true" />
                   </Button>
                   {(isNext || isLast) && (
-                    <span className="flex items-center gap-space-2">
+                    <span className="flex items-center gap-space-2 phone:basis-full phone:pl-[52px]">
                       {isNext && <Tag tone="info">next</Tag>}
                       {isLast && (
                         <span className="inline-flex items-center gap-space-1 text-small text-ink-muted">
@@ -399,7 +399,7 @@ function ScenarioSelect({
       title={stale ? 'No longer in the catalog' : undefined}
       className={cn(
         choiceBase,
-        'w-full min-w-[240px]',
+        'w-full min-w-[240px] phone:min-w-0',
         stale ? cn(staleChipClass, 'cursor-pointer') : cn(choicePicked[tone], 'font-semibold text-tab-ink hover:text-tab-ink'),
       )}
       aria-haspopup="listbox"
@@ -424,7 +424,7 @@ function ScenarioSelect({
     </button>
   )
   return (
-    <div ref={wrapRef} className="relative min-w-0">
+    <div ref={wrapRef} className="relative min-w-0 phone:flex-1">
       {/*
         A dangling step points at a slug the catalog no longer declares, so its
         view route 404s — wrapping it would offer a "View full response" that can
@@ -448,7 +448,7 @@ function ScenarioSelect({
         <div
           role="listbox"
           aria-label={ariaLabel}
-          className={cn(menuListClass, 'absolute top-[calc(100%+6px)] left-0 flex max-h-80 w-max min-w-full max-w-[410px] flex-col gap-0.5')}
+          className={cn(menuListClass, 'absolute top-[calc(100%+6px)] left-0 flex max-h-80 w-max min-w-full max-w-[410px] flex-col gap-0.5 phone:w-full')}
           onKeyDown={(e) => {
             if (e.key === 'Escape') {
               e.preventDefault()

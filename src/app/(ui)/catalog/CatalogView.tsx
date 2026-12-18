@@ -49,7 +49,7 @@ export function CatalogView({
       {!selected ? (
         <EmptyState title="No endpoints defined in the catalog." />
       ) : (
-        <div className="grid items-start gap-space-6 md:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-space-6 phone:grid-cols-1">
           <SystemNav catalog={catalog} env={env} selected={selected} />
           <SystemEndpoints
             system={selected}

@@ -7,9 +7,7 @@ export default function UiLayout({ children }: Readonly<{ children: React.ReactN
   return (
     <>
       <AppBar version={BUILD_INFO.version} commit={gitShaShort} environmentName={environmentName} />
-      <div className="mx-auto w-full max-w-page px-space-6 py-space-8 has-[>[data-wide-page]]:max-w-[1920px]">
-        {children}
-      </div>
+      {children}
     </>
   );
 }

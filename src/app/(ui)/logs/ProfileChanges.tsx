@@ -118,10 +118,10 @@ export function ProfileChanges({
   labels: ProfileChangeLabels
 }) {
   return (
-    <dl className="m-0 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] border-t border-solid border-rule">
+    <dl className="m-0 grid grid-cols-[minmax(0,max-content)_minmax(0,1fr)] border-t phone:grid-cols-[minmax(0,1fr)] border-solid border-rule">
       {changes.map((change, i) => (
         <Fragment key={`${change.field}:${change.endpoint ?? ''}:${i}`}>
-          <dt className={`${cell} pr-space-6`}>
+          <dt className={`${cell} pr-space-6 phone:border-b-0 phone:pt-[7px] phone:pr-0 phone:pb-0`}>
             <ChangeSubject change={change} labels={labels} />
           </dt>
           <dd className={cell}>

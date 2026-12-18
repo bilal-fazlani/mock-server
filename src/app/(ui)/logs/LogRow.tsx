@@ -201,7 +201,7 @@ export function LogRow({
         onClick={expandable ? () => setExpanded(!expanded) : undefined}
         title={expandable ? undefined : entry.logId}
       >
-        <TableCell className="pr-0 text-ink-muted">
+        <TableCell data-toggle className="pr-0 text-ink-muted">
           {expandable && (
             <button
               type="button"
@@ -222,15 +222,15 @@ export function LogRow({
         </TableCell>
         {entry.kind === 'admin' ? (
           <>
-            <TableCell empty />
+            <TableCell className="text-ink-muted">—</TableCell>
             <TableCell className={lineCell}>
               {filterButton('is', 'admin', <Tag tone="outline">admin</Tag>, 'flex')}
             </TableCell>
-            <TableCell className={cn(lineCell, 'truncate')}>
+            <TableCell line className={cn(lineCell, 'truncate')}>
               {entry.trace.profileCreated ? 'profile created' : entry.trace.adminAction?.replaceAll('_', ' ')}
             </TableCell>
-            {showSystem && <TableCell />}
-            <TableCell className={cn(lineCell, 'truncate text-ink-muted')}>
+            {showSystem && <TableCell data-empty />}
+            <TableCell line className={cn(lineCell, 'truncate text-ink-muted')}>
               {entry.trace.adminEndpoint
                 ? endpointLabelBySlug(endpointLabels, entry.trace.adminEndpoint)
                 : entry.trace.profileChanges && !entry.trace.profileCreated
@@ -252,6 +252,7 @@ export function LogRow({
             </TableCell>
             <TableCell
               mono
+              line
               className={cn(lineCell, 'truncate')}
               title={`${entry.path ?? ''}${entry.query ?? ''}`}
             >
@@ -263,8 +264,8 @@ export function LogRow({
                 {entry.system && systemLabel && filterButton('system', entry.system, systemLabel, 'block')}
               </TableCell>
             )}
-            <TableCell className={lineCell}>
-              <span className="flex min-w-0 items-center gap-1">
+            <TableCell line className={lineCell}>
+              <span className="flex min-w-0 items-center gap-1 phone:flex-wrap">
                 {entry.endpoint &&
                   endpointLabel &&
                   filterButton('endpoint', entry.endpoint, endpointLabel, 'shrink-0 text-ink-muted')}
@@ -295,9 +296,9 @@ export function LogRow({
             </TableCell>
           </>
         )}
-        {showProfile && !entry.profileId && <TableCell empty />}
+        {showProfile && !entry.profileId && <TableCell empty end />}
         {showProfile && entry.profileId && (
-          <TableCell mono className={lineCell}>
+          <TableCell mono end className={cn(lineCell, 'phone:max-w-[60%]')}>
             <span className="flex min-w-0 items-center gap-1">
               {entry.profileId &&
                 filterButton(
@@ -312,7 +313,7 @@ export function LogRow({
               {entry.profileId && !profileMissing && (
                 <Link
                   href={`/profiles/${encodeURIComponent(entry.profileId)}`}
-                  className="flex-none text-ink-muted opacity-0 group-hover:opacity-100 hover:text-link focus-visible:opacity-100"
+                  className="tap-target flex-none text-ink-muted opacity-0 group-hover:opacity-100 hover:text-link focus-visible:opacity-100 phone:opacity-100"
                   title={`Open profile ${entry.profileId}`}
                   aria-label={`Open profile ${entry.profileId}`}
                   onClick={(e) => e.stopPropagation()}

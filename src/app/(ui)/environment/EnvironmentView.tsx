@@ -29,7 +29,7 @@ export function EnvironmentView({ rows }: { rows: EnvironmentRow[] }) {
       {groups.map((group) => (
         <Fragment key={group.category}>
           <Divider name={group.category} meta={variables(group.rows.length)} />
-          <Table>
+          <Table stack>
             <TableHeader>
               <tr>
                 <TableHead className="w-[25%]">Name</TableHead>
@@ -44,13 +44,13 @@ export function EnvironmentView({ rows }: { rows: EnvironmentRow[] }) {
                   <TableCell mono className="font-semibold wrap-anywhere">
                     {row.name}
                   </TableCell>
-                  <TableCell mono className={cn('wrap-anywhere', isStandIn(row) && 'text-ink-muted')}>
+                  <TableCell mono line label="Value" className={cn('wrap-anywhere', isStandIn(row) && 'text-ink-muted')}>
                     {row.value}
                   </TableCell>
                   <TableCell>
                     <StatusTag status={row.status} />
                   </TableCell>
-                  <TableCell className="text-small text-ink-muted">
+                  <TableCell line className="text-small text-ink-muted">
                     <Description row={row} />
                   </TableCell>
                 </TableRow>

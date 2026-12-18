@@ -34,13 +34,13 @@ The previews switch themes with `data-theme="dark"` on the root element; the app
 
 Each type utility sets size, line height, weight and, for the mono headings and the stamp, tracking. Tailwind's own shadow scale is removed, so `shadow-sm` and its kin draw nothing. `cn` in `src/lib/utils.ts` knows these names, so `cn("text-button", "text-ink")` keeps both; a new type, spacing or radius token goes into its list too.
 
-`ruled-lines` draws the `rule` lines at the `line` pitch, for a multi-line field, a loading block or an empty card. `code-scroll` keeps a sideways-scrolling block's scrollbar visible. `animate-breathe` is the slow wait of a loading block; pair it with `motion-reduce:animate-none`.
+`tap-target` keeps a small link or tab looking as it is but, below 720px, takes taps across the `control-small` height; put it on anything tappable that is shorter than that on a phone. `ruled-lines` draws the `rule` lines at the `line` pitch, for a multi-line field, a loading block or an empty card. `code-scroll` keeps a sideways-scrolling block's scrollbar visible. `animate-breathe` is the slow wait of a loading block; pair it with `motion-reduce:animate-none`.
 
 `highlight()` in `(ui)/highlight.ts` colours code with token variables, not a palette, so its markup serves both themes: JSON keys `link`, numbers `red`, comments `ink-muted`, the rest `ink`, and `{{…}}` placeholders on `manila`.
 
-### Legacy aliases
+### No aliases
 
-The variables the dashboard used before the restyle (`--background`, `--surface`, `--border`, `--text-*`, `--accent*`, `--success*`, `--warning-*`, `--info`, `--schema-fg`, `--radius-s`, `--radius-m`) and shadcn's (`--primary`, `--muted`, `--destructive`, …) now point at the tokens, as `what-changes.md` maps them, so markup not yet restyled takes the palette. In the dark theme the state aliases put the state colour on `chip` rather than `tab-ink` on the state colour, because old markup uses them as bare text on a card; `--destructive`, mostly error text, is `ink` in light and `tab-warn` in dark for the same reason. Do not use an alias in new or restyled markup; remove the ones a file uses when you restyle it. They are deleted once nothing uses them.
+The variables the dashboard used before the restyle (`--surface`, `--accent`, `--warning-*` and the rest) and shadcn's (`--primary`, `--muted`, `--destructive`, …) are gone, with their `bg-background`-style utilities. Only the token names above exist.
 
 ## Fonts
 
@@ -77,7 +77,7 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 | Note (`note`, `saved`, `tip`, `warning`, `info`; optional title and action), `InlineAlert` | `ui/note.tsx` | `Note` |
 | Alert, a `warning` Note with `role="alert"` until its screen picks Note or inline alert | `components/Alert.tsx` | `Note` |
 | Divider (name, meta) | `ui/divider.tsx` | `Divider` |
-| Table (`TableRow link`, `TableCell mono` and `empty`, `TableDivider`, `TableEnd`) | `ui/table.tsx` | `Table` |
+| Table (`stack`; `TableRow link`, `TableCell mono`, `empty`, `line`, `label`, `end`; `TableDivider`, `TableEnd`) | `ui/table.tsx` | `Table` |
 | KeyValue, `KeyValueRow` (label, icon, `mono`) | `ui/key-value.tsx` | `KeyValue` |
 | EmptyState (title, sentence, action) | `ui/empty-state.tsx` | `EmptyState` |
 | Card (optional `tab`), `CardTitle` on the red rule, `CardBody`, `CardHole` | `ui/card.tsx` | `Card` |
@@ -93,9 +93,9 @@ The tickets that build each primitive add its row.
 | Piece | File | Reference |
 |---|---|---|
 | AppBar: the mark, `mock-server/`, the version (commit in its title), the environment tab, the page links, the theme button | `components/AppBar.tsx`, `components/AppBarNav.tsx`, `components/Mark.tsx`, `components/ThemeToggle.tsx` | `AppBar` |
-| Page: the page tab, the sticky head on the red rule, the meta line, the card | `components/Page.tsx` | `Page` |
+| Page: the page width, the page tab, the sticky head on the red rule, the meta line, the card, the dock | `components/Page.tsx` | `Page` |
 
-`(ui)/layout.tsx` draws the app bar on every route and holds the page width: `page` wide with a `space-6` gutter, and up to 1920px when the page carries `data-wide-page` (the logs page). `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
+`(ui)/layout.tsx` draws the app bar on every route. `Page` holds the page width: `page` wide with a `space-6` gutter, and up to 1920px when `wide` (the logs page). `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
 
 A new page returns one `Page` and nothing else at its top level:
 
@@ -108,6 +108,7 @@ A new page returns one `Page` and nothing else at its top level:
   actions={<><DeleteButton /><SaveButton /></>}   // the primary button last
   meta="Created 2026-12-18 01:22 UTC"             // optional
   wide                                            // the logs page only
+  dock                                            // a page that saves: profile, new profile, global mocks
 >
   {/* content, directly on the card */}
 </Page>
@@ -128,8 +129,19 @@ A new page returns one `Page` and nothing else at its top level:
 - **Icons from `lucide-react`,** with the fixed meanings in the README. Icon-only buttons have an `aria-label`.
 - **Keep the focus ring.** Never remove the `link` outline.
 
+## Phone width
+
+Below 720px the same markup restacks, as the `Phone…` previews and "Shape and layout" in the README draw it. Nothing is hidden behind a menu and nothing changes colour. Write the narrow layout with the `phone:` variant (`@media (max-width: 720px)`), never with Tailwind's `sm:`/`md:` breakpoints, so every screen switches at the same width.
+
+- **Controls.** `globals.css` sets `control` to 44px and `control-small` to 36px, so every `h-control` and `h-control-small` grows on its own. Anything tappable that is still shorter carries `tap-target`.
+- **App bar.** Brand, version, environment tab and theme button on the first line; the page links on a second line that scrolls sideways, the current one scrolled into view.
+- **Page.** 8px of desk each side, 12px of padding, the head not sticky, the actions on their own line under the title. With `dock`, the actions are fixed to the bottom edge on `card` with an `edge` line, the primary button takes the width, and the page gets 61px of bottom padding so the dock covers nothing.
+- **Tables.** A table of more than three columns takes `stack`: the head row goes, a `line` cell takes a line of its own, a `label` cell gets its column name in front, an `end` cell sits at the far end of the first line, and an `empty` cell is left out. A table that cannot restack scrolls sideways inside the card; the page never does, so no table gets a fixed `min-w-[…px]`.
+- **Grids** become one column (`phone:grid-cols-1`). Search hides its `/` hint.
+
 ## Checking a change against a preview
 
 1. Run the app from your checkout. From a worktree, follow "Browser preview from a feature worktree runs the wrong code" in `AGENTS.md`.
 2. Open the component's `docs/design-system/components/<Name>/preview.html` beside the page, then add `?theme=dark` to it and switch the app's theme.
 3. Compare colours, type, spacing, outlines and corners in both themes, reading values from the browser's inspector rather than by eye. Where they differ, the preview is right.
+4. For phone width, set the browser's device toolbar to 390px wide and compare against the `Phone…` previews, which are drawn at that width. Check that the page never scrolls sideways (`document.documentElement.scrollWidth` equals the window width) and that nothing tappable is under 36px high, or under 44px for a `control`.

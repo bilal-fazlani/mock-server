@@ -12,7 +12,7 @@ export function Page({
   actions,
   meta,
   wide = false,
-  className,
+  dock = false,
   children,
 }: {
   /** The app bar item the page belongs to, or on an endpoint's page the system's name. */
@@ -25,22 +25,28 @@ export function Page({
   meta?: React.ReactNode;
   /** Only the logs page grows past `page`, to 1920px. */
   wide?: boolean;
-  className?: string;
+  /** A page that saves: below 720px its actions dock to the bottom edge of the screen. */
+  dock?: boolean;
   children?: React.ReactNode;
 }) {
   return (
-    <main data-slot="page" data-wide-page={wide || undefined} className="flex w-full flex-col items-start">
+    <main
+      data-slot="page"
+      data-wide-page={wide || undefined}
+      className={cn(
+        "mx-auto my-space-8 flex w-full max-w-page flex-col items-start px-space-6 phone:my-space-4 phone:px-space-2",
+        wide && "max-w-[1920px]",
+        dock && actions && "phone:pb-[61px]",
+      )}
+    >
       <Tab size="page">{tab}</Tab>
       <div
         data-slot="page-card"
-        className={cn(
-          "w-full rounded-card rounded-tl-none border border-solid border-edge bg-card px-[18px] pb-[18px] text-ink",
-          className,
-        )}
+        className="w-full rounded-card rounded-tl-none border border-solid border-edge bg-card px-[18px] pb-[18px] text-ink phone:px-space-3 phone:pb-space-3"
       >
         <div
           data-slot="page-head"
-          className="sticky top-0 z-20 mb-space-4 flex flex-wrap items-end gap-x-space-3 gap-y-space-2 border-0 border-b-2 border-solid border-red bg-card pt-space-4 pb-space-2"
+          className="sticky top-0 z-20 mb-space-4 phone:static flex flex-wrap items-end gap-x-space-3 gap-y-space-2 border-0 border-b-2 border-solid border-red bg-card pt-space-4 pb-space-2"
         >
           {back && (
             <Button asChild size="sm">
@@ -54,7 +60,19 @@ export function Page({
             {title}
             {count != null && <span className="font-mono text-button text-ink-muted">{count}</span>}
           </h1>
-          {actions && <div className="ml-auto flex items-center gap-space-2">{actions}</div>}
+          {actions && (
+            <div
+              data-slot="page-actions"
+              data-dock={dock || undefined}
+              className={cn(
+                "ml-auto flex items-center gap-space-2 phone:ml-0 phone:w-full phone:flex-wrap",
+                dock &&
+                  "phone:fixed phone:inset-x-0 phone:bottom-0 phone:z-30 phone:m-0 phone:flex-nowrap phone:border-0 phone:border-t phone:border-solid phone:border-edge phone:bg-card phone:px-space-4 phone:py-space-2 phone:[&>[data-variant=primary]]:flex-1",
+              )}
+            >
+              {actions}
+            </div>
+          )}
         </div>
         {meta && (
           <p className="mt-[calc(var(--space-1)-var(--space-4))] mb-space-4 font-mono text-label leading-[var(--line)] text-ink-muted">

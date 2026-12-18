@@ -79,7 +79,7 @@ export function EndpointScenarios({
               <h3 className="m-0 flex min-w-0 flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
                 <button
                   type="button"
-                  className="-mx-1 inline-flex min-w-0 cursor-pointer items-center gap-[10px] rounded-card border-0 bg-transparent px-1 text-left font-[inherit] text-ink hover:underline"
+                  className="tap-target -mx-1 inline-flex min-w-0 cursor-pointer items-center gap-[10px] rounded-card border-0 bg-transparent px-1 text-left font-[inherit] text-ink hover:underline"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleScenario(scenario.slug)}

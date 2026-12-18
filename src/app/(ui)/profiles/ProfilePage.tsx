@@ -25,6 +25,7 @@ export function ProfilePage({
   return (
     <Page
       tab="Profiles"
+      dock
       back={{ href: '/', label: 'All profiles' }}
       title={<ProfileTitle title={title} bulkTitle={bulkTitle} />}
       actions={

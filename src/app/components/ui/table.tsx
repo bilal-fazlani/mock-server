@@ -3,10 +3,18 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Tab } from "./tab"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+function Table({
+  className,
+  stack = false,
+  ...props
+}: React.ComponentProps<"table"> & {
+  /** Below 720px the rows restack into a few lines each; for tables of more than three columns. */
+  stack?: boolean
+}) {
   return (
     <table
       data-slot="table"
+      data-stack={stack || undefined}
       className={cn(
         "w-full border-collapse font-sans text-ui",
         "[&_td>a]:font-semibold [&_td>a]:text-ink [&_td>a]:no-underline [&_td>a:hover]:text-link [&_td>a:hover]:underline [&_td>a:hover]:decoration-1 [&_td>a:hover]:underline-offset-3",
@@ -60,18 +68,30 @@ function TableCell({
   className,
   mono = false,
   empty = false,
+  line = false,
+  label,
+  end = false,
   children,
   ...props
 }: React.ComponentProps<"td"> & {
   /** Identifiers, paths, timestamps and values are mono. */
   mono?: boolean
-  /** An empty cell: an em dash in `ink-muted`. */
+  /** An empty cell: an em dash in `ink-muted`; left out of a restacked row. */
   empty?: boolean
+  /** In a restacked row, the cell takes a line of its own. */
+  line?: boolean
+  /** In a restacked row, the column name written in front of the cell. */
+  label?: string
+  /** In a restacked row, the cell sits at the far end of its line. */
+  end?: boolean
 }) {
   return (
     <td
       data-slot="table-cell"
       data-empty={empty || undefined}
+      data-line={line || undefined}
+      data-label={label}
+      data-end={end || undefined}
       className={cn(
         "border-b border-solid border-rule pt-2 pr-space-3 pb-[7px] align-top first:pl-space-2 last:pr-space-2",
         mono && "font-mono text-small",

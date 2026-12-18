@@ -90,9 +90,9 @@ describe('UiLayout', () => {
     expect(header(renderLayout())).not.toMatch(/\b(sticky|fixed)\b/)
   })
 
-  it('lets only a page marked wide grow past the page width', () => {
+  it('leaves the page width to the page itself', () => {
     const html = renderToStaticMarkup(<UiLayout>{null}</UiLayout>)
-    expect(html).toMatch(/class="[^"]*\bmax-w-page\b[^"]*has-\[&gt;\[data-wide-page\]\]:max-w-\[1920px\]/)
+    expect(html).not.toContain('max-w-page')
   })
 })
 

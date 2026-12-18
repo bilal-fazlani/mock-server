@@ -295,7 +295,7 @@ export function LogsView({
             ref={scrollRef}
             onScroll={onScroll}
           >
-            <Table className="table-fixed">
+            <Table stack className="table-fixed">
               <LogTableHeader showSystem={showSystem} zoneLabel={zone.label} />
               <tbody>
                 {entries.map((entry, index) => (
