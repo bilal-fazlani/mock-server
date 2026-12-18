@@ -118,7 +118,7 @@ export function ScenarioResponseModalBody({
         <p className="m-0 text-small text-ink-muted [overflow-wrap:anywhere]">{option.summary}</p>
       )}
       {state.kind === 'loading' && (
-        <ScenarioContentSkeleton fileName={option.kind === 'resolver' && slug ? `${slug}.mjs` : undefined} />
+        <ScenarioContentSkeleton fileName={slug ? `${slug}.${option.kind === 'resolver' ? 'mjs' : 'json'}` : undefined} />
       )}
       {state.kind === 'error' && (
         <InlineAlert>

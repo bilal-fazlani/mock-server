@@ -80,7 +80,7 @@ describe('CatalogView', () => {
       <CatalogView catalog={withGlobal} env={env} passthroughAsDefault={false} />,
     )
     expect(html).toContain('OAuth Token')
-    expect(html).toContain('global')
+    expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>global</)
   })
 
   it('resolves the base URL env to its value', () => {
@@ -157,6 +157,27 @@ describe('CatalogView', () => {
 
     it('marks a system that presents a client certificate', () => {
       expect(render()).toContain('Presents a client certificate when forwarding')
+    })
+
+
+    it('files the systems and the selected system\'s endpoints under dividers, with counts', () => {
+      const html = render('payments-gateway')
+      expect(html).toMatch(/data-slot="tab"[^>]*>Catalog</)
+      expect(html).toContain('2 systems · 2 endpoints')
+      expect(html).toMatch(/data-slot="divider"[^>]*><span[^>]*data-slot="tab"[^>]*>Systems<\/span><span[^>]*>Port<\/span>/)
+      expect(html).toMatch(/data-slot="divider"[^>]*><span[^>]*data-slot="tab"[^>]*>Payments Gateway<\/span><span[^>]*>1 endpoint<\/span>/)
+    })
+
+    it('says a system cannot forward with an alert tag in the nav', () => {
+      const html = renderToStaticMarkup(
+        <CatalogView
+          catalog={twoSystems}
+          env={{ HELLO_SYSTEM_URL: 'http://upstream.test' }}
+          passthroughAsDefault={false}
+          selectedSystem="hello-system"
+        />,
+      )
+      expect(html).toMatch(/data-tone="alert"[^>]*><svg[^>]*lucide-triangle-alert[^>]*>.*?<\/svg>base URL not set</)
     })
 
     it('names the missing base URL env var for the selected system only', () => {

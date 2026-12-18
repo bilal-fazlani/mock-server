@@ -107,21 +107,26 @@ describe('EndpointView', () => {
     expect(view()).toContain('href="/catalog?system=hello-system"')
   })
 
-  it('renders configuration fields with visible row labels', () => {
+  it('states the endpoint facts as key-value rows with the fixed icons', () => {
     const html = view()
-    expect(html).toContain('$.customerId')
+    const text = visibleText(html)
     expect(html).toContain('/hello/world')
-    expect(visibleText(html)).not.toContain('Configuration')
-    expect(html).not.toContain('<dt>System</dt>')
-    expect(html).toContain('aria-label="Endpoint configuration"')
-    expect(html).toContain('grid-cols-[22px_82px_minmax(0,1fr)]')
-    expect(html).toContain('lucide-server')
-    expect(html).toContain('title="System"')
-    expect(html).toContain('lucide-user-round')
-    expect(html).toContain('title="Profile ID selector"')
-    expect(html).toContain('cursor-help')
-    expect(visibleText(html)).toContain('system')
-    expect(visibleText(html)).toContain('profile')
+    expect(html).toMatch(/<dl[^>]*data-slot="key-value"[^>]*aria-label="Endpoint configuration"/)
+    expect(html).toMatch(/<dt[^>]*><svg[^>]*lucide-server[^>]*>.*?<\/svg>System<\/dt>/)
+    expect(html).toMatch(/<dt[^>]*><svg[^>]*lucide-user-round[^>]*>.*?<\/svg>Profile<\/dt>/)
+    expect(text).toContain('System Hello System http://upstream.test')
+    expect(text).toContain('Profile $.customerId read from the request body')
+    expect(html).toMatch(/data-tone="outline"[^>]*>\$\.customerId</)
+  })
+
+  it('puts the system name on the page tab and the endpoint in the one h1', () => {
+    const html = view()
+    expect(html).toMatch(/data-slot="tab"[^>]*>Hello System</)
+    expect(html.match(/<h1/g)).toHaveLength(1)
+    expect(visibleText(html.slice(html.indexOf('<h1'), html.indexOf('</h1>')))).toBe(
+      'POST /hello/world Hello World',
+    )
+    expect(visibleText(html)).toContain('Copy as cURL')
   })
 
   it('renders profile key captures for data-collection endpoints', () => {
@@ -132,16 +137,9 @@ describe('EndpointView', () => {
     }
     const html = view({ endpoint: collectingEndpoint })
 
-    expect(html).toContain('lucide-save')
-    expect(html).toContain('aria-label="Captures profile keys"')
-    expect(html).toContain('title="Stores each key')
-    expect(html).not.toContain('Maps Profile ID to')
-    expect(html).not.toContain('>profileKey</code>')
-    expect(html).toMatch(/<code[^>]*cursor-help underline decoration-dotted[^>]*>order-id<\/code>/)
-    expect(html).not.toContain('aria-hidden="true">→</span>')
-    expect(visibleText(html)).toContain('captures')
-    expect(visibleText(html)).toMatch(/captures order-id .* from \$\.orderId/)
-    expect(visibleText(html)).not.toContain('$.orderId as order-id')
+    expect(html).toMatch(/<dt[^>]*><svg[^>]*lucide-save[^>]*>.*?<\/svg><span title="Stores each key[^"]*">Captures<\/span><\/dt>/)
+    expect(html).toMatch(/data-tone="pick"[^>]*>order-id</)
+    expect(visibleText(html)).toMatch(/Captures order-id .* from \$\.orderId/)
   })
 
   it('stacks multiple captures as one flow per line', () => {
@@ -154,12 +152,10 @@ describe('EndpointView', () => {
       ],
     }
     const html = view({ endpoint: collectingEndpoint })
+    const text = visibleText(html)
 
-    // Multi-capture rows switch to the "top-aligned" row variant...
-    expect(html).toContain('grid-cols-[22px_82px_minmax(0,1fr)] gap-2.5 items-start')
-    // ...and stack each capture's namespace-from-selector pair as its own line.
-    expect(html).toContain('flex flex-col items-start gap-1.5')
-    expect(html.match(/text-\[0\.85rem\] leading-\[1\.45\]/g)!.length).toBeGreaterThanOrEqual(2)
+    expect(text).toMatch(/order-id .* from \$\.orderId read from the request body shipment-id/)
+    expect(text).toMatch(/shipment-id .* from \$\.shipmentId read from the request body/)
   })
 
   it('renders key-resolved profile selectors as the key "from" its selector', () => {
@@ -170,12 +166,9 @@ describe('EndpointView', () => {
     const html = view({ endpoint: mappedEndpoint })
     const text = visibleText(html)
 
-    expect(html).not.toContain('>profileKey</code>')
-    expect(html).toMatch(/<code[^>]*cursor-help underline decoration-dotted[^>]*>event-id<\/code>/)
-    expect(html).not.toContain('aria-hidden="true">→</span>')
+    expect(html).toMatch(/data-tone="pick"[^>]*>event-id</)
     expect(html).toContain('title="Profile resolved via a previously captured key"')
-    expect(text).toContain('profile via')
-    expect(text).toMatch(/profile via event-id .* this endpoint from \$\.eventID/)
+    expect(text).toMatch(/Profile via event-id .* this endpoint from \$\.eventID/)
     expect(text).toContain('Needs a mapping captured by an earlier call')
   })
 
@@ -198,7 +191,6 @@ describe('EndpointView', () => {
     const text = visibleText(html)
 
     expect(html).toContain('role="tooltip"')
-    expect(html).toContain('group-hover:block group-focus-within:block')
     expect(text).toContain('Correlation key event-id')
     expect(text).toContain('Captured by')
     expect(text).toContain('Capture Endpoint')
@@ -208,45 +200,33 @@ describe('EndpointView', () => {
     expect(html).not.toContain(`href="/catalog/hello-system/resolve_ep"`)
   })
 
-  it('segments path and query profile selectors but keeps body selectors neutral', () => {
-    const pathEndpoint: EndpointDef = {
-      ...endpoint,
-      profileIdSelector: 'path:accountId',
+  it('names where a path, query, header or body selector reads from', () => {
+    const cases: Array<[string, string]> = [
+      ['path:accountId', 'accountId read from the path'],
+      ['query:customerId', 'customerId read from the query string'],
+      ['header:x-customer', 'x-customer read from a header'],
+      ['$.customerId', '$.customerId read from the request body'],
+    ]
+    for (const [selector, expected] of cases) {
+      const html = view({ endpoint: { ...endpoint, profileIdSelector: selector } })
+      expect(visibleText(html)).toContain(`Profile ${expected}`)
     }
-    const queryEndpoint: EndpointDef = {
-      ...endpoint,
-      profileIdSelector: 'query:customerId',
-    }
-    const pathHtml = view({ endpoint: pathEndpoint })
-    const queryHtml = view({ endpoint: queryEndpoint })
-    const bodyHtml = view()
-
-    expect(pathHtml).toMatch(/>path<\/code><code[^>]*>accountId<\/code>/)
-    expect(visibleText(pathHtml)).toContain('path accountId')
-    expect(queryHtml).toMatch(/>query<\/code><code[^>]*>customerId<\/code>/)
-    expect(visibleText(queryHtml)).toContain('query customerId')
-    expect(bodyHtml).toMatch(/<code[^>]*>\$\.customerId<\/code>/)
-    expect(bodyHtml).not.toContain('>path</code>')
-    expect(bodyHtml).not.toContain('>query</code>')
-    expect(visibleText(bodyHtml)).toContain('$.customerId')
   })
 
-  it('segments opaque and JWT-claim bearer profile selectors', () => {
+  it('names opaque and JWT-claim bearer profile selectors', () => {
     const opaqueHtml = view({ endpoint: { ...endpoint, profileIdSelector: 'bearer' } })
     const claimHtml = view({ endpoint: { ...endpoint, profileIdSelector: 'bearer:sub' } })
 
-    expect(opaqueHtml).toContain('>bearer</code>')
-    expect(visibleText(opaqueHtml)).toContain('bearer')
-    expect(claimHtml).toMatch(/>bearer<\/code><code[^>]*>sub<\/code>/)
-    expect(visibleText(claimHtml)).toContain('bearer sub')
+    expect(visibleText(opaqueHtml)).toContain('Profile bearer the whole bearer token')
+    expect(visibleText(claimHtml)).toContain('Profile sub read from a claim of the bearer token')
   })
 
   it('shows the resolved base URL value in the config', () => {
     expect(view()).toContain('http://upstream.test')
   })
 
-  it('shows a not-set marker in the config when the base URL env is missing', () => {
-    expect(view({ baseUrl: null })).toContain('base URL not set')
+  it('shows an alert tag in the config when the base URL env is missing', () => {
+    expect(view({ baseUrl: null, scenarios: [] })).toMatch(/data-tone="alert"[^>]*>.*?base URL not set</)
   })
 
   it('hides the base URL from the config when showBaseUrl is false', () => {
@@ -255,33 +235,40 @@ describe('EndpointView', () => {
     expect(html).not.toContain('not set')
   })
 
-  it('renders fixture status and headers outside the body json', () => {
+  it('shows a fixture as its status tag, its headers as key-value rows and its body as a named code block', () => {
     const html = view()
     const text = visibleText(html)
     const bodyHtml = fixtureHtml('accept-policy-body')
 
-    expect(text).toContain('HTTP 200 OK')
     expect(html).toMatch(/data-tone="ok"[^>]*>HTTP 200 OK</)
     expect(html.indexOf('HTTP 200 OK')).toBeLessThan(html.indexOf(bodyHtml))
-    expect(text).toContain('content-type application/json')
-    expect(text).not.toContain('Headers')
-    expect(text).not.toContain('content-type:')
-    // header name/value render as a separate dt/dd pair, not inline text
-    expect(html).toMatch(/<dt[^>]*><code[^>]*>content-type<\/code><\/dt><dd[^>]*><code[^>]*>application\/json<\/code><\/dd>/)
+    expect(html).toMatch(/<dl[^>]*aria-label="Response headers"[^>]*><dt[^>]*>content-type<\/dt><dd[^>]*>application\/json<\/dd>/)
     expect(text).not.toContain('Status 200')
-    // the server-highlighted html is injected verbatim into a code block
-    expect(html).toMatch(/data-slot="code-block"[^>]*><div[^>]*><pre class="shiki/)
+    expect(html).toMatch(/data-slot="code-block-head"[^>]*><span[^>]*>accept_policy\.json<\/span><button[^>]*aria-label="Copy accept_policy\.json"/)
     expect(html).toContain(bodyHtml)
   })
 
+  it('names a resolver scenario by its .mjs file', () => {
+    const html = view({
+      scenarios: [
+        { slug: 'dynamic', displayName: 'Dynamic', isDefault: false, kind: 'resolver', code: 'export default () => {}', html: fixtureHtml('resolver-code') },
+      ],
+    })
+    expect(html).toMatch(/data-slot="code-block-head"[^>]*><span[^>]*>dynamic\.mjs<\/span>/)
+    expect(html).toContain('resolver-code')
+  })
+
   it('uses status color tones by response family', () => {
-    const statusScenarios: ScenarioView[] = [
-      { slug: 'success', displayName: 'Success', isDefault: false, kind: 'fixture', json: fixtureJsonWithStatus(200), html: fixtureHtml('success-body') },
-      { slug: 'redirect', displayName: 'Redirect', isDefault: false, kind: 'fixture', json: fixtureJsonWithStatus(302), html: fixtureHtml('redirect-body') },
-      { slug: 'client_error', displayName: 'Client error', isDefault: false, kind: 'fixture', json: fixtureJsonWithStatus(404), html: fixtureHtml('client-error-body') },
-      { slug: 'server_error', displayName: 'Server error', isDefault: false, kind: 'fixture', json: fixtureJsonWithStatus(500), html: fixtureHtml('server-error-body') },
-    ]
-    const html = view({ scenarios: statusScenarios })
+    const html = view({
+      scenarios: [200, 302, 404, 500].map((status) => ({
+        slug: `s${status}`,
+        displayName: `Status ${status}`,
+        isDefault: false,
+        kind: 'fixture' as const,
+        json: fixtureJsonWithStatus(status),
+        html: fixtureHtml(`s${status}`),
+      })),
+    })
 
     expect(html).toMatch(/data-tone="ok"[^>]*>HTTP 200 OK</)
     expect(html).toMatch(/data-tone="pick"[^>]*>HTTP 302 Found</)
@@ -289,75 +276,51 @@ describe('EndpointView', () => {
     expect(html).toMatch(/data-tone="alert"[^>]*>HTTP 500 Internal Server Error</)
   })
 
-  it('renders scenario cards with friendly names only', () => {
+  it('titles each scenario with its friendly name under the Scenarios section', () => {
     const html = view()
+    const text = visibleText(html)
 
-    expect(visibleText(html)).toContain('Accept Policy')
-    expect(visibleText(html)).not.toContain('accept_policy')
-    expect(html).toContain('text-[0.95rem] font-semibold text-foreground')
-    expect(html.indexOf('>Accept Policy<')).toBeLessThan(html.indexOf('data-color="blue"'))
+    expect(html).toMatch(/<h2[^>]*>Scenarios<span[^>]*data-slot="count"[^>]*>1 \+ passthrough<\/span>/)
+    expect(text).toContain('Accept Policy')
+    expect(text).not.toContain('accept_policy ')
+    expect(html.match(/<h3/g)).toHaveLength(2)
   })
 
-  it('does not render the implicit real passthrough scenario', () => {
+  it('shows Passthrough last, collapsed, with where it forwards and the red live stamp', () => {
+    const html = view()
+    const passthrough = html.slice(html.lastIndexOf('<h3'))
+
+    expect(visibleText(passthrough)).toMatch(/^Passthrough → http:\/\/upstream\.test live/)
+    expect(passthrough).toMatch(/aria-expanded="false"/)
+    expect(passthrough).toMatch(/data-slot="stamp" data-color="red"[^>]*>live</)
+    expect(passthrough).toContain('Forwards each request to the base URL in')
+  })
+
+  it('hides where Passthrough forwards when showBaseUrl is false', () => {
     const html = view({ showBaseUrl: false })
 
-    expect(visibleText(html)).not.toContain('real Passthrough')
-    expect(visibleText(html)).not.toContain('Passthrough →')
+    expect(visibleText(html)).toContain('Passthrough')
     expect(html).not.toContain('http://upstream.test')
   })
 
-  it('renders scenarios as collapsible cards with bulk controls', () => {
+  it('collapses and expands scenarios, with bulk controls', () => {
     const html = view()
 
     expect(html).toContain('Expand all')
     expect(html).toContain('Collapse all')
-    expect(html).toContain('<article class="overflow-hidden rounded-lg border border-border bg-card')
-    expect(html).toContain('aria-expanded="true"')
-    expect(html).toContain('aria-controls=')
-  })
-
-  it('keeps the configuration panel unboxed', () => {
-    const html = view()
-    const sectionMatch = html.match(/<section class="([^"]*)" aria-label="Endpoint configuration">/)
-    const sectionClass = sectionMatch?.[1] ?? ''
-
-    expect(sectionClass).not.toContain('border-t')
-    expect(sectionClass).not.toContain('border-b')
-    expect(sectionClass).not.toContain('border')
-  })
-
-  it('centers the system name and base URL in the same row', () => {
-    const html = view()
-    const systemNameMatch = html.match(/<span class="([^"]*)">Hello System<\/span>/)
-    const baseUrlMatch = html.match(/<code class="([^"]*)">http:\/\/upstream\.test<\/code>/)
-
-    expect(systemNameMatch?.[1]).toContain('inline-flex')
-    expect(systemNameMatch?.[1]).toContain('items-center')
-    expect(systemNameMatch?.[1]).toContain('min-h-[28px]')
-    expect(baseUrlMatch?.[1]).toContain('inline-flex')
-    expect(baseUrlMatch?.[1]).toContain('items-center')
-    expect(baseUrlMatch?.[1]).toContain('min-h-[28px]')
-  })
-
-  it('uses the app accent color to tint the entire scenario card on title hover', () => {
-    const html = view()
-
-    expect(html).toContain('has-[:hover]:border-[rgba(var(--accent-rgb),0.58)]')
-    expect(html).toContain('has-[:hover]:bg-[var(--accent-tint)]')
-    expect(html).toContain('has-[:focus-visible]:border-[rgba(var(--accent-rgb),0.58)]')
-    expect(html).toContain('has-[:focus-visible]:bg-[var(--accent-tint)]')
-    // the toggle itself stays transparent so the card-level tint shows through
-    expect(html).toMatch(/<button type="button" class="flex w-full items-center justify-between[^"]*bg-transparent[^"]*"/)
+    expect(html).toMatch(/<button[^>]*aria-expanded="true" aria-controls="scenario-0-accept_policy"/)
+    expect(html).toMatch(/id="scenario-0-accept_policy"(?![^>]*hidden)/)
   })
 
   it('marks the default scenario with the blue default stamp', () => {
     const html = view()
 
     expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>default</)
+    expect(html.indexOf('>Accept Policy<')).toBeLessThan(html.indexOf('data-color="blue"'))
     expect(html).not.toContain('lucide-check')
   })
 
-  it('renders global endpoints without a profile selector', () => {
+  it('renders global endpoints with the blue global stamp and without a profile selector', () => {
     const globalEndpoint: EndpointDef = {
       slug: 'oauth_token',
       displayName: 'OAuth Token',
@@ -368,19 +331,17 @@ describe('EndpointView', () => {
       resolverScenarios: [],
     }
     const html = view({ endpoint: globalEndpoint })
-    expect(html).toContain('Global')
-    expect(html).not.toContain('Profile ID selector')
+    expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>global</)
+    expect(html).not.toContain('lucide-user-round')
   })
 
   it('does not show a schema-verified badge when the endpoint has no schema', () => {
     expect(view()).not.toContain('schema verified')
   })
 
-  it('shows a schema-verified badge at the top when the endpoint declares a schema', () => {
+  it('shows a schema-verified badge in the title when the endpoint declares a schema', () => {
     const withSchema: EndpointDef = { ...endpoint, schema: { responses: {} } }
     const html = view({ endpoint: withSchema })
-    expect(html).toContain('schema verified')
-    // "at the top": the badge appears before the configuration details
-    expect(html.indexOf('schema verified')).toBeLessThan(html.indexOf('Profile ID selector'))
+    expect(html.slice(html.indexOf('<h1'), html.indexOf('</h1>'))).toContain('schema verified')
   })
 })

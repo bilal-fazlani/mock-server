@@ -1,22 +1,27 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { ChevronDown, ChevronRight, FileCode, Globe } from 'lucide-react'
 import { ScenarioContent, parseFixtureJson } from '../../components/ScenarioContent'
 import { StatusPill } from '../../components/StatusPill'
+import { Button } from '../../components/ui/button'
+import { EmptyState } from '../../components/ui/empty-state'
 import { Stamp } from '../../components/ui/stamp'
+import { Count, Tag } from '../../components/ui/tag'
 import type { ScenarioView } from './scenario-view'
 
-export function EndpointScenarios({ scenarios }: { scenarios: ScenarioView[] }) {
+export function EndpointScenarios({
+  scenarios,
+  showBaseUrl = true,
+}: {
+  scenarios: ScenarioView[]
+  /** Whether Passthrough's title names where it forwards to. */
+  showBaseUrl?: boolean
+}) {
   const scenarioKeys = useMemo(() => scenarios.map((scenario) => scenario.slug), [scenarios])
-  const [collapsedKeys, setCollapsedKeys] = useState<Set<string>>(() => new Set())
-
-  function expandAll() {
-    setCollapsedKeys(new Set())
-  }
-
-  function collapseAll() {
-    setCollapsedKeys(new Set(scenarioKeys))
-  }
+  const [collapsedKeys, setCollapsedKeys] = useState<Set<string>>(
+    () => new Set(scenarios.filter((scenario) => scenario.kind === 'passthrough').map((s) => s.slug)),
+  )
 
   function toggleScenario(key: string) {
     setCollapsedKeys((current) => {
@@ -30,82 +35,90 @@ export function EndpointScenarios({ scenarios }: { scenarios: ScenarioView[] }) 
     })
   }
 
+  const declared = scenarios.filter((scenario) => scenario.kind !== 'passthrough').length
+  const hasPassthrough = declared < scenarios.length
+
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[0.95rem]">Scenarios</h2>
+    <section aria-labelledby="endpoint-scenarios">
+      <h2
+        id="endpoint-scenarios"
+        className="mt-space-6 mb-space-3 flex flex-wrap items-baseline gap-space-2 font-mono text-section"
+      >
+        Scenarios
+        <Count>
+          {declared}
+          {hasPassthrough && ' + passthrough'}
+        </Count>
         {scenarios.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className="bg-card px-2.5 py-1.5 text-[0.82rem] font-[550] text-secondary-foreground hover:border-muted-foreground hover:text-foreground"
-              onClick={expandAll}
-            >
+          <span className="ml-auto flex items-center gap-space-2 tracking-normal">
+            <Button size="sm" onClick={() => setCollapsedKeys(new Set())}>
               Expand all
-            </button>
-            <button
-              type="button"
-              className="bg-card px-2.5 py-1.5 text-[0.82rem] font-[550] text-secondary-foreground hover:border-muted-foreground hover:text-foreground"
-              onClick={collapseAll}
-            >
+            </Button>
+            <Button size="sm" onClick={() => setCollapsedKeys(new Set(scenarioKeys))}>
               Collapse all
-            </button>
-          </div>
+            </Button>
+          </span>
         )}
-      </div>
+      </h2>
 
       {scenarios.length === 0 ? (
-        <p className="rounded-lg border border-border bg-card px-[18px] py-4 text-secondary-foreground">
-          No scenarios declared.
-        </p>
+        <EmptyState title="No scenarios declared." />
       ) : (
-        <div className="grid gap-3">
-          {scenarios.map((scenario, index) => {
-            const isOpen = !collapsedKeys.has(scenario.slug)
-            const panelId = scenarioPanelId(scenario.slug, index)
-            const statusValue = scenario.kind === 'fixture' ? fixtureStatusValue(scenario.json) : null
-            return (
-              <article
-                key={scenario.slug}
-                className="overflow-hidden rounded-lg border border-border bg-card shadow-sm transition-colors duration-150 has-[:hover]:border-[rgba(var(--accent-rgb),0.58)] has-[:hover]:bg-[var(--accent-tint)] has-[:focus-visible]:border-[rgba(var(--accent-rgb),0.58)] has-[:focus-visible]:bg-[var(--accent-tint)]"
-              >
+        scenarios.map((scenario, index) => {
+          const isOpen = !collapsedKeys.has(scenario.slug)
+          const panelId = scenarioPanelId(scenario.slug, index)
+          const statusValue = scenario.kind === 'fixture' ? fixtureStatusValue(scenario.json) : null
+          const Chevron = isOpen ? ChevronDown : ChevronRight
+          const passthrough = scenario.kind === 'passthrough'
+          return (
+            <section
+              key={scenario.slug}
+              data-slot="scenario"
+              className="grid min-w-0 gap-space-3 border-b border-solid border-rule py-space-4 first:pt-0 last:border-b-0 last:pb-0"
+            >
+              <h3 className="m-0 flex min-w-0 flex-wrap items-center gap-x-[10px] gap-y-space-2 font-mono text-block-title">
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-2.5 rounded-none border-0 bg-transparent px-3.5 py-3 text-left text-foreground focus-visible:-outline-offset-2"
+                  className="-mx-1 inline-flex min-w-0 cursor-pointer items-center gap-[10px] rounded-card border-0 bg-transparent px-1 text-left font-[inherit] text-ink hover:underline"
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => toggleScenario(scenario.slug)}
                 >
-                  <span className="inline-flex min-w-0 items-center gap-2.5">
-                    <span
-                      aria-hidden="true"
-                      className={`size-[9px] flex-none border-b-2 border-r-2 border-muted-foreground transition-transform duration-150 ${isOpen ? 'rotate-45' : '-rotate-45'}`}
-                    />
-                    <span className="flex min-w-0 flex-col gap-1">
-                      <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                        <span className="text-[0.95rem] font-semibold text-foreground">{scenario.displayName}</span>
-                        <StatusPill value={statusValue} />
-                      </span>
-                      {scenario.summary && (
-                        <span className="text-[0.82rem] font-normal leading-[1.35] text-muted-foreground [overflow-wrap:anywhere]">
-                          {scenario.summary}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  {scenario.isDefault && (
-                    <Stamp color="blue" className="ml-auto flex-none">
-                      default
-                    </Stamp>
+                  <Chevron className="size-icon-small flex-none text-ink-muted" aria-hidden="true" />
+                  {passthrough && <Globe className="size-icon-small flex-none" aria-hidden="true" />}
+                  {scenario.kind === 'resolver' && (
+                    <FileCode className="size-icon-small flex-none" aria-hidden="true" />
                   )}
+                  <span className="[overflow-wrap:anywhere]">{scenario.displayName}</span>
                 </button>
-                <div id={panelId} className="pl-[33px] pr-3.5 pb-3.5 pt-0" hidden={!isOpen}>
-                  <ScenarioContent scenario={scenario} />
-                </div>
-              </article>
-            )
-          })}
-        </div>
+                <StatusPill value={statusValue} />
+                {passthrough &&
+                  showBaseUrl &&
+                  (scenario.url ? (
+                    <span className="min-w-0 font-mono text-[13px] leading-[17px] font-normal tracking-normal text-ink-muted [overflow-wrap:anywhere]">
+                      &rarr; {scenario.url}
+                    </span>
+                  ) : (
+                    <Tag tone="alert" problem>
+                      base URL not set
+                    </Tag>
+                  ))}
+                <span className="ml-auto flex items-center gap-space-3">
+                  {scenario.isDefault && <Stamp color="blue">default</Stamp>}
+                  {passthrough && <Stamp>live</Stamp>}
+                </span>
+              </h3>
+              {scenario.summary && (
+                <p className="m-0 font-sans text-small text-ink-muted [overflow-wrap:anywhere]">
+                  {scenario.summary}
+                </p>
+              )}
+              <div id={panelId} className="min-w-0" hidden={!isOpen}>
+                <ScenarioContent scenario={scenario} />
+              </div>
+            </section>
+          )
+        })
       )}
     </section>
   )

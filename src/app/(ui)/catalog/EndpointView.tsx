@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import type { ReactNode } from 'react'
 import { Save, Server, UserRound } from 'lucide-react'
 import { buildEndpointRequestExample } from '../../../lib/catalog/request-example'
 import {
@@ -10,6 +9,8 @@ import {
   type Selector,
 } from '../../../lib/catalog/selector'
 import type { Catalog, EndpointDef, SystemDef } from '../../../lib/catalog/types'
+import { KeyValue, KeyValueRow } from '../../components/ui/key-value'
+import { Stamp } from '../../components/ui/stamp'
 import { Tag } from '../../components/ui/tag'
 import { MethodBadge } from '../../components/MethodBadge'
 import { Page } from '../../components/Page'
@@ -18,15 +19,6 @@ import { catalogSystemHref } from './CatalogView'
 import { CopyCurlButton } from './CopyCurlButton'
 import { EndpointScenarios } from './EndpointScenarios'
 import type { ScenarioView } from './scenario-view'
-
-const configRowClass = (top: boolean) =>
-  `grid grid-cols-[22px_82px_minmax(0,1fr)] gap-2.5 ${top ? 'items-start' : 'items-center'}`
-
-const configIconTooltipClass = (top: boolean) =>
-  `inline-flex size-[22px] items-center justify-center cursor-help ${top ? 'min-h-[28px]' : ''}`
-
-const rowLabelClass =
-  'inline-flex items-center min-h-[28px] text-[0.68rem] font-bold tracking-[0.08em] uppercase text-ink-muted'
 
 export function EndpointView({
   system,
@@ -45,7 +37,6 @@ export function EndpointView({
 }) {
   const mockType = endpoint.mockType ?? 'profiled'
   const captureProfileKeys = endpoint.captureProfileKeys ?? []
-  const visibleScenarios = scenarios.filter((scenario) => scenario.slug !== 'real')
   const current = { systemSlug: system.slug, endpointSlug: endpoint.slug }
   const profileSelector = endpoint.profileIdSelector
     ? parseProfileIdSelectorSafely(endpoint.profileIdSelector)
@@ -62,7 +53,11 @@ export function EndpointView({
           </span>
           {endpoint.path}
           <span className="font-sans text-body font-normal text-ink-muted">{endpoint.displayName}</span>
-          {mockType === 'global' && <Tag className="self-center">Global</Tag>}
+          {mockType === 'global' && (
+            <Stamp color="blue" className="self-center">
+              global
+            </Stamp>
+          )}
           {endpoint.schema && (
             <span className="inline-flex self-center">
               <SchemaBadge />
@@ -72,86 +67,58 @@ export function EndpointView({
       }
       actions={<CopyCurlButton example={buildEndpointRequestExample(endpoint)} port={system.port} />}
     >
-      <div className="flex flex-col gap-5">
-        <section className="py-0.5" aria-label="Endpoint configuration">
-          <div className="flex flex-col gap-3">
-            <div className={configRowClass(false)}>
-              <span className={configIconTooltipClass(false)} title="System" aria-label="System">
-                <Server className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
+      <KeyValue aria-label="Endpoint configuration">
+        <KeyValueRow label="System" icon={<Server aria-hidden="true" />}>
+          <strong className="font-semibold">{system.displayName}</strong>
+          {showBaseUrl &&
+            (baseUrl ? (
+              <code className="font-mono text-small text-ink-muted">{baseUrl}</code>
+            ) : (
+              <Tag tone="alert" problem>
+                base URL not set
+              </Tag>
+            ))}
+        </KeyValueRow>
+        {mockType === 'profiled' && endpoint.profileIdSelector && (
+          <KeyValueRow
+            label={
+              profileViaKey ? (
+                <span title="Profile resolved via a previously captured key">Profile via</span>
+              ) : (
+                'Profile'
+              )
+            }
+            icon={<UserRound aria-hidden="true" />}
+          >
+            <ProfileSelectorDisplay raw={endpoint.profileIdSelector} catalog={catalog} current={current} />
+          </KeyValueRow>
+        )}
+        {mockType === 'profiled' && captureProfileKeys.length > 0 && (
+          <KeyValueRow
+            label={
+              <span title="Stores each key → this profile, so later calls can correlate by key alone">
+                Captures
               </span>
-              <span className={rowLabelClass}>system</span>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center min-h-[28px] leading-[1.15]">{system.displayName}</span>
-                {showBaseUrl &&
-                  (baseUrl ? (
-                    <code className="inline-flex items-center min-h-[28px] text-ink-muted leading-[1.15]">
-                      {baseUrl}
-                    </code>
-                  ) : (
-                    <span className="text-ink-muted">(base URL not set)</span>
-                  ))}
-              </div>
-            </div>
-            {mockType === 'profiled' && (
-              <>
-                <div className={configRowClass(profileViaKey)}>
-                  <span
-                    className={configIconTooltipClass(profileViaKey)}
-                    title={
-                      profileViaKey
-                        ? 'Profile resolved via a previously captured key'
-                        : 'Profile ID selector'
-                    }
-                    aria-label="Profile ID selector"
-                  >
-                    <UserRound className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
-                  </span>
-                  <span className={rowLabelClass}>{profileViaKey ? 'profile via' : 'profile'}</span>
-                  <div className="flex min-w-0 items-center gap-2 min-h-[28px]">
-                    <ProfileSelectorDisplay
-                      raw={endpoint.profileIdSelector}
-                      catalog={catalog}
-                      current={current}
-                    />
-                  </div>
-                </div>
-                {captureProfileKeys.length > 0 && (
-                  <div className={configRowClass(captureProfileKeys.length > 1)}>
-                    <span
-                      className={configIconTooltipClass(captureProfileKeys.length > 1)}
-                      title="Stores each key → this profile, so later calls can correlate by key alone"
-                      aria-label="Captures profile keys"
-                    >
-                      <Save className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
-                    </span>
-                    <span className={rowLabelClass}>captures</span>
-                    <div className="flex items-center min-h-[28px]">
-                      <div className="flex flex-col items-start gap-1.5">
-                        {captureProfileKeys.map((capture) => (
-                          <span
-                            key={`${capture.namespace}:${capture.keySelector}`}
-                            className="inline-flex flex-wrap items-center gap-2 text-ink-muted text-[0.85rem] leading-[1.45]"
-                          >
-                            <NamespaceChip
-                              namespace={capture.namespace}
-                              catalog={catalog}
-                              current={current}
-                            />
-                            <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
-                            <SelectorDisplay raw={capture.keySelector} />
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </section>
+            }
+            icon={<Save aria-hidden="true" />}
+          >
+            <span className="flex flex-col items-start gap-space-1">
+              {captureProfileKeys.map((capture) => (
+                <span
+                  key={`${capture.namespace}:${capture.keySelector}`}
+                  className="inline-flex flex-wrap items-center gap-space-2"
+                >
+                  <NamespaceChip namespace={capture.namespace} catalog={catalog} current={current} />
+                  <span className="text-ink-muted">from</span>
+                  <SelectorDisplay raw={capture.keySelector} />
+                </span>
+              ))}
+            </span>
+          </KeyValueRow>
+        )}
+      </KeyValue>
 
-        <EndpointScenarios scenarios={visibleScenarios} />
-      </div>
+      <EndpointScenarios scenarios={scenarios} showBaseUrl={showBaseUrl} />
     </Page>
   )
 }
@@ -161,37 +128,32 @@ function ProfileSelectorDisplay({
   catalog,
   current,
 }: {
-  raw: string | undefined
+  raw: string
   catalog: Catalog
   current: EndpointRef
 }) {
-  if (!raw) return null
-
   const selector = parseProfileIdSelectorSafely(raw)
   if (selector?.source === 'profileKey') {
     const nestedRaw = raw.slice(`profileKey:${selector.namespace}:`.length)
     return (
-      <span className="flex min-w-0 flex-col gap-[5px]">
-        <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="flex min-w-0 flex-col gap-space-1">
+        <span className="inline-flex flex-wrap items-center gap-space-2">
           <NamespaceChip namespace={selector.namespace} catalog={catalog} current={current} />
-          <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
+          <span className="text-ink-muted">from</span>
           <SelectorDisplay raw={nestedRaw} />
         </span>
-        <span className="text-ink-muted text-[0.78rem]">
-          Needs a mapping captured by an earlier call — responds 404 until then.
+        <span className="font-sans text-small text-ink-muted">
+          Needs a mapping captured by an earlier call. Responds 404 until then.
         </span>
       </span>
     )
   }
 
   if (selector?.source === 'bearer') {
-    return (
-      <SelectorSegmentGroup>
-        <SelectorSegment className="bg-tab-info text-tab-ink">bearer</SelectorSegment>
-        {selector.claim && (
-          <SelectorSegment className="bg-card text-ink font-bold">{selector.claim}</SelectorSegment>
-        )}
-      </SelectorSegmentGroup>
+    return selector.claim ? (
+      <SelectorValue value={selector.claim} source="read from a claim of the bearer token" />
+    ) : (
+      <SelectorValue value="bearer" source="the whole bearer token" />
     )
   }
 
@@ -222,19 +184,17 @@ function NamespaceChip({
 }) {
   const usage = collectNamespaceUsage(catalog, namespace)
   return (
-    <span className="group relative inline-flex outline-none" tabIndex={0}>
-      <SelectorSegmentGroup>
-        <SelectorSegment className="bg-manila text-tab-ink cursor-help underline decoration-dotted decoration-1 underline-offset-[3px]">
-          {namespace}
-        </SelectorSegment>
-      </SelectorSegmentGroup>
+    <span className="group relative inline-flex rounded-card" tabIndex={0}>
+      <Tag tone="pick" className="cursor-help underline decoration-dotted decoration-1 underline-offset-[3px]">
+        {namespace}
+      </Tag>
       <span
         className="absolute left-0 top-full z-40 hidden w-max max-w-[360px] pt-2 group-hover:block group-focus-within:block"
         role="tooltip"
       >
-        <span className="flex flex-col gap-3 rounded-lg border border-edge bg-card p-3 px-3.5 text-[0.82rem] leading-[1.4]">
-          <span className="text-ink font-[650]">
-            Correlation key <code className="text-ink">{namespace}</code>
+        <span className="flex w-[290px] flex-col gap-space-3 rounded-card border border-solid border-edge bg-card p-space-3 font-sans text-small text-ink">
+          <span className="font-mono text-block-title">
+            Correlation key <code>{namespace}</code>
           </span>
           <UsageSection
             label="Captured by"
@@ -266,10 +226,10 @@ function UsageSection({
   empty: string
 }) {
   return (
-    <span className="flex flex-col gap-[5px]">
-      <span className="text-ink-muted text-[0.66rem] font-bold tracking-[0.08em] uppercase">{label}</span>
+    <span className="flex flex-col gap-space-1">
+      <span className="font-mono text-label text-ink-muted">{label}</span>
       {entries.length === 0 ? (
-        <span className="text-ink">{empty}</span>
+        <span>{empty}</span>
       ) : (
         entries.map(({ system, endpoint }) => {
           const key = `${system.slug}/${endpoint.slug}`
@@ -279,15 +239,15 @@ function UsageSection({
             return (
               <span
                 key={key}
-                className="flex items-baseline gap-2 min-w-0 text-ink-muted no-underline"
+                className="flex min-w-0 items-baseline gap-space-2"
               >
-                <code className="flex-none text-ink-muted text-[0.7rem] font-bold">
+                <code className="flex-none font-mono text-tag text-ink-muted">
                   {endpoint.method.toUpperCase()}
                 </code>
-                <span className="min-w-0 text-ink font-[650] [overflow-wrap:anywhere]">
+                <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">
                   {endpoint.displayName}
                 </span>
-                <span className="flex-none text-ink-muted text-[0.7rem] italic">this endpoint</span>
+                <span className="flex-none text-ink-muted">this endpoint</span>
               </span>
             )
           }
@@ -295,12 +255,12 @@ function UsageSection({
             <Link
               key={key}
               href={`/catalog/${system.slug}/${endpoint.slug}`}
-              className="group/entry flex items-baseline gap-2 min-w-0 text-ink-muted no-underline"
+              className="flex min-w-0 items-baseline gap-space-2"
             >
-              <code className="flex-none text-ink-muted text-[0.7rem] font-bold">
+              <code className="flex-none font-mono text-tag text-ink-muted">
                 {endpoint.method.toUpperCase()}
               </code>
-              <span className="min-w-0 [overflow-wrap:anywhere] group-hover/entry:text-ink group-hover/entry:underline">
+              <span className="min-w-0 [overflow-wrap:anywhere]">
                 {endpoint.displayName}
               </span>
             </Link>
@@ -342,16 +302,16 @@ function SelectorDisplay({ raw }: { raw: string | undefined }) {
   if (!raw) return null
 
   const selector = parseSelectorSafely(raw)
-  if (!selector) return <code>{raw}</code>
+  if (!selector) return <SelectorValue value={raw} />
 
   if (selector.source === 'profileKey') {
     const nestedRaw = raw.slice(`profileKey:${selector.namespace}:`.length)
     return (
-      <SelectorSegmentGroup>
-        <SelectorSegment className="bg-chip text-ink">profileKey</SelectorSegment>
-        <SelectorSegment className="bg-manila text-tab-ink">{selector.namespace}</SelectorSegment>
-        <SelectorSegment className="bg-card text-ink font-bold">{nestedRaw}</SelectorSegment>
-      </SelectorSegmentGroup>
+      <span className="inline-flex flex-wrap items-center gap-space-2">
+        <Tag tone="pick">{selector.namespace}</Tag>
+        <span className="text-ink-muted">from</span>
+        <SelectorDisplay raw={nestedRaw} />
+      </span>
     )
   }
 
@@ -366,37 +326,30 @@ function parseSelectorSafely(raw: string): Selector | null {
   }
 }
 
+const DIRECT_SOURCE: Record<DirectSelector['source'], string> = {
+  body: 'read from the request body',
+  path: 'read from the path',
+  query: 'read from the query string',
+  header: 'read from a header',
+}
+
 function DirectSelectorDisplay({ selector, raw }: { selector: DirectSelector; raw: string }) {
-  if (selector.source === 'body') {
-    return (
-      <code className="inline-flex items-center min-h-[28px] rounded-card border border-edge bg-card px-2.5 py-1 text-ink font-bold leading-[1.15]">
-        {raw}
-      </code>
-    )
-  }
-
   return (
-    <SelectorSegmentGroup>
-      <SelectorSegment className="bg-tab-info text-tab-ink">{selector.source}</SelectorSegment>
-      <SelectorSegment className="bg-card text-ink font-bold">{selector.name}</SelectorSegment>
-    </SelectorSegmentGroup>
+    <SelectorValue
+      value={selector.source === 'body' ? raw : selector.name}
+      source={DIRECT_SOURCE[selector.source]}
+    />
   )
 }
 
-function SelectorSegmentGroup({ children }: { children: ReactNode }) {
+/** A selector as the design's key-value value: the name in an outline Tag, where it is read from beside it. */
+function SelectorValue({ value, source }: { value: string; source?: string }) {
   return (
-    <span className="inline-flex min-w-0 flex-nowrap items-center overflow-hidden rounded-card border border-edge text-ink-muted text-[0.9rem] leading-[1.45]">
-      {children}
+    <span className="inline-flex min-w-0 flex-wrap items-center gap-space-2">
+      <Tag tone="outline" className="whitespace-normal [overflow-wrap:anywhere]">
+        {value}
+      </Tag>
+      {source && <span className="text-ink-muted">{source}</span>}
     </span>
-  )
-}
-
-function SelectorSegment({ children, className }: { children: ReactNode; className: string }) {
-  return (
-    <code
-      className={`inline-flex items-center min-h-[28px] px-2.5 py-1 border-r border-edge font-[750] leading-[1.15] last:border-r-0 ${className}`}
-    >
-      {children}
-    </code>
   )
 }
