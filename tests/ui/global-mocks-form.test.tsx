@@ -142,10 +142,11 @@ describe('GlobalMocksForm catalog link', () => {
     expect(html).toContain('View in catalog')
   })
 
-  it('draws each global endpoint as a block with the global stamp and no mode tabs', () => {
+  it('draws each global endpoint as a block with no mode tabs and no global stamp', () => {
     const html = render([])
     expect(html).toContain('data-slot="endpoint-block"')
-    expect(html).toMatch(/data-slot="stamp" data-color="blue"[^>]*>global</)
+    // Every endpoint on this page is global, so the stamp would say nothing.
+    expect(html).not.toMatch(/data-slot="stamp"[^>]*>global</)
     expect(html).not.toContain('role="tablist"')
     expect(html).not.toContain('>Sequence<')
   })

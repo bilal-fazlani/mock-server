@@ -80,7 +80,6 @@ export function GlobalMocksForm({
                     method={endpoint.method}
                     path={endpoint.path}
                     name={endpoint.displayName}
-                    global
                     schema={Boolean(endpoint.schema)}
                   >
                     {stale && (

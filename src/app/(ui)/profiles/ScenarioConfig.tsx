@@ -96,6 +96,7 @@ export function ScenarioConfig({
     <>
       <Tabs
         value={mode}
+        activationMode="manual"
         onValueChange={(value) => (value === 'sequence' ? switchToSequence() : setMode('single'))}
       >
         <TabsList aria-label="Scenario mode">

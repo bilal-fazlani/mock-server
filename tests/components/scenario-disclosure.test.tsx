@@ -19,6 +19,12 @@ function renderModalBody(body: React.ReactElement): string {
 }
 
 describe('ScenarioHoverCardBody', () => {
+  it('reads the full status line for a less common status', () => {
+    const html = renderToStaticMarkup(
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e" option={{ displayName: 'Unpaid', status: 402, kind: 'fixture' }} />,
+    )
+    expect(html).toContain('HTTP 402 Payment Required')
+  })
   it('renders label, status tag, summary, and one link to the response', () => {
     const html = renderToStaticMarkup(
       <ScenarioHoverCardBody option={frozen} catalogHref="/catalog/s/e" onViewResponse={() => {}} />,
@@ -32,14 +38,14 @@ describe('ScenarioHoverCardBody', () => {
   })
   it('labels the resolver button as code and omits the pill without a status', () => {
     const html = renderToStaticMarkup(
-      <ScenarioHoverCardBody option={{ displayName: 'dynamic', summary: 's', kind: 'resolver' }} onViewResponse={() => {}} />,
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e" option={{ displayName: 'dynamic', summary: 's', kind: 'resolver' }} onViewResponse={() => {}} />,
     )
     expect(html).toContain('View resolver code')
     expect(html).not.toContain('HTTP')
   })
   it('renders passthrough with its live stamp and no response link', () => {
     const html = renderToStaticMarkup(
-      <ScenarioHoverCardBody option={{ displayName: 'Passthrough', summary: 'Forwards the request to the live upstream service.', kind: 'passthrough' }} />,
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e" option={{ displayName: 'Passthrough', summary: 'Forwards the request to the live upstream service.', kind: 'passthrough' }} />,
     )
     expect(html).toMatch(/data-slot="stamp" data-color="red"[^>]*>live</)
     expect(html).toContain('aria-hidden="true"><circle')
@@ -47,7 +53,7 @@ describe('ScenarioHoverCardBody', () => {
   })
   it('shows the resolved upstream url for passthrough when the base url is set', () => {
     const html = renderToStaticMarkup(
-      <ScenarioHoverCardBody
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e"
         option={{
           displayName: 'Passthrough',
           summary: 'Forwards the request to the live upstream service.',
@@ -62,7 +68,7 @@ describe('ScenarioHoverCardBody', () => {
   })
   it('warns which env var is unset for passthrough when the base url is missing', () => {
     const html = renderToStaticMarkup(
-      <ScenarioHoverCardBody
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e"
         option={{
           displayName: 'Passthrough',
           summary: 'Forwards the request to the live upstream service.',
@@ -77,7 +83,7 @@ describe('ScenarioHoverCardBody', () => {
   })
   it('warns for each unset client certificate var on passthrough', () => {
     const html = renderToStaticMarkup(
-      <ScenarioHoverCardBody
+      <ScenarioHoverCardBody catalogHref="/catalog/s/e"
         option={{
           displayName: 'Passthrough',
           kind: 'passthrough',
@@ -91,7 +97,7 @@ describe('ScenarioHoverCardBody', () => {
     expect(html).toContain('is not set')
   })
   it('omits the summary line when the option has none', () => {
-    const html = renderToStaticMarkup(<ScenarioHoverCardBody option={{ displayName: 'Plain', status: 200, kind: 'fixture' }} onViewResponse={() => {}} />)
+    const html = renderToStaticMarkup(<ScenarioHoverCardBody catalogHref="/catalog/s/e" option={{ displayName: 'Plain', status: 200, kind: 'fixture' }} onViewResponse={() => {}} />)
     expect(html).toContain('HTTP 200 OK')
     expect(html).not.toContain('data-slot="scenario-summary"')
   })

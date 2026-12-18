@@ -42,7 +42,7 @@ export function ScenarioHoverCardBody({
   onViewResponse,
 }: {
   option: ScenarioOption
-  catalogHref?: string
+  catalogHref: string
   onViewResponse?: () => void
 }) {
   const passthrough = option.kind === 'passthrough'
