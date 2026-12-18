@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.24.0](https://github.com/bilal-fazlani/mock-server/compare/v0.23.0...v0.24.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* a schema issue's `path` is now a JSONPath, `$.items[0].amount` instead of `/items/0/amount`, and `$` instead of `/` for the whole body. Inside a parameter's value it reads `query/tag[1]` instead of `query/tag/1`. This applies to the `details` of a mocked 400 or 500, to `trace.validation.issues` in the log API, and to startup and `validate` errors. The API contract is now 4.0.0.
+
+### Features
+
+* **ui:** link to the documentation from the header and where people get stuck ([7d0d353](https://github.com/bilal-fazlani/mock-server/commit/7d0d35381da26cc8afcdcf7421a96da6e750daa4))
+* **ui:** list every system on the catalog page and keep divider tabs for groups ([eb347d0](https://github.com/bilal-fazlani/mock-server/commit/eb347d0bc62912951e9caa33b18d14757d6ab786))
+* **ui:** use the width of a wide screen ([0111a82](https://github.com/bilal-fazlani/mock-server/commit/0111a82c012db9f7c638f3a3042230bc0144dab4))
+* write schema issue paths as jsonpath ([ccd0642](https://github.com/bilal-fazlani/mock-server/commit/ccd064209c1ceb5e3252f7ff398bb41e2e4ba14d))
+
+
+### Bug Fixes
+
+* **ui:** close a log entry even when its closing animation does not run ([dc29629](https://github.com/bilal-fazlani/mock-server/commit/dc2962966d1ebf223d5dbf51f25953b163b4eff9))
+
 ## [0.23.0](https://github.com/bilal-fazlani/mock-server/compare/v0.22.4...v0.23.0) (2026-12-18)
 
 
