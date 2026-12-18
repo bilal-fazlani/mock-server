@@ -15,20 +15,20 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="default" size="icon" aria-label="Toggle theme">
-          <Sun className="h-4 w-4 scale-100 dark:scale-0" />
-          <Moon className="absolute h-4 w-4 scale-0 dark:scale-100" />
+        <Button variant="ghost" size="icon-sm" aria-label="Toggle theme">
+          <Sun className="scale-100 dark:scale-0" aria-hidden="true" />
+          <Moon className="absolute scale-0 dark:scale-100" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          <Sun className="mr-2 h-4 w-4" /> Light
+          <Sun aria-hidden="true" /> Light
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          <Moon className="mr-2 h-4 w-4" /> Dark
+          <Moon aria-hidden="true" /> Dark
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          <Monitor className="mr-2 h-4 w-4" /> System
+          <Monitor aria-hidden="true" /> System
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

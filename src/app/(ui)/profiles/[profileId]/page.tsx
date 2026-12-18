@@ -7,7 +7,7 @@ import { getRuntime } from '../../../../lib/runtime'
 import { logLabels } from '../../logs/labels'
 import { toLogSummaryView } from '../../logs/types'
 import { ProfileForm } from '../ProfileForm'
-import { ProfilePageHeader } from '../ProfilePageHeader'
+import { ProfilePage } from '../ProfilePage'
 import { RecentActivity } from '../RecentActivity'
 
 export const dynamic = 'force-dynamic'
@@ -32,32 +32,33 @@ export default async function ProfileDetailPage({
     listLogSummaries(db, { profileId: profile.profileId, limit: 10 }),
   ])
   return (
-    <main className="grid gap-4">
-      <ProfilePageHeader
-        title={profile.displayName ?? profile.profileId}
-        profileId={profile.profileId}
-        meta={[
-          `Created ${formatUtc(profile.createdAt)}`,
-          `Modified ${formatUtc(profile.modifiedAt)}`,
-          ...(profile.expiresAt ? [formatExpiresIn(profile.expiresAt, now)] : []),
-        ].join(' · ')}
-        formId={profileFormId}
-        passthroughAsDefault={runtime.passthroughAsDefault}
-      />
-      <ProfileForm
-        catalog={runtime.catalog}
-        profile={profile}
-        passthroughAsDefault={runtime.passthroughAsDefault}
-        scenarioProgress={progressByEndpoint(profile, progress)}
-        formId={profileFormId}
-        env={process.env}
-      />
-      <RecentActivity
-        profileId={profile.profileId}
-        initialEntries={recentLogs.map(toLogSummaryView)}
-        labels={logLabels(runtime.catalog)}
-      />
-    </main>
+    <ProfilePage
+      title={profile.displayName ?? profile.profileId}
+      profileId={profile.profileId}
+      meta={[
+        `Created ${formatUtc(profile.createdAt)}`,
+        `Modified ${formatUtc(profile.modifiedAt)}`,
+        ...(profile.expiresAt ? [formatExpiresIn(profile.expiresAt, now)] : []),
+      ].join(' · ')}
+      formId={profileFormId}
+      passthroughAsDefault={runtime.passthroughAsDefault}
+    >
+      <div className="grid gap-4">
+        <ProfileForm
+          catalog={runtime.catalog}
+          profile={profile}
+          passthroughAsDefault={runtime.passthroughAsDefault}
+          scenarioProgress={progressByEndpoint(profile, progress)}
+          formId={profileFormId}
+          env={process.env}
+        />
+        <RecentActivity
+          profileId={profile.profileId}
+          initialEntries={recentLogs.map(toLogSummaryView)}
+          labels={logLabels(runtime.catalog)}
+        />
+      </div>
+    </ProfilePage>
   )
 }
 

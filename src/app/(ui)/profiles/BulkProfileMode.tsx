@@ -72,11 +72,7 @@ export function bulkSaveLabel({ plan }: BulkSummary): string {
 
 export function ProfileTitle({ title, bulkTitle }: { title: string; bulkTitle?: string }) {
   const state = useBulkProfile()
-  return (
-    <h1 className="min-w-0 [overflow-wrap:anywhere]">
-      {state?.bulk && bulkTitle ? bulkTitle : title}
-    </h1>
-  )
+  return <>{state?.bulk && bulkTitle ? bulkTitle : title}</>
 }
 
 export function SaveProfileButton({ formId }: { formId: string }) {
@@ -89,7 +85,6 @@ export function SaveProfileButton({ formId }: { formId: string }) {
       id="profile-save-button"
       form={formId}
       disabled={summary !== null && summary.plan.save.length === 0}
-      className="h-9 gap-2 px-3.5"
     >
       <Save className="size-4" aria-hidden="true" />
       {summary ? bulkSaveLabel(summary) : 'Save profile'}

@@ -2,7 +2,7 @@ import { getDb, listProfileIds } from '../../../../lib/profiles/store'
 import { getRuntime } from '../../../../lib/runtime'
 import { BulkProfileProvider } from '../BulkProfileMode'
 import { ProfileForm } from '../ProfileForm'
-import { ProfilePageHeader } from '../ProfilePageHeader'
+import { ProfilePage } from '../ProfilePage'
 import { normalizeProfileQuery } from '../search-query'
 
 // Render per request: the form's scenario options and implicit-scenario
@@ -22,13 +22,12 @@ export default async function NewProfilePage({
   const existingProfileIds = await listProfileIds(await getDb())
   return (
     <BulkProfileProvider existingProfileIds={existingProfileIds}>
-      <main className="grid gap-4">
-        <ProfilePageHeader
-          title="New mock profile"
-          bulkTitle="New mock profiles"
-          formId={profileFormId}
-          passthroughAsDefault={getRuntime().passthroughAsDefault}
-        />
+      <ProfilePage
+        title="New mock profile"
+        bulkTitle="New mock profiles"
+        formId={profileFormId}
+        passthroughAsDefault={getRuntime().passthroughAsDefault}
+      >
         <ProfileForm
           catalog={getRuntime().catalog}
           passthroughAsDefault={getRuntime().passthroughAsDefault}
@@ -36,7 +35,7 @@ export default async function NewProfilePage({
           env={process.env}
           initialProfileId={initialProfileId}
         />
-      </main>
+      </ProfilePage>
     </BulkProfileProvider>
   )
 }

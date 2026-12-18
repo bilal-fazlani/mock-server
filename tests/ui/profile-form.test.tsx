@@ -2,7 +2,6 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '../../src/lib/catalog/types'
 import { ProfileForm } from '../../src/app/(ui)/profiles/ProfileForm'
-import UiLayout from '../../src/app/(ui)/layout'
 
 const catalog: Catalog = {
   systems: [
@@ -99,13 +98,6 @@ describe('ProfileForm', () => {
     )
     expect(html).toContain('<form id="profile-form"')
     expect(html).not.toContain('Save profile')
-  })
-
-  it('allows the page shell to grow on wide viewports', () => {
-    const html = renderToStaticMarkup(<UiLayout>{null}</UiLayout>)
-    expect(html).toContain(
-      '<div class="mx-auto w-full max-w-[1280px] px-6 pt-7 pb-16 has-[&gt;[data-wide-page]]:max-w-[1920px]">',
-    )
   })
 
   it('allows endpoint cards and paths to shrink on narrow screens', () => {

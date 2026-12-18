@@ -200,7 +200,7 @@ describe('button call sites', () => {
     'src/app/(ui)/profiles/CopyProfileIdButton.tsx',
     'src/app/(ui)/profiles/DeleteProfileButton.tsx',
     'src/app/(ui)/profiles/MockAllPassthroughButton.tsx',
-    'src/app/(ui)/profiles/ProfilePageHeader.tsx',
+    'src/app/(ui)/profiles/ProfilePage.tsx',
     'src/app/(ui)/profiles/RecentActivity.tsx',
     'src/app/components/ThemeToggle.tsx',
   ]

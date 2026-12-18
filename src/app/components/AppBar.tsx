@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { Mark } from "@/app/components/Mark";
+import { AppBarNav } from "@/app/components/AppBarNav";
+import { ThemeToggle } from "@/app/components/ThemeToggle";
+import { Tab } from "@/app/components/ui/tab";
+
+export function AppBar({
+  version,
+  commit,
+  environmentName,
+}: {
+  version: string;
+  commit: string;
+  environmentName?: string | null;
+}) {
+  return (
+    <header className="flex min-h-[49px] items-stretch gap-space-6 border-0 border-b border-solid border-edge bg-card px-space-6 font-mono">
+      <Link href="/" className="flex items-center gap-space-2 text-ink no-underline hover:text-ink hover:no-underline">
+        <Mark />
+        <span className="font-mono text-wordmark whitespace-nowrap text-ink">mock-server/</span>
+      </Link>
+      <span
+        className="-ml-[calc(var(--space-6)-var(--space-2))] self-center font-mono text-label leading-none text-ink-muted"
+        title={`git ${commit}`}
+      >
+        v{version}
+      </span>
+      {environmentName && (
+        <Tab
+          className="-ml-[calc(var(--space-6)-var(--space-3))] self-end"
+          title="Environment name (MOCK_ENVIRONMENT_NAME)"
+        >
+          {environmentName}
+        </Tab>
+      )}
+      <AppBarNav />
+      <div className="ml-auto flex items-center gap-space-2">
+        <ThemeToggle />
+      </div>
+    </header>
+  );
+}

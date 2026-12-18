@@ -10,9 +10,9 @@ import {
   type Selector,
 } from '../../../lib/catalog/selector'
 import type { Catalog, EndpointDef, SystemDef } from '../../../lib/catalog/types'
-import { Button } from '../../components/ui/button'
+import { Tag } from '../../components/ui/tag'
 import { MethodBadge } from '../../components/MethodBadge'
-import { StickyPageHeader } from '../../components/StickyPageHeader'
+import { Page } from '../../components/Page'
 import { SchemaBadge } from '../../components/SchemaBadge'
 import { catalogSystemHref } from './CatalogView'
 import { CopyCurlButton } from './CopyCurlButton'
@@ -52,106 +52,107 @@ export function EndpointView({
     : null
   const profileViaKey = profileSelector?.source === 'profileKey'
   return (
-    <main className="flex flex-col gap-5">
-      <StickyPageHeader className="mb-0.5">
-        <Button asChild variant="default">
-          <Link href={catalogSystemHref(system.slug)}>← Catalog</Link>
-        </Button>
-        <div className="flex min-w-0 flex-[1_1_420px] flex-wrap items-center gap-3">
-          <MethodBadge method={endpoint.method} />
-          <code className="font-mono text-base [overflow-wrap:anywhere]">{endpoint.path}</code>
-          <span className="text-ink-muted">{endpoint.displayName}</span>
-          {mockType === 'global' && (
-            <span className="rounded-card bg-chip px-2 py-0.5 text-[0.72rem] font-semibold uppercase text-ink">
-              Global
+    <Page
+      tab={system.displayName}
+      back={{ href: catalogSystemHref(system.slug), label: 'Catalog' }}
+      title={
+        <>
+          <span className="inline-flex self-center">
+            <MethodBadge method={endpoint.method} />
+          </span>
+          {endpoint.path}
+          <span className="font-sans text-body font-normal text-ink-muted">{endpoint.displayName}</span>
+          {mockType === 'global' && <Tag className="self-center">Global</Tag>}
+          {endpoint.schema && (
+            <span className="inline-flex self-center">
+              <SchemaBadge />
             </span>
           )}
-          {endpoint.schema && <SchemaBadge />}
-          <span className="inline-flex ml-auto">
-            <CopyCurlButton example={buildEndpointRequestExample(endpoint)} port={system.port} />
-          </span>
-        </div>
-      </StickyPageHeader>
-
-      <section className="py-0.5" aria-label="Endpoint configuration">
-        <div className="flex flex-col gap-3">
-          <div className={configRowClass(false)}>
-            <span className={configIconTooltipClass(false)} title="System" aria-label="System">
-              <Server className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
-            </span>
-            <span className={rowLabelClass}>system</span>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center min-h-[28px] leading-[1.15]">{system.displayName}</span>
-              {showBaseUrl &&
-                (baseUrl ? (
-                  <code className="inline-flex items-center min-h-[28px] text-ink-muted leading-[1.15]">
-                    {baseUrl}
-                  </code>
-                ) : (
-                  <span className="text-ink-muted">(base URL not set)</span>
-                ))}
-            </div>
-          </div>
-          {mockType === 'profiled' && (
-            <>
-              <div className={configRowClass(profileViaKey)}>
-                <span
-                  className={configIconTooltipClass(profileViaKey)}
-                  title={
-                    profileViaKey
-                      ? 'Profile resolved via a previously captured key'
-                      : 'Profile ID selector'
-                  }
-                  aria-label="Profile ID selector"
-                >
-                  <UserRound className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
-                </span>
-                <span className={rowLabelClass}>{profileViaKey ? 'profile via' : 'profile'}</span>
-                <div className="flex min-w-0 items-center gap-2 min-h-[28px]">
-                  <ProfileSelectorDisplay
-                    raw={endpoint.profileIdSelector}
-                    catalog={catalog}
-                    current={current}
-                  />
-                </div>
+        </>
+      }
+      actions={<CopyCurlButton example={buildEndpointRequestExample(endpoint)} port={system.port} />}
+    >
+      <div className="flex flex-col gap-5">
+        <section className="py-0.5" aria-label="Endpoint configuration">
+          <div className="flex flex-col gap-3">
+            <div className={configRowClass(false)}>
+              <span className={configIconTooltipClass(false)} title="System" aria-label="System">
+                <Server className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
+              </span>
+              <span className={rowLabelClass}>system</span>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center min-h-[28px] leading-[1.15]">{system.displayName}</span>
+                {showBaseUrl &&
+                  (baseUrl ? (
+                    <code className="inline-flex items-center min-h-[28px] text-ink-muted leading-[1.15]">
+                      {baseUrl}
+                    </code>
+                  ) : (
+                    <span className="text-ink-muted">(base URL not set)</span>
+                  ))}
               </div>
-              {captureProfileKeys.length > 0 && (
-                <div className={configRowClass(captureProfileKeys.length > 1)}>
+            </div>
+            {mockType === 'profiled' && (
+              <>
+                <div className={configRowClass(profileViaKey)}>
                   <span
-                    className={configIconTooltipClass(captureProfileKeys.length > 1)}
-                    title="Stores each key → this profile, so later calls can correlate by key alone"
-                    aria-label="Captures profile keys"
+                    className={configIconTooltipClass(profileViaKey)}
+                    title={
+                      profileViaKey
+                        ? 'Profile resolved via a previously captured key'
+                        : 'Profile ID selector'
+                    }
+                    aria-label="Profile ID selector"
                   >
-                    <Save className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
+                    <UserRound className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
                   </span>
-                  <span className={rowLabelClass}>captures</span>
-                  <div className="flex items-center min-h-[28px]">
-                    <div className="flex flex-col items-start gap-1.5">
-                      {captureProfileKeys.map((capture) => (
-                        <span
-                          key={`${capture.namespace}:${capture.keySelector}`}
-                          className="inline-flex flex-wrap items-center gap-2 text-ink-muted text-[0.85rem] leading-[1.45]"
-                        >
-                          <NamespaceChip
-                            namespace={capture.namespace}
-                            catalog={catalog}
-                            current={current}
-                          />
-                          <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
-                          <SelectorDisplay raw={capture.keySelector} />
-                        </span>
-                      ))}
-                    </div>
+                  <span className={rowLabelClass}>{profileViaKey ? 'profile via' : 'profile'}</span>
+                  <div className="flex min-w-0 items-center gap-2 min-h-[28px]">
+                    <ProfileSelectorDisplay
+                      raw={endpoint.profileIdSelector}
+                      catalog={catalog}
+                      current={current}
+                    />
                   </div>
                 </div>
-              )}
-            </>
-          )}
-        </div>
-      </section>
+                {captureProfileKeys.length > 0 && (
+                  <div className={configRowClass(captureProfileKeys.length > 1)}>
+                    <span
+                      className={configIconTooltipClass(captureProfileKeys.length > 1)}
+                      title="Stores each key → this profile, so later calls can correlate by key alone"
+                      aria-label="Captures profile keys"
+                    >
+                      <Save className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
+                    </span>
+                    <span className={rowLabelClass}>captures</span>
+                    <div className="flex items-center min-h-[28px]">
+                      <div className="flex flex-col items-start gap-1.5">
+                        {captureProfileKeys.map((capture) => (
+                          <span
+                            key={`${capture.namespace}:${capture.keySelector}`}
+                            className="inline-flex flex-wrap items-center gap-2 text-ink-muted text-[0.85rem] leading-[1.45]"
+                          >
+                            <NamespaceChip
+                              namespace={capture.namespace}
+                              catalog={catalog}
+                              current={current}
+                            />
+                            <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
+                            <SelectorDisplay raw={capture.keySelector} />
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </section>
 
-      <EndpointScenarios scenarios={visibleScenarios} />
-    </main>
+        <EndpointScenarios scenarios={visibleScenarios} />
+      </div>
+    </Page>
   )
 }
 

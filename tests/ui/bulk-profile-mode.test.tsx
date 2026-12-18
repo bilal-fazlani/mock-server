@@ -4,7 +4,7 @@ import type { Catalog } from '../../src/lib/catalog/types'
 import { planBulkSave } from '../../src/lib/profiles/bulk-ids'
 import { BulkProfileProvider, bulkSaveLabel } from '../../src/app/(ui)/profiles/BulkProfileMode'
 import { ProfileForm } from '../../src/app/(ui)/profiles/ProfileForm'
-import { ProfilePageHeader } from '../../src/app/(ui)/profiles/ProfilePageHeader'
+import { ProfilePage } from '../../src/app/(ui)/profiles/ProfilePage'
 
 const catalog: Catalog = { systems: [] }
 const profile = { profileId: 'c1', endpointScenarios: {}, createdAt: new Date(), modifiedAt: new Date() }
@@ -18,7 +18,7 @@ describe('bulk profile mode', () => {
   it('offers "Create several" on a new profile, starting in single mode', () => {
     const html = renderToStaticMarkup(
       <BulkProfileProvider existingProfileIds={[]}>
-        <ProfilePageHeader title="New mock profile" bulkTitle="New mock profiles" formId="profile-form" />
+        <ProfilePage title="New mock profile" bulkTitle="New mock profiles" formId="profile-form" />
         <ProfileForm catalog={catalog} passthroughAsDefault={false} />
       </BulkProfileProvider>,
     )

@@ -88,6 +88,33 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 
 The tickets that build each primitive add its row.
 
+## The shell
+
+| Piece | File | Reference |
+|---|---|---|
+| AppBar: the mark, `mock-server/`, the version (commit in its title), the environment tab, the page links, the theme button | `components/AppBar.tsx`, `components/AppBarNav.tsx`, `components/Mark.tsx`, `components/ThemeToggle.tsx` | `AppBar` |
+| Page: the page tab, the sticky head on the red rule, the meta line, the card | `components/Page.tsx` | `Page` |
+
+`(ui)/layout.tsx` draws the app bar on every route and holds the page width: `page` wide with a `space-6` gutter, and up to 1920px when the page carries `data-wide-page` (the logs page). `AppBarNav` puts the red rule under the current page's link from the path: Profiles on `/` and under `/profiles`, every other link under its own path. A new top-level page adds its link to `PAGES` there.
+
+A new page returns one `Page` and nothing else at its top level:
+
+```tsx
+<Page
+  tab="Profiles"                                  // the app bar item, as written there; an endpoint's system name
+  back={{ href: '/', label: 'All profiles' }}     // detail pages only
+  title="Frozen account, flaky greeting"          // the one h1; pass tags or muted text beside it as elements
+  count="3 profiles"                              // optional, ink-muted mono beside the title
+  actions={<><DeleteButton /><SaveButton /></>}   // the primary button last
+  meta="Created 2026-12-18 01:22 UTC"             // optional
+  wide                                            // the logs page only
+>
+  {/* content, directly on the card */}
+</Page>
+```
+
+`Page` renders the `main` landmark, so the page does not add its own. Put no card inside it to group things.
+
 ## Rules a change must keep
 
 - **No colour value in a component.** Every colour is a token utility. A new need gets a token in `tokens.json` first.
