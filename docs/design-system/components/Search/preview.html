@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv">
+  <label class="ms-search" style="max-width:520px"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="ms-input" type="search" placeholder="Search by profile ID or display name" aria-label="Search profiles"><kbd class="ms-kbd">/</kbd></label>
+  <div class="pv-row"><label class="ms-search pv-grow"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="ms-input ms-input--mono" type="search" value="endpoint:wallet_balance profile:customer-123" aria-label="Search logs"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Clear search"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></label>
+    <button class="ms-btn" aria-pressed="true"><span class="ms-dot"></span> Live</button>
+    <button class="ms-btn ms-btn--ghost ms-btn--icon" aria-label="More log actions"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /><circle cx="5" cy="12" r="1" /></svg></button></div>
+</div>
+</body>
+</html>

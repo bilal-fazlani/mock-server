@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Note: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <div class="ms-note" role="status"><span class="ms-tab ms-tab--tip">saved</span>
+    <div class="ms-note__card"><span class="ms-note__body">Saved <span class="ms-code-inline">customer-123</span>. Requests that carry this ID now get its scenarios.</span>
+      <span class="ms-note__actions"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Dismiss"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></span></div></div>
+  <div class="ms-note" role="alert"><span class="ms-tab ms-tab--warn">warning</span>
+    <div class="ms-note__card"><span class="ms-note__body">2 IDs already have profiles: <span class="ms-code-inline">customer-101</span> <span class="ms-code-inline">customer-102</span></span>
+      <span class="ms-note__actions"><span class="ms-seg" role="radiogroup" aria-label="Existing profiles"><button class="ms-seg__item" role="radio" aria-checked="true">Skip them</button><button class="ms-seg__item" role="radio" aria-checked="false">Overwrite them</button></span></span></div></div>
+  <div class="ms-note" role="note"><span class="ms-tab ms-tab--warn">warning</span>
+    <div class="ms-note__card"><span class="ms-note__body"><strong class="ms-note__title">Base URL not set</strong>Set <span class="ms-code-inline">HELLO_SYSTEM_BASE_URL</span> to forward passthrough and unmatched requests. Until then they fail.</span></div></div>
+  <div class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span><span class="ms-code-inline">HELLO_SYSTEM_BASE_URL</span> is not set. Requests will fail.</span></div>
+</div>
+</body>
+</html>

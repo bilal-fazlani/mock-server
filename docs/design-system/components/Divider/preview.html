@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Divider: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <div>
+    <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">:9999 · 4 endpoints</span></div>
+    <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/orders</code><span class="ms-muted">Create Order</span></a>
+    <a class="ms-rowlink" href="#"><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span></a>
+    <div class="ms-divider"><span class="ms-tab">Payments</span><span class="ms-divider__meta">:9998 · 1 endpoint</span></div>
+    <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/wallet/balance</code><span class="ms-muted">Wallet Balance</span></a>
+  </div>
+</div>
+</body>
+</html>

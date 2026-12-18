@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Card: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv-row pv-row--top">
+  <div class="ms-tabbed" style="width:300px">
+    <span class="ms-tab">profile</span>
+    <div class="ms-card">
+      <h3 class="ms-card__title">customer-123</h3>
+      <div class="ms-card__body ms-stack">
+        <p>Frozen account, flaky greeting.</p>
+        <dl class="ms-kv">
+          <dt>Modified</dt><dd class="ms-mono">2026-12-18 01:22 UTC</dd>
+          <dt>Expiry</dt><dd>Never</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="ms-card" style="width:260px">
+    <h3 class="ms-card__title">Untabbed, titled</h3>
+    <div class="ms-card__body"><p class="ms-muted">A card with a title carries the red rule. Its corners stay round when no tab sits on it.</p></div>
+  </div>
+  <div class="ms-card" style="width:220px">
+    <div class="ms-card__body"><p class="ms-muted">A card with no title has no red rule.</p></div>
+    <span class="ms-hole"></span>
+  </div>
+</div>
+</body>
+</html>

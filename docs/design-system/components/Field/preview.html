@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Field: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card" style="grid-template-columns:1fr 1fr;align-items:start">
+  <label class="ms-field"><span class="ms-label ms-label--strong">Profile ID</span>
+    <span class="ms-hint">Business identifier, e.g. customer-123</span>
+    <span class="ms-group"><input class="ms-input ms-input--mono" readonly value="customer-123"><button class="ms-btn ms-btn--icon" aria-label="Copy profile ID"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></span>
+  </label>
+  <label class="ms-field"><span class="ms-label ms-label--strong">Display name <span class="ms-muted">(optional)</span></span>
+    <span class="ms-hint">Shown in the profile list and in logs</span>
+    <input class="ms-input" value="Frozen account, flaky greeting">
+  </label>
+  <label class="ms-field"><span class="ms-label ms-label--strong">Profile IDs</span>
+    <span class="ms-hint">One per line, or separated by commas or spaces</span>
+    <textarea class="ms-textarea ms-textarea--mono" rows="5">customer-101
+customer-102
+customer-103</textarea>
+    <span class="ms-row ms-hint"><strong style="color:var(--ink)">3 IDs</strong><span>1 duplicate ignored</span></span>
+  </label>
+  <div class="ms-stack">
+    <label class="ms-field"><span class="ms-label ms-label--strong">Expiry</span><input class="ms-input" placeholder="Never"></label>
+    <label class="ms-field"><span class="ms-label ms-label--strong">Profile ID</span>
+      <input class="ms-input ms-input--mono" aria-invalid="true" aria-describedby="e1" value="customer 123">
+      <span class="ms-inline-alert" id="e1"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>A profile ID cannot contain spaces.</span></span></label>
+    <label class="ms-field"><span class="ms-label ms-label--strong">Base URL</span><input class="ms-input ms-input--mono" disabled value="set by HELLO_SYSTEM_BASE_URL"></label>
+  </div>
+</div>
+</body>
+</html>

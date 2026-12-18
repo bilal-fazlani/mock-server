@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Segmented: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card pv-row">
+  <div class="ms-seg" role="radiogroup" aria-label="Existing profiles">
+    <button class="ms-seg__item" role="radio" aria-checked="true">Skip them</button>
+    <button class="ms-seg__item" role="radio" aria-checked="false">Overwrite them</button>
+  </div>
+  <div class="ms-seg" role="radiogroup" aria-label="Time zone">
+    <button class="ms-seg__item" role="radio" aria-checked="false">Local</button>
+    <button class="ms-seg__item" role="radio" aria-checked="true">UTC</button>
+  </div>
+</div>
+</body>
+</html>

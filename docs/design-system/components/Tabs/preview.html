@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tabs: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode">
+      <label class="ms-tabs__tab"><input type="radio" name="m" checked> Single</label>
+      <label class="ms-tabs__tab"><input type="radio" name="m"> Sequence</label>
+    </div>
+    <div class="ms-choices" style="padding-top:12px">
+      <label class="ms-choice"><input type="radio" name="s" checked><span class="ms-choice__hole"></span>Accepted</label>
+      <label class="ms-choice" data-tone="live"><input type="radio" name="s"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+    </div>
+  </div>
+</div>
+</body>
+</html>

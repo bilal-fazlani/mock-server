@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScenarioPicker: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <div class="pv-row"><span class="pv-cap">Default picked</span><div class="ms-choices">
+    <label class="ms-choice"><input type="radio" name="a" checked><span class="ms-choice__hole"></span>Active</label>
+    <label class="ms-choice" data-tone="changed"><input type="radio" name="a"><span class="ms-choice__hole"></span>Frozen</label>
+    <label class="ms-choice" data-tone="live"><input type="radio" name="a"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label></div></div>
+  <div class="pv-row"><span class="pv-cap">Changed</span><div class="ms-choices">
+    <label class="ms-choice"><input type="radio" name="b"><span class="ms-choice__hole"></span>Settled</label>
+    <label class="ms-choice" data-tone="changed"><input type="radio" name="b" checked><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg>dynamic</label>
+    <label class="ms-choice" data-tone="changed"><input type="radio" name="b"><span class="ms-choice__hole"></span>Failure</label>
+    <label class="ms-choice" data-tone="changed" data-unavailable><input type="radio" name="b" disabled><span class="ms-choice__hole"></span>Pending</label>
+    <label class="ms-choice" data-tone="live"><input type="radio" name="b"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label></div></div>
+  <div class="pv-row"><span class="pv-cap">Live picked</span><div class="ms-choices">
+    <label class="ms-choice"><input type="radio" name="c"><span class="ms-choice__hole"></span>Accepted</label>
+    <label class="ms-choice" data-tone="live"><input type="radio" name="c" checked><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg></label></div><span class="ms-stamp">live</span></div>
+  <p class="ms-hint">Try them: these are real radio groups.</p>
+</div>
+</body>
+</html>

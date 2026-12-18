@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>StaleSelection: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card" style="gap:22px">
+  <div class="ms-stack"><span class="pv-cap" style="width:auto">In the profile list</span>
+    <table class="ms-table">
+      <tbody>
+        <tr class="is-link"><td><a href="#">agent-run-42</a> <span class="ms-tag ms-tag--alert" title="Needs updating: has stale scenario selections"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> stale</span></td><td class="ms-muted">—</td><td class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td>Expires in 2h</td><td class="ms-muted">—</td></tr>
+      </tbody>
+    </table></div>
+  <div class="ms-stack"><span class="pv-cap" style="width:auto">On the profile</span>
+    <div>
+      <div class="ms-page__head" style="padding-top:0"><h1 class="ms-page__title">agent-run-42</h1>
+        <div class="ms-page__actions"><button class="ms-btn ms-btn--icon" aria-label="Delete profile"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg></button><button class="ms-btn ms-btn--primary" disabled aria-describedby="stale-note"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg> Save profile</button></div></div>
+      <div class="ms-note" role="alert" id="stale-note"><span class="ms-tab ms-tab--warn">warning</span>
+        <div class="ms-note__card"><span class="ms-note__body">1 stale selection. <strong>Customer Status</strong> is set to a scenario the catalog no longer has. Pick a new one to save this profile.</span>
+          <span class="ms-note__actions"><a class="ms-btn ms-btn--sm" href="#">Show it</a></span></div></div>
+    </div></div>
+  <div class="ms-stack"><span class="pv-cap" style="width:auto">On the endpoint</span>
+    <section class="ms-endpoint" style="padding-top:0">
+      <h3 class="ms-endpoint__title"><span class="ms-tag">GET</span><span class="ms-endpoint__path">/customers/{customerId}/status</span><span class="ms-endpoint__name">Customer Status</span><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> stale</span></h3>
+      <div>
+        <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="sm" checked> Single</label><label class="ms-tabs__tab"><input type="radio" name="sm"> Sequence</label></div>
+        <div class="ms-inline-alert" style="padding-top:12px"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>The saved pick <span class="ms-code-inline">premium-tier</span> is no longer in the catalog. Pick a scenario and save.</span></div>
+        <div class="ms-choices" style="padding-top:8px">
+          <span class="ms-choice" data-stale title="No longer in the catalog"><span class="ms-choice__hole"></span><s>premium-tier</s></span>
+          <label class="ms-choice"><input type="radio" name="ss"><span class="ms-choice__hole"></span>Active</label>
+          <label class="ms-choice" data-tone="changed"><input type="radio" name="ss"><span class="ms-choice__hole"></span>Frozen</label>
+          <label class="ms-choice" data-tone="live"><input type="radio" name="ss"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+        </div>
+      </div>
+    </section>
+    <p class="ms-hint">Try it: picking a scenario releases the stale one.</p></div>
+</div>
+</body>
+</html>

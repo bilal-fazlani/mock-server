@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tab: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv">
+  <div class="pv-row" style="align-items:flex-end">
+    <span class="ms-tab">note</span>
+    <span class="ms-tab ms-tab--tip">saved</span>
+    <span class="ms-tab ms-tab--warn">warning</span>
+    <span class="ms-tab ms-tab--info">info</span>
+    <span class="ms-tab ms-tab--page">Profiles</span>
+    <span class="ms-tab"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></svg> Hello System</span>
+  </div>
+  <div class="ms-tabbed" style="max-width:420px">
+    <span class="ms-tab">local</span>
+    <div class="ms-card"><div class="ms-card__body">A tab names what the card under it is: its page, its group, its kind, its environment.</div></div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AppBar: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+<style>body{background:var(--desk)}</style>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#" aria-current="page">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<div style="padding:16px 28px" class="ms-hint">The current page carries the red rule. The environment name stands on the bar's edge as a tab.</div>
+</body>
+</html>

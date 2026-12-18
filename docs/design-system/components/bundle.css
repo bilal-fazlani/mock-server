@@ -1,0 +1,1882 @@
+/* Mock Server: the card catalog, extended to the product.
+   Every colour, length and face is a token from tokens.json. No hex, no shadow. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--desk);
+  font: 14px/20px var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(h1, h2, h3, p, dl, dd, figure) {
+  margin: 0;
+}
+
+:where(code, kbd, pre) {
+  font-family: var(--font-mono);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex], label:has(input)):focus-visible,
+label:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.ms-icon {
+  flex: none;
+  width: var(--icon);
+  height: var(--icon);
+  stroke-width: 2;
+}
+
+.ms-icon--sm {
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+.ms-muted {
+  color: var(--ink-muted);
+}
+
+.ms-mono {
+  font: 13px/var(--line) var(--font-mono);
+}
+
+.ms-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ms-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.ms-link--quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: 500 12px/1 var(--font-mono);
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+
+.ms-link--quiet:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.ms-code-inline {
+  font: 0.9em var(--font-mono);
+  color: var(--ink);
+  background: var(--chip);
+  border-radius: var(--radius-card);
+  padding: 1px 5px;
+}
+
+.ms-kbd {
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+  font: 500 11px/1 var(--font-mono);
+  color: var(--ink-muted);
+  background: var(--chip);
+  border-radius: var(--radius-card);
+  padding: 5px 6px 4px;
+}
+
+/* ── card ─────────────────────────────────────────────────────────── */
+.ms-card {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+}
+
+.ms-card__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 13px 14px 9px;
+  font: 600 14px/17px var(--font-mono);
+  letter-spacing: -0.03em;
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-card__body {
+  padding: var(--space-3) 14px 14px;
+}
+
+.ms-hole {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--desk);
+  margin: var(--space-3) auto;
+}
+
+/* ── divider tab ──────────────────────────────────────────────────── */
+.ms-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--manila);
+  color: var(--tab-ink);
+  font: 500 11px/1 var(--font-mono);
+  padding: 6px 9px 5px;
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+  white-space: nowrap;
+}
+
+.ms-tab--tip {
+  background: var(--tab-tip);
+}
+
+.ms-tab--warn {
+  background: var(--tab-warn);
+}
+
+.ms-tab--info {
+  background: var(--tab-info);
+}
+
+.ms-tab--page {
+  font-size: 12px;
+  padding: 7px 10px 6px;
+}
+
+.ms-tabbed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.ms-tabbed > .ms-card {
+  width: 100%;
+  border-top-left-radius: 0;
+}
+
+.ms-tabbed--right {
+  align-items: flex-end;
+}
+
+.ms-tabbed--right > .ms-card {
+  border-top-left-radius: var(--radius-card);
+  border-top-right-radius: 0;
+}
+
+/* ── divider: a tab on a full-width edge line, filing the rows under it ── */
+.ms-divider {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  border-bottom: 1px solid var(--edge);
+}
+
+.ms-divider:first-child {
+  margin-top: 0;
+}
+
+.ms-divider__meta {
+  margin-left: auto;
+  padding-bottom: 4px;
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── stamp ────────────────────────────────────────────────────────── */
+.ms-stamp {
+  display: inline-block;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  border: 2px solid var(--red);
+  border-radius: var(--radius-card);
+  padding: 4px 5px 3px 7px;
+  transform: rotate(-4deg);
+}
+
+.ms-stamp--blue {
+  color: var(--link);
+  border-color: var(--link);
+  transform: rotate(3deg);
+}
+
+/* ── tag: a small typed label ─────────────────────────────────────── */
+.ms-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 11px/1 var(--font-mono);
+  color: var(--ink);
+  background: var(--chip);
+  border-radius: var(--radius-card);
+  padding: 5px 6px 4px;
+  white-space: nowrap;
+}
+
+.ms-tag--ok {
+  color: var(--tab-ink);
+  background: var(--tab-tip);
+}
+
+.ms-tag--pick {
+  color: var(--tab-ink);
+  background: var(--manila);
+}
+
+.ms-tag--alert {
+  color: var(--tab-ink);
+  background: var(--tab-warn);
+}
+
+.ms-tag--info {
+  color: var(--tab-ink);
+  background: var(--tab-info);
+}
+
+.ms-tag--outline {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.ms-tag .ms-icon {
+  width: 12px;
+  height: 12px;
+  margin: -1px 0;
+}
+
+.ms-count {
+  font: 500 13px/1 var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── button ───────────────────────────────────────────────────────── */
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: 500 13px/1 var(--font-mono);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  padding: 11px 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.ms-btn:hover {
+  background: var(--chip);
+}
+
+.ms-btn--primary {
+  background: var(--ink);
+  color: var(--desk);
+  border-color: var(--ink);
+}
+
+.ms-btn--primary:hover {
+  background: var(--ink-muted);
+  border-color: var(--ink-muted);
+}
+
+.ms-btn--ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--ink-muted);
+}
+
+.ms-btn--ghost:hover {
+  color: var(--ink);
+}
+
+.ms-btn--sm {
+  font-size: 12px;
+  padding: 7px 10px;
+  gap: 6px;
+}
+
+.ms-btn--icon {
+  width: var(--control);
+  height: var(--control);
+  padding: 0;
+}
+
+.ms-btn--icon.ms-btn--sm {
+  width: var(--control-small);
+  height: var(--control-small);
+}
+
+.ms-btn .ms-icon {
+  margin: -2px 0;
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+.ms-btn--icon .ms-icon {
+  width: var(--icon);
+  height: var(--icon);
+}
+
+.ms-btn--sm .ms-icon,
+.ms-btn--icon.ms-btn--sm .ms-icon {
+  width: 13px;
+  height: 13px;
+}
+
+.ms-btn:disabled,
+.ms-btn[aria-disabled="true"] {
+  color: var(--ink-muted);
+  background: none;
+  border-style: dashed;
+  border-color: var(--edge);
+  cursor: not-allowed;
+}
+
+.ms-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--edge);
+  background: var(--tab-tip);
+}
+
+.ms-dot--off {
+  background: none;
+}
+
+/* ── tabs: switch the view filed under them ───────────────────────── */
+.ms-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--edge);
+}
+
+.ms-tabs__tab {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--ink-muted);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+  padding: 6px 9px 5px;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.ms-tabs__tab:hover {
+  color: var(--ink);
+}
+
+.ms-tabs__tab[aria-selected="true"],
+.ms-tabs__tab:has(input:checked) {
+  color: var(--tab-ink);
+  background: var(--manila);
+}
+
+.ms-tabs__tab input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ── segmented: pick one value in place ───────────────────────────── */
+.ms-seg {
+  display: inline-flex;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  overflow: hidden;
+}
+
+.ms-seg__item {
+  font: 500 12px/1 var(--font-mono);
+  color: var(--ink-muted);
+  padding: 7px 10px;
+  border: 0;
+  border-left: 1px solid var(--edge);
+  background: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.ms-seg__item:first-child {
+  border-left: 0;
+}
+
+.ms-seg__item:hover {
+  color: var(--ink);
+}
+
+.ms-seg__item[aria-pressed="true"],
+.ms-seg__item[aria-checked="true"] {
+  color: var(--tab-ink);
+  background: var(--manila);
+}
+
+/* ── fields ───────────────────────────────────────────────────────── */
+.ms-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ms-label {
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.ms-label--strong {
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.ms-hint {
+  font: 13px/20px var(--font-sans);
+  color: var(--ink-muted);
+}
+
+.ms-input,
+.ms-textarea,
+.ms-select {
+  width: 100%;
+  min-width: 0;
+  height: var(--control);
+  font: 14px/20px var(--font-sans);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  padding: 0 10px;
+}
+
+.ms-input--mono,
+.ms-textarea--mono {
+  font: 13px/var(--line) var(--font-mono);
+}
+
+.ms-input::placeholder,
+.ms-textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+
+.ms-input[readonly] {
+  background: var(--chip);
+  color: var(--ink-muted);
+}
+
+.ms-input:disabled,
+.ms-textarea:disabled,
+.ms-select:disabled {
+  border-style: dashed;
+  color: var(--ink-muted);
+  cursor: not-allowed;
+}
+
+.ms-input[aria-invalid="true"],
+.ms-textarea[aria-invalid="true"] {
+  border-width: 2px;
+  padding: 0 9px;
+}
+
+.ms-textarea {
+  height: auto;
+  min-height: 110px;
+  padding: 7px 10px;
+  resize: vertical;
+  background-image: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  background-position: 0 7px;
+  background-attachment: local;
+  line-height: var(--line);
+}
+
+.ms-group {
+  display: flex;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ms-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.ms-search > .ms-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.ms-search > .ms-input {
+  padding-left: 35px;
+  padding-right: 40px;
+}
+
+.ms-search > .ms-kbd,
+.ms-search > .ms-btn {
+  position: absolute;
+  right: 5px;
+}
+
+.ms-search > .ms-kbd {
+  right: 8px;
+}
+
+.ms-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-select > span:first-of-type {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ms-select > .ms-icon:last-child {
+  color: var(--ink-muted);
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+/* checkbox, radio, switch: native inputs, redrawn */
+.ms-check,
+.ms-radio,
+.ms-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  margin: 0;
+  display: inline-grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.ms-check:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.ms-check:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  margin-top: -2px;
+  border: solid var(--desk);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.ms-radio {
+  border-radius: 50%;
+}
+
+.ms-radio:checked::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.ms-switch {
+  width: 30px;
+  justify-content: start;
+  padding: 0 2px;
+}
+
+.ms-switch::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--ink-muted);
+  transition: transform 0.15s;
+}
+
+.ms-switch:checked {
+  background: var(--tab-tip);
+}
+
+.ms-switch:checked::after {
+  background: var(--tab-ink);
+  transform: translateX(14px);
+}
+
+:is(.ms-check, .ms-radio, .ms-switch):disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.ms-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 14px/20px var(--font-sans);
+  cursor: pointer;
+}
+
+/* ── menu, select list ────────────────────────────────────────────── */
+.ms-menu {
+  display: grid;
+  min-width: 180px;
+  padding: var(--space-1);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+}
+
+.ms-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 8px;
+  font: 14px/20px var(--font-sans);
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-menu__item:hover,
+.ms-menu__item[data-highlighted] {
+  background: var(--chip);
+}
+
+.ms-menu__item[aria-checked="true"],
+.ms-menu__item[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.ms-menu__item .ms-icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  color: var(--ink-muted);
+}
+
+.ms-menu__hint {
+  margin-left: auto;
+  padding-left: var(--space-4);
+  font: 500 11px/1 var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.ms-menu__sep {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--rule);
+}
+
+.ms-menu__label {
+  padding: 6px 8px 4px;
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── note: the admonition, in the product ─────────────────────────── */
+.ms-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.ms-note__card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 9px var(--space-3) 10px;
+  font: 13px/20px var(--font-sans);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
+}
+
+.ms-note__body {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ms-note__title {
+  display: block;
+  margin: 0 0 var(--space-2);
+  padding: 2px 0 8px;
+  font: 600 12px/1 var(--font-mono);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-note__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: -2px -4px -3px 0;
+}
+
+.ms-inline-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font: 13px/20px var(--font-sans);
+  color: var(--ink);
+}
+
+.ms-inline-alert .ms-icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+  margin-top: 3px;
+}
+
+/* ── table ────────────────────────────────────────────────────────── */
+.ms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 14px/20px var(--font-sans);
+}
+
+.ms-table th {
+  padding: 0 var(--space-3) 6px 0;
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+  text-align: left;
+  vertical-align: bottom;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--edge);
+}
+
+.ms-table td {
+  padding: 8px var(--space-3) 7px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-table :is(th, td):first-child {
+  padding-left: var(--space-2);
+}
+
+.ms-table :is(th, td):last-child {
+  padding-right: var(--space-2);
+}
+
+.ms-table td.ms-mono,
+.ms-table .ms-mono {
+  font: 13px/20px var(--font-mono);
+}
+
+.ms-table tbody tr.is-link {
+  cursor: pointer;
+}
+
+.ms-table tbody tr.is-link:hover,
+.ms-table tbody tr[aria-expanded="true"] {
+  background: var(--chip);
+}
+
+.ms-table tr:not(.ms-table__detail) > td > a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ms-table tr:not(.ms-table__detail) > td > a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ms-table tr.ms-table__divider td {
+  padding: var(--space-3) 0 0;
+  border-bottom: 1px solid var(--edge);
+  line-height: 0;
+}
+
+.ms-table tr.ms-table__divider:first-child td {
+  padding-top: var(--space-2);
+}
+
+.ms-table tr.ms-table__divider .ms-tab {
+  margin-left: var(--space-2);
+}
+
+.ms-table tr.ms-table__detail td {
+  padding: var(--space-3) var(--space-2) var(--space-4) 34px;
+  border-bottom: 1px solid var(--edge);
+}
+
+/* a table filed under a divider: the divider's line is the head's line */
+.ms-divider + .ms-table th {
+  padding-top: var(--space-2);
+  border-bottom-color: var(--rule);
+}
+
+.ms-endnote {
+  margin: var(--space-3) 0 0;
+  text-align: center;
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── key-value rows ───────────────────────────────────────────────── */
+.ms-kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+}
+
+.ms-kv > dt,
+.ms-kv > dd {
+  margin: 0;
+  min-height: var(--line);
+  padding: 5px 0 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-kv > dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--space-6);
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.ms-kv > dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font: 14px/20px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+
+.ms-kv > dd.ms-mono,
+.ms-kv > dd .ms-mono {
+  font: 13px/20px var(--font-mono);
+}
+
+.ms-kv > dt .ms-icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+/* ── code block ───────────────────────────────────────────────────── */
+.ms-code {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  min-width: 0;
+}
+
+.ms-code__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px var(--space-3) 7px;
+  font: 600 11px/1 var(--font-mono);
+  color: var(--ink);
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-code__head > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.ms-code__head .ms-btn {
+  margin: -6px -8px -5px 0;
+}
+
+.ms-code pre {
+  margin: 0;
+  padding: 0 var(--space-3);
+  overflow-x: auto;
+  font: 13px/var(--line) var(--font-mono);
+  color: var(--ink);
+  white-space: pre;
+  background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  background-attachment: local;
+  border-radius: var(--radius-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+.ms-code .tk-key {
+  color: var(--link);
+}
+
+.ms-code .tk-num {
+  color: var(--red);
+}
+
+.ms-code .tk-com {
+  color: var(--ink-muted);
+}
+
+.ms-ph {
+  color: var(--tab-ink);
+  background: var(--manila);
+  border-radius: 2px;
+}
+
+/* a block that is still loading: the ruled card, not yet typed on */
+.ms-code--loading pre {
+  color: transparent;
+  user-select: none;
+  animation: ms-wait 1.6s ease-in-out infinite;
+}
+
+@keyframes ms-wait {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-code--loading pre {
+    animation: none;
+  }
+
+  .ms-switch::after,
+  .ms-btn,
+  .ms-tabs__tab,
+  .ms-seg__item {
+    transition: none;
+  }
+}
+
+/* ── overlays ─────────────────────────────────────────────────────── */
+.ms-scrim {
+  background: var(--scrim);
+}
+
+.ms-dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: min(560px, calc(100vw - 32px));
+}
+
+.ms-dialog__card {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
+}
+
+.ms-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 13px 14px 9px;
+  font: 600 14px/17px var(--font-mono);
+  letter-spacing: -0.03em;
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-dialog__title > .ms-btn:last-child {
+  margin: -8px -8px -6px auto;
+}
+
+.ms-dialog__body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) 14px var(--space-4);
+  font: 15px/25px var(--font-sans);
+}
+
+.ms-dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.ms-pop {
+  display: grid;
+  gap: 6px;
+  width: 290px;
+  padding: var(--space-3);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  font: 13px/20px var(--font-sans);
+}
+
+.ms-pop__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font: 600 14px/17px var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+/* ── app bar ──────────────────────────────────────────────────────── */
+.ms-appbar {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-6);
+  min-height: 49px;
+  padding: 0 var(--space-6);
+  background: var(--card);
+  border-bottom: 1px solid var(--edge);
+  font-family: var(--font-mono);
+}
+
+.ms-appbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ms-mark {
+  flex: none;
+  display: block;
+  width: 22px;
+  height: 22px;
+  color: var(--ink);
+}
+
+.ms-mark__tab {
+  fill: var(--manila);
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ms-mark__card {
+  fill: var(--card);
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.ms-mark__rule {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 2;
+}
+
+.ms-mark__lines {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.ms-wordmark {
+  font: 600 15px/1 var(--font-mono);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.ms-appbar__version {
+  align-self: center;
+  margin-left: calc(var(--space-2) - var(--space-6));
+  font: 500 11px/1 var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.ms-appbar__env {
+  align-self: flex-end;
+  margin-left: calc(var(--space-3) - var(--space-6));
+}
+
+.ms-appbar__nav {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ms-appbar__link {
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+  font: 500 13px/1 var(--font-mono);
+  color: var(--ink-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s;
+}
+
+.ms-appbar__link:hover {
+  color: var(--ink);
+}
+
+.ms-appbar__link[aria-current="page"] {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--red);
+}
+
+.ms-appbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* ── page: one index card per page ────────────────────────────────── */
+.ms-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  max-width: var(--page);
+  margin: var(--space-8) auto;
+  padding: 0 var(--space-6);
+}
+
+.ms-page__card {
+  width: 100%;
+  padding: 0 18px 18px;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: 0 var(--radius-card) var(--radius-card) var(--radius-card);
+}
+
+.ms-page__head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) 0 var(--space-2);
+  background: var(--card);
+  border-bottom: 2px solid var(--red);
+}
+
+.ms-page__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  margin: 0;
+  font: 600 22px/28px var(--font-mono);
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.ms-page__title > * {
+  letter-spacing: 0;
+}
+
+.ms-page__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.ms-page__meta {
+  margin: calc(var(--space-1) - var(--space-4)) 0 var(--space-4);
+  font: 500 11px/var(--line) var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.ms-section {
+  margin: var(--space-6) 0 var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  font: 600 17px/24px var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ms-stack {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.ms-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.ms-row > .ms-push {
+  margin-left: auto;
+}
+
+/* ── empty state: a blank card ────────────────────────────────────── */
+.ms-empty {
+  display: grid;
+  justify-items: start;
+  padding: var(--line) var(--space-4);
+  background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+}
+
+.ms-empty__title {
+  font: 600 14px/var(--line) var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ms-empty__text {
+  font: 14px/var(--line) var(--font-sans);
+  color: var(--ink-muted);
+}
+
+.ms-empty > .ms-btn {
+  margin: 11px 0 18px;
+}
+
+/* ── scenario choice ──────────────────────────────────────────────── */
+.ms-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ms-choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  min-height: var(--control);
+  padding: 7px var(--space-3) 7px 10px;
+  font: 14px/20px var(--font-sans);
+  color: var(--ink-muted);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+
+.ms-choice:hover {
+  color: var(--ink);
+}
+
+.ms-choice > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ms-choice__hole {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+
+.ms-choice > .ms-icon {
+  width: var(--icon-small);
+  height: var(--icon-small);
+}
+
+.ms-choice:has(input:checked),
+.ms-choice[data-checked] {
+  color: var(--tab-ink);
+  font-weight: 600;
+  background: var(--tab-tip);
+}
+
+.ms-choice:has(input:checked) .ms-choice__hole::after,
+.ms-choice[data-checked] .ms-choice__hole::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.ms-choice[data-tone="changed"]:has(input:checked),
+.ms-choice[data-tone="changed"][data-checked] {
+  background: var(--manila);
+}
+
+.ms-choice[data-tone="live"]:has(input:checked),
+.ms-choice[data-tone="live"][data-checked] {
+  background: var(--tab-warn);
+}
+
+.ms-choice[data-unavailable] {
+  color: var(--ink-muted);
+  border-style: dashed;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.ms-choice--select {
+  min-width: 240px;
+  justify-content: flex-start;
+}
+
+.ms-choice--select > .ms-icon:last-child {
+  margin-left: auto;
+}
+
+/* ── sequence ─────────────────────────────────────────────────────── */
+.ms-seq {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-seq__step {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ms-seq__note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ms-seq__grip {
+  color: var(--ink-muted);
+  cursor: grab;
+}
+
+.ms-seq__num {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  font: 600 11px/1 var(--font-mono);
+  color: var(--ink-muted);
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+}
+
+.ms-seq__num[data-served] {
+  color: var(--ink);
+  background: var(--chip);
+  border-color: var(--chip);
+}
+
+/* ── endpoint block: one ruled row of a page ──────────────────────── */
+.ms-endpoint {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-endpoint:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.ms-endpoint__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 10px;
+  margin: 0;
+  font: 600 14px/17px var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ms-endpoint__path {
+  font: 13px/17px var(--font-mono);
+  letter-spacing: 0;
+}
+
+.ms-endpoint__name {
+  font: 14px/17px var(--font-sans);
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.ms-endpoint__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* a row that is a link: the catalog's endpoint list */
+.ms-rowlink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) 10px;
+  padding: 8px var(--space-2) 7px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-rowlink:hover,
+.ms-rowlink[aria-current="page"] {
+  background: var(--chip);
+}
+
+.ms-rowlink[aria-current="page"] {
+  box-shadow: inset 0 -2px 0 var(--red);
+  font-weight: 600;
+}
+
+/* ── layout helpers ───────────────────────────────────────────────── */
+/* two columns while there is room for two, one when there is not */
+.ms-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-3) var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+
+/* an index column beside its content */
+.ms-split {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* a wide thing that scrolls sideways inside the page card */
+.ms-scroll {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+/* ── pair: where a value sits, and the value ──────────────────────── */
+.ms-pair {
+  display: inline-flex;
+  max-width: 100%;
+  font: 12px/16px var(--font-mono);
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.ms-pair__key {
+  flex: none;
+  padding: 3px 6px 2px;
+  color: var(--ink-muted);
+  background: var(--chip);
+  border-right: 1px solid var(--edge);
+}
+
+.ms-pair__value {
+  min-width: 0;
+  padding: 3px 6px 2px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ── issue list: what a payload got wrong, one per ruled line ─────── */
+.ms-issues {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+
+.ms-issues > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+  padding: 5px 0 4px;
+  font: 13px/20px var(--font-sans);
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-issues > li.ms-issues__more {
+  font: 500 11px/20px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+/* ── change list: what a save changed, before and after ───────────── */
+.ms-changes {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.ms-changes > dt,
+.ms-changes > dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 7px 0 6px;
+  font: 14px/20px var(--font-sans);
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-changes > dt {
+  padding-right: var(--space-6);
+}
+
+.ms-changes__to {
+  flex: none;
+  display: inline-flex;
+  color: var(--ink-muted);
+}
+
+/* the value before a change: crossed out, never coloured */
+.ms-was {
+  color: var(--ink-muted);
+  text-decoration: line-through;
+}
+
+/* a scenario shown, not offered: the small chip in a change list */
+.ms-choice--read {
+  min-height: var(--control-small);
+  padding: 3px var(--space-2) 3px 6px;
+  gap: 6px;
+  font-size: 13px;
+  cursor: default;
+}
+
+.ms-choice--read:hover {
+  color: var(--ink-muted);
+}
+
+.ms-choice--read[data-checked]:hover {
+  color: var(--tab-ink);
+}
+
+.ms-choice--read .ms-choice__hole {
+  width: 12px;
+  height: 12px;
+}
+
+.ms-choice--read .ms-seq__num {
+  width: 18px;
+  height: 18px;
+  margin-left: -2px;
+  font-size: 10px;
+  color: inherit;
+  border-color: currentcolor;
+}
+
+/* a pick the catalog no longer has: still on file, no longer valid */
+.ms-choice[data-stale] {
+  color: var(--ink);
+  border-style: dashed;
+  cursor: default;
+}
+
+.ms-choice[data-stale] .ms-choice__hole::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.ms-choice[data-stale] > s {
+  font: 13px/20px var(--font-mono);
+}
+
+/* once another scenario is picked, the stale one is only a crossed-out line */
+.ms-choices:has(input:checked) > .ms-choice[data-stale] {
+  color: var(--ink-muted);
+}
+
+.ms-choices:has(input:checked) > .ms-choice[data-stale] .ms-choice__hole::after {
+  content: none;
+}
+
+/* ── preview scaffolding (not part of the product) ────────────────── */
+.pv {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+body:has(> .pv--card) {
+  background: var(--card);
+}
+
+.pv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pv-row--top {
+  align-items: flex-start;
+}
+
+.pv-cap {
+  flex: none;
+  width: 92px;
+  font: 500 11px/12px var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.pv-grow {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── phone width: below 720px ─────────────────────────────────────── */
+@media (max-width: 720px) {
+  /* touch: controls grow from 37 to 44, small controls from 28 to 36 */
+  body {
+    --control: 44px;
+    --control-small: 36px;
+  }
+
+  .ms-btn {
+    min-height: var(--control);
+  }
+
+  .ms-btn--sm {
+    min-height: var(--control-small);
+  }
+
+  .ms-input,
+  .ms-select {
+    min-height: var(--control);
+  }
+
+  /* app bar: brand on the first line, the pages on a second that scrolls */
+  .ms-appbar {
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    padding: 0 var(--space-4);
+  }
+
+  .ms-appbar__brand {
+    min-height: 48px;
+  }
+
+  .ms-appbar__version {
+    margin-left: calc(var(--space-2) - var(--space-3));
+  }
+
+  .ms-appbar__env {
+    margin-left: 0;
+  }
+
+  .ms-appbar__nav {
+    order: 1;
+    flex: 0 0 calc(100% + 2 * var(--space-4));
+    gap: 20px;
+    min-height: 41px;
+    margin: 0 calc(-1 * var(--space-4));
+    padding: 0 var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+
+  /* page: the card runs nearly edge to edge and its head scrolls away */
+  .ms-page {
+    margin: var(--space-4) auto;
+    padding: 0 var(--space-2);
+  }
+
+  .ms-page__card {
+    padding: 0 var(--space-3) var(--space-3);
+  }
+
+  .ms-page__head {
+    position: static;
+  }
+
+  /* the title takes the first line, the page's actions the second */
+  .ms-page__actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  /* a page that saves keeps its actions on the bottom edge of the screen */
+  .ms-page__actions--dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--card);
+    border-top: 1px solid var(--edge);
+  }
+
+  .ms-page__actions--dock > .ms-btn--primary {
+    flex: 1;
+  }
+
+  .ms-page:has(.ms-page__actions--dock) {
+    padding-bottom: 61px;
+  }
+
+  .ms-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-search > .ms-kbd {
+    display: none;
+  }
+
+  .ms-search > .ms-input {
+    padding-right: var(--space-3);
+  }
+
+  .ms-seq__step {
+    flex-wrap: wrap;
+  }
+
+  .ms-seq__note {
+    flex-basis: 100%;
+    padding-left: 52px;
+  }
+
+  .ms-choice--select {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ms-changes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ms-changes > dt {
+    padding: 7px 0 0;
+    border-bottom: 0;
+  }
+
+  .ms-dialog__foot {
+    flex-direction: column-reverse;
+  }
+
+  /* a table restacks: every row becomes a few lines, the head row goes */
+  .ms-table.ms-table--stack,
+  .ms-table.ms-table--stack > tbody {
+    display: block;
+  }
+
+  .ms-table.ms-table--stack > thead {
+    display: none;
+  }
+
+  .ms-table.ms-table--stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--space-2);
+    padding: 8px var(--space-2) 7px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ms-table.ms-table--stack tr > td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .ms-table.ms-table--stack tr > td.ms-table__line {
+    order: 1;
+    flex: 0 0 100%;
+  }
+
+  .ms-table.ms-table--stack tr > td.ms-table__end {
+    margin-left: auto;
+  }
+
+  .ms-table.ms-table--stack tr > td[data-label]:not(.ms-table__line) {
+    order: 2;
+  }
+
+  .ms-table.ms-table--stack tr > td[data-label]::before {
+    content: attr(data-label);
+    margin-right: 6px;
+    font: 500 11px/12px var(--font-mono);
+    color: var(--ink-muted);
+  }
+
+  .ms-table.ms-table--stack tr > td[data-empty] {
+    display: none;
+  }
+
+  .ms-table.ms-table--stack tr:has(> .ms-table__toggle) > td.ms-table__line {
+    padding-left: 22px;
+  }
+
+  .ms-table.ms-table--stack tr.ms-table__divider {
+    display: block;
+    padding: var(--space-3) 0 0;
+    border-bottom: 1px solid var(--edge);
+    line-height: 0;
+  }
+
+  .ms-table.ms-table--stack tr.ms-table__detail {
+    display: block;
+    padding: var(--space-3) 0 var(--space-4);
+    border-bottom: 1px solid var(--edge);
+  }
+}

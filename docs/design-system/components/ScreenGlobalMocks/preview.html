@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScreenGlobalMocks: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#">Profiles</a>
+    <a class="ms-appbar__link" href="#" aria-current="page">Global mocks</a>
+    <a class="ms-appbar__link" href="#">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Global mocks</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head">
+      <h1 class="ms-page__title">Global mocks <span class="ms-count">3 endpoints</span></h1>
+      <div class="ms-page__actions ms-page__actions--dock"><button class="ms-btn ms-btn--primary"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg> Save global mocks</button></div>
+    </div>
+    <div class="ms-note" role="alert"><span class="ms-tab ms-tab--warn">warning</span>
+      <div class="ms-note__card"><span class="ms-note__body">2 saved global selections no longer match a global catalog endpoint.</span></div></div>
+    <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">:9999 · 1 endpoint</span></div>
+    <section class="ms-endpoint">
+      <h3 class="ms-endpoint__title"><span class="ms-tag">POST</span><span class="ms-endpoint__path">/accounts/balance</span><span class="ms-endpoint__name">Account Balance</span></h3>
+      <div class="ms-choices">
+        <label class="ms-choice"><input type="radio" name="g1"><span class="ms-choice__hole"></span>Settled</label>
+        <label class="ms-choice" data-tone="changed"><input type="radio" name="g1" checked><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg>dynamic</label>
+        <label class="ms-choice" data-tone="changed"><input type="radio" name="g1"><span class="ms-choice__hole"></span>Failure</label>
+        <label class="ms-choice" data-tone="changed"><input type="radio" name="g1"><span class="ms-choice__hole"></span>Pending</label>
+        <label class="ms-choice" data-tone="live"><input type="radio" name="g1"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+      </div>
+      <div class="ms-endpoint__foot"><button class="ms-btn ms-btn--sm"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg> Reset resolver history</button><a class="ms-link--quiet" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+    </section>
+    <div class="ms-divider"><span class="ms-tab">Payments</span><span class="ms-divider__meta">:9998 · 2 endpoints</span></div>
+    <section class="ms-endpoint">
+      <h3 class="ms-endpoint__title"><span class="ms-tag">GET</span><span class="ms-endpoint__path">/fx/rates</span><span class="ms-endpoint__name">FX Rates</span><span class="ms-stamp">live</span></h3>
+      <div class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>Passthrough is selected, but <span class="ms-code-inline">PAYMENTS_BASE_URL</span> is not set. Requests for this endpoint will return 500 until the base URL is configured.</span></div>
+      <div class="ms-choices">
+        <label class="ms-choice"><input type="radio" name="g2"><span class="ms-choice__hole"></span>Today's rates</label>
+        <label class="ms-choice" data-tone="changed"><input type="radio" name="g2"><span class="ms-choice__hole"></span>Rates unavailable</label>
+        <label class="ms-choice" data-tone="live"><input type="radio" name="g2" checked><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg></label>
+      </div>
+      <div class="ms-endpoint__foot"><a class="ms-link--quiet" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+    </section>
+    <section class="ms-endpoint">
+      <h3 class="ms-endpoint__title"><span class="ms-tag">GET</span><span class="ms-endpoint__path">/payments/limits</span><span class="ms-endpoint__name">Payment Limits</span><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> stale</span></h3>
+      <div class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>The saved pick <span class="ms-code-inline">raised-limits</span> is no longer in the catalog. Pick a scenario and save.</span></div>
+      <div class="ms-choices">
+        <span class="ms-choice" data-stale title="No longer in the catalog"><span class="ms-choice__hole"></span><s>raised-limits</s></span>
+        <label class="ms-choice"><input type="radio" name="g3"><span class="ms-choice__hole"></span>Standard limits</label>
+        <label class="ms-choice" data-tone="changed"><input type="radio" name="g3"><span class="ms-choice__hole"></span>Limits exceeded</label>
+        <label class="ms-choice" data-tone="live"><input type="radio" name="g3"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+      </div>
+      <div class="ms-endpoint__foot"><a class="ms-link--quiet" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

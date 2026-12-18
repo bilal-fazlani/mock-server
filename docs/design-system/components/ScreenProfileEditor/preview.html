@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScreenProfileEditor: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#" aria-current="page">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Profiles</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head">
+      <a class="ms-btn ms-btn--sm" href="#"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg> All profiles</a>
+      <h1 class="ms-page__title">Frozen account, flaky greeting</h1>
+      <div class="ms-page__actions ms-page__actions--dock"><button class="ms-btn ms-btn--icon" aria-label="Delete profile"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" /></svg></button><button class="ms-btn ms-btn--primary"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" /><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" /><path d="M7 3v4a1 1 0 0 0 1 1h7" /></svg> Save profile</button></div>
+    </div>
+    <p class="ms-page__meta">Created 2026-12-18 01:22 UTC · Modified 2026-12-18 01:22 UTC</p>
+    <div class="ms-cols">
+      <label class="ms-field"><span class="ms-label ms-label--strong">Profile ID</span><span class="ms-hint">Business identifier, e.g. customer-123</span>
+        <span class="ms-group"><input class="ms-input ms-input--mono" readonly value="customer-123"><button class="ms-btn ms-btn--icon" aria-label="Copy profile ID"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></span></label>
+      <label class="ms-field"><span class="ms-label ms-label--strong">Display name <span class="ms-muted">(optional)</span></span><span class="ms-hint">Shown in the profile list and in logs</span>
+        <input class="ms-input" value="Frozen account, flaky greeting"></label>
+    </div>
+    <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">:9999 · 3 endpoints</span></div>
+    <section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">POST</span><span class="ms-endpoint__path">/orders</span><span class="ms-endpoint__name">Create Order</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m1" checked> Single</label><label class="ms-tabs__tab"><input type="radio" name="m1"> Sequence</label></div>
+    <div class="ms-choices" style="padding-top:12px">
+      <label class="ms-choice"><input type="radio" name="s1" checked><span class="ms-choice__hole"></span>Accepted</label>
+      <label class="ms-choice" data-tone="live"><input type="radio" name="s1"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+    </div>
+  </div>
+  <div class="ms-endpoint__foot"><a class="ms-link--quiet ms-push" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+    <section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">GET</span><span class="ms-endpoint__path">/customers/{customerId}/status</span><span class="ms-endpoint__name">Customer Status</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m2" checked> Single</label><label class="ms-tabs__tab"><input type="radio" name="m2"> Sequence</label></div>
+    <div class="ms-choices" style="padding-top:12px">
+      <label class="ms-choice"><input type="radio" name="s2"><span class="ms-choice__hole"></span>Active</label>
+      <label class="ms-choice" data-tone="changed"><input type="radio" name="s2" checked><span class="ms-choice__hole"></span>Frozen</label>
+      <label class="ms-choice" data-tone="live"><input type="radio" name="s2"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+    </div>
+  </div>
+  <div class="ms-endpoint__foot"><a class="ms-link--quiet" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+    <section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">POST</span><span class="ms-endpoint__path">/hello/world</span><span class="ms-endpoint__name">Hello World</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m3"> Single</label><label class="ms-tabs__tab"><input type="radio" name="m3" checked> Sequence</label></div>
+    <ol class="ms-seq" style="padding-top:12px">
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num" data-served title="Served"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+        <button class="ms-choice ms-choice--select" data-tone="changed" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting unavailable<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 1"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></li>
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num" data-served title="Served"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+        <button class="ms-choice ms-choice--select" data-tone="changed" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting unavailable<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 2"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></li>
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num">3</span>
+        <button class="ms-choice ms-choice--select" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 3"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        <span class="ms-seq__note"><span class="ms-tag ms-tag--info">next</span><span class="ms-hint ms-row" style="gap:4px"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg> repeats for every further call</span></span></li>
+    </ol>
+  </div>
+  <div class="ms-endpoint__foot"><button class="ms-btn ms-btn--sm"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Add step</button><span class="ms-hint" style="margin-left:auto">2 calls served</span><button class="ms-btn ms-btn--sm"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg> Reset progress</button><a class="ms-link--quiet" href="#"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+    <h2 class="ms-section">Recent activity <span class="ms-count">Times in UTC</span><a class="ms-btn ms-btn--sm" href="#" style="margin-left:auto;letter-spacing:0">View all logs</a></h2>
+    <table class="ms-table ms-table--stack">
+      <thead><tr><th style="width:26px"></th><th>Time</th><th>Status</th><th>Method</th><th>Path</th><th>Endpoint · outcome</th></tr></thead>
+      <tbody>
+        <tr class="is-link"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></td><td class="ms-mono ms-muted">01:22:22.695</td><td><span class="ms-tag ms-tag--alert">503</span></td><td><span class="ms-tag">POST</span></td><td class="ms-mono ms-table__line">/hello/world</td><td class="ms-table__line"><span class="ms-muted">Hello World ·</span> Greeting unavailable <span class="ms-tag" title="Request and response match the endpoint schema"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg> schema ok</span></td></tr>
+        <tr class="is-link"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></td><td class="ms-mono ms-muted">01:22:22.565</td><td><span class="ms-tag ms-tag--ok">200</span></td><td><span class="ms-tag">GET</span></td><td class="ms-mono ms-table__line">/customers/customer-123/status</td><td class="ms-table__line"><span class="ms-muted">Customer Status ·</span> Frozen</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

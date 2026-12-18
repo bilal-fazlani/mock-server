@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhoneEnvironment: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#" aria-current="page">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Environment</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head"><h1 class="ms-page__title">Environment <span class="ms-count">13 variables · read only</span></h1></div>
+    <div class="ms-divider"><span class="ms-tab">Build</span></div>
+    <dl class="ms-kv"><dt>Version</dt><dd class="ms-mono">0.22.4</dd><dt>Commit</dt><dd class="ms-mono">c8f5bcb0a91e47d3b2f6a0c5d18e7f9a2b3c4d5e</dd></dl>
+    <div class="ms-divider"><span class="ms-tab">System</span><span class="ms-divider__meta">5 variables</span></div>
+    <table class="ms-table ms-table--stack env">
+      <thead><tr><th style="width:25%">Name</th><th style="width:23%">Value</th><th style="width:10%">Status</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="ms-mono"><strong>CATALOG_PATH</strong></td><td class="ms-mono ms-table__line" data-label="Value">./catalog</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint">Path to the catalog directory. Relative paths resolve against the server working directory; absolute paths are used as-is.</td></tr>
+        <tr><td class="ms-mono"><strong>PORT</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">(default: 3000)</td><td><span class="ms-tag">default</span></td><td class="ms-table__line ms-hint">Admin port: serves the UI (/) and the control API (/api) only. Each catalog system's mocked API listens on the port in its _system.json.</td></tr>
+        <tr><td class="ms-mono"><strong>MOCK_ENVIRONMENT_NAME</strong></td><td class="ms-mono ms-table__line" data-label="Value">local</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint">Label for this deployment (e.g. staging), shown as a badge in the UI header on every page. Up to 40 characters.</td></tr>
+        <tr><td class="ms-mono"><strong>MONGODB_CONNECTION_STRING</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">Hidden</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint">MongoDB connection URI for profiles, global mocks, mappings, and logs.</td></tr>
+        <tr><td class="ms-mono"><strong>MOCK_CONSOLE_LOG_LEVEL</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">(default: info)</td><td><span class="ms-tag">default</span></td><td class="ms-table__line ms-hint"><div class="ms-stack" style="gap:4px"><span>Console request log threshold.</span><span class="ms-row" style="gap:6px"><span class="ms-label">Allowed values</span><span class="ms-code-inline">info</span><span class="ms-code-inline">warn</span><span class="ms-code-inline">error</span></span></div></td></tr>
+      </tbody>
+    </table>
+    <div class="ms-divider"><span class="ms-tab">Routing</span><span class="ms-divider__meta">3 variables</span></div>
+    <table class="ms-table ms-table--stack env">
+      <thead><tr><th style="width:25%">Name</th><th style="width:23%">Value</th><th style="width:10%">Status</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="ms-mono"><strong>PASSTHROUGH_AS_DEFAULT</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">(default: false)</td><td><span class="ms-tag">default</span></td><td class="ms-table__line ms-hint"><div class="ms-stack" style="gap:4px"><span>Selects passthrough as the implicit scenario when true.</span><span class="ms-row" style="gap:6px"><span class="ms-label">Allowed values</span><span class="ms-code-inline">true</span><span class="ms-code-inline">false</span></span></div></td></tr>
+        <tr><td class="ms-mono"><strong>UNMOCKED_USERS</strong></td><td class="ms-mono ms-table__line" data-label="Value">REAL</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint"><div class="ms-stack" style="gap:4px"><span>Controls fallback behavior for unknown profile IDs.</span><span class="ms-row" style="gap:6px"><span class="ms-label">Allowed values</span><span class="ms-code-inline">ERROR</span><span class="ms-code-inline">DEFAULT_MOCK</span><span class="ms-code-inline">REAL</span></span></div></td></tr>
+        <tr><td class="ms-mono"><strong>PASSTHROUGH_TIMEOUT_MS</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">(default: 30000)</td><td><span class="ms-tag">default</span></td><td class="ms-table__line ms-hint">Timeout for real upstream passthrough requests.</td></tr>
+      </tbody>
+    </table>
+    <div class="ms-divider"><span class="ms-tab">Upstream</span><span class="ms-divider__meta">4 variables</span></div>
+    <table class="ms-table ms-table--stack env">
+      <thead><tr><th style="width:25%">Name</th><th style="width:23%">Value</th><th style="width:10%">Status</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="ms-mono"><strong>HELLO_SYSTEM_BASE_URL</strong></td><td class="ms-mono ms-table__line" data-label="Value">http://localhost:9999</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint">Base URL for Hello System passthrough.</td></tr>
+        <tr><td class="ms-mono"><strong>PAYMENTS_BASE_URL</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">(not set)</td><td><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> unset</span></td><td class="ms-table__line ms-hint">Base URL for Payments passthrough.</td></tr>
+        <tr><td class="ms-mono"><strong>PAYMENTS_CLIENT_CERT</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">Hidden</td><td><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> invalid</span></td><td class="ms-table__line ms-hint"><div class="ms-stack" style="gap:4px"><span>PEM client certificate presented on Payments passthrough.</span><span class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>environment variable PAYMENTS_CLIENT_KEY does not hold the private key for the certificate in PAYMENTS_CLIENT_CERT</span></span></div></td></tr>
+        <tr><td class="ms-mono"><strong>PAYMENTS_CLIENT_KEY</strong></td><td class="ms-mono ms-muted ms-table__line" data-label="Value">Hidden</td><td><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> invalid</span></td><td class="ms-table__line ms-hint"><div class="ms-stack" style="gap:4px"><span>PEM private key for the Payments client certificate.</span><span class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span>environment variable PAYMENTS_CLIENT_KEY does not hold the private key for the certificate in PAYMENTS_CLIENT_CERT</span></span></div></td></tr>
+      </tbody>
+    </table>
+    <div class="ms-divider"><span class="ms-tab">Runtime</span><span class="ms-divider__meta">1 variable</span></div>
+    <table class="ms-table ms-table--stack env">
+      <thead><tr><th style="width:25%">Name</th><th style="width:23%">Value</th><th style="width:10%">Status</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td class="ms-mono"><strong>NODE_ENV</strong></td><td class="ms-mono ms-table__line" data-label="Value">production</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-table__line ms-hint">Runtime mode reported by Next.js and Node.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

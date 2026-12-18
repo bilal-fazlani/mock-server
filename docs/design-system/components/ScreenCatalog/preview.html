@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScreenCatalog: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#" aria-current="page">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Catalog</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head"><h1 class="ms-page__title">Catalog <span class="ms-count">2 systems · 5 endpoints</span></h1></div>
+    <div class="ms-split">
+      <nav aria-label="Systems">
+        <div class="ms-divider"><span class="ms-tab">Systems</span><span class="ms-divider__meta">Port</span></div>
+        <a class="ms-rowlink" href="#" aria-current="page" style="display:grid;grid-template-columns:1fr auto;gap:2px 10px"><span>Hello System</span><code class="ms-mono">:9999</code><code class="ms-mono ms-muted" style="font-weight:400;font-size:12px">→ http://localhost:9999</code></a>
+        <a class="ms-rowlink" href="#" style="display:grid;grid-template-columns:1fr auto;gap:2px 10px"><span>Payments</span><code class="ms-mono">:9998</code><span class="ms-tag ms-tag--alert" style="justify-self:start"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> base URL not set</span></a>
+      </nav>
+      <section aria-label="Hello System endpoints">
+        <div class="ms-divider"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">4 endpoints</span></div>
+        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/orders</code><span class="ms-muted">Create Order</span><span class="ms-hint" style="margin-left:auto">default: Accepted · 1 scenario + passthrough</span></a>
+        <a class="ms-rowlink" href="#"><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span><span class="ms-hint" style="margin-left:auto">default: Active · 2 scenarios + passthrough</span></a>
+        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/hello/world</code><span class="ms-muted">Hello World</span><span class="ms-tag ms-tag--info"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg> schema verified</span><span class="ms-hint" style="margin-left:auto">default: Greeting · 2 scenarios + passthrough</span></a>
+        <a class="ms-rowlink" href="#"><span class="ms-tag">POST</span><code class="ms-mono">/accounts/balance</code><span class="ms-muted">Account Balance</span><span class="ms-stamp ms-stamp--blue">global</span><span class="ms-hint" style="margin-left:auto">default: Settled · 4 scenarios + passthrough</span></a>
+      </section>
+    </div>
+  </div>
+</main>
+</body>
+</html>

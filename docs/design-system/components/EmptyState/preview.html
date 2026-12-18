@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EmptyState: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <div class="ms-empty">
+    <span class="ms-empty__title">No profiles filed yet</span>
+    <span class="ms-empty__text">A profile pins scenarios for one caller. Until one exists, every request gets each endpoint's default.</span>
+    <button class="ms-btn ms-btn--primary">Create new profile</button>
+  </div>
+  <div class="ms-empty">
+    <span class="ms-empty__title">Nothing matches "status:5xx profile:ci-"</span>
+    <span class="ms-empty__text">No request in the last 24 hours fits this search.</span>
+  </div>
+</div>
+</body>
+</html>

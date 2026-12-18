@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CodeBlock: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card" style="grid-template-columns:1.25fr 1fr;align-items:start">
+  <div class="ms-code">
+    <div class="ms-code__head"><span>default.json</span><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Copy"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></div>
+<pre><code>{
+  <span class="tk-key">"status"</span>: <span class="tk-num">200</span>,
+  <span class="tk-key">"body"</span>: {
+    <span class="tk-key">"customerId"</span>: "<span class="ms-ph">{{$.customerId}}</span>",
+    <span class="tk-key">"status"</span>: "success",
+    <span class="tk-key">"updatedAt"</span>: "<span class="ms-ph">{{now-37d:YYYY-MM-DD}}</span>",
+    <span class="tk-key">"balance"</span>: <span class="tk-num">1250.5</span>
+  }
+}</code></pre>
+  </div>
+  <div class="ms-stack">
+    <div class="ms-code">
+<pre><code>{
+  <span class="tk-key">"customerId"</span>: "customer-123",
+  <span class="tk-key">"error"</span>: "INSUFFICIENT_FUNDS"
+}</code></pre>
+    </div>
+    <div class="ms-code ms-code--loading" role="status" aria-label="Loading response">
+      <div class="ms-code__head"><span>dynamic.mjs</span></div>
+<pre><code>.
+.
+.
+.</code></pre>
+    </div>
+  </div>
+</div>
+</body>
+</html>

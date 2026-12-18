@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard design system</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>
+  body { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; margin: 0; }
+  nav { padding: var(--space-4); background: var(--card); border-right: 1px solid var(--edge); overflow-y: auto; max-height: 100vh; position: sticky; top: 0; }
+  nav .ms-divider { margin-top: var(--space-4); }
+  main { padding: var(--space-6); min-width: 0; }
+  .head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .head h1 { margin: 0; font: 600 22px/28px var(--font-mono); letter-spacing: -0.04em; }
+  .frame { overflow-x: auto; }
+  iframe { display: block; border: 1px solid var(--edge); border-radius: var(--radius-card); background: var(--desk); }
+  @media (max-width: 720px) { body { grid-template-columns: minmax(0, 1fr); } nav { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--edge); } }
+</style>
+</head>
+<body>
+<nav aria-label="Components">
+  <a class="ms-appbar__brand" href="README.md"><span class="ms-wordmark">mock-server/</span></a>
+  <p class="ms-hint">Dashboard design system. Rules are in README.md.</p>
+  <div id="list"></div>
+</nav>
+<main>
+  <div class="head">
+    <h1 id="name"></h1>
+    <a class="ms-link--quiet" id="notes" href="#">Notes</a>
+    <a class="ms-link--quiet" id="open" href="#">Open alone</a>
+    <span class="ms-seg" role="radiogroup" aria-label="Theme" style="margin-left:auto">
+      <button class="ms-seg__item" role="radio" aria-checked="true" data-theme-pick="light">Light</button>
+      <button class="ms-seg__item" role="radio" aria-checked="false" data-theme-pick="dark">Dark</button>
+    </span>
+  </div>
+  <div class="frame"><iframe id="frame" title="Preview"></iframe></div>
+</main>
+<script>
+const cards = [{"name": "Card", "group": "Marks", "width": 640, "height": 250}, {"name": "Divider", "group": "Marks", "width": 640, "height": 225}, {"name": "Stamp", "group": "Marks", "width": 640, "height": 110}, {"name": "Tab", "group": "Marks", "width": 640, "height": 170}, {"name": "Button", "group": "Actions", "width": 640, "height": 200}, {"name": "Segmented", "group": "Actions", "width": 640, "height": 90}, {"name": "Tabs", "group": "Actions", "width": 640, "height": 150}, {"name": "Field", "group": "Forms", "width": 640, "height": 345}, {"name": "Search", "group": "Forms", "width": 640, "height": 150}, {"name": "Select", "group": "Forms", "width": 640, "height": 250}, {"name": "SelectionControls", "group": "Forms", "width": 640, "height": 120}, {"name": "Note", "group": "Status", "width": 640, "height": 330}, {"name": "Tag", "group": "Status", "width": 640, "height": 210}, {"name": "CodeBlock", "group": "Data", "width": 640, "height": 330}, {"name": "EmptyState", "group": "Data", "width": 640, "height": 300}, {"name": "KeyValue", "group": "Data", "width": 640, "height": 170}, {"name": "Table", "group": "Data", "width": 960, "height": 345}, {"name": "Dialog", "group": "Overlays", "width": 960, "height": 520}, {"name": "HoverCard", "group": "Overlays", "width": 640, "height": 230}, {"name": "AppBar", "group": "Shell", "width": 960, "height": 120}, {"name": "Page", "group": "Shell", "width": 1100, "height": 330}, {"name": "EndpointBlock", "group": "Scenarios and logs", "width": 640, "height": 355}, {"name": "LogRow", "group": "Scenarios and logs", "width": 1100, "height": 670}, {"name": "ProfileChanges", "group": "Scenarios and logs", "width": 1100, "height": 640}, {"name": "ScenarioPicker", "group": "Scenarios and logs", "width": 640, "height": 250}, {"name": "ScenarioSequence", "group": "Scenarios and logs", "width": 640, "height": 270}, {"name": "StaleSelection", "group": "Scenarios and logs", "width": 960, "height": 500}, {"name": "ValidationIssues", "group": "Scenarios and logs", "width": 1100, "height": 888}, {"name": "ScreenCatalog", "group": "Screens", "width": 1280, "height": 425}, {"name": "ScreenEndpoint", "group": "Screens", "width": 1280, "height": 920}, {"name": "ScreenEnvironment", "group": "Screens", "width": 1280, "height": 1345}, {"name": "ScreenGlobalMocks", "group": "Screens", "width": 1280, "height": 870}, {"name": "ScreenLogs", "group": "Screens", "width": 1280, "height": 970}, {"name": "ScreenProfileEditor", "group": "Screens", "width": 1280, "height": 1175}, {"name": "ScreenProfiles", "group": "Screens", "width": 1280, "height": 690}, {"name": "PhoneEnvironment", "group": "Phone width", "width": 390, "height": 1965}, {"name": "PhoneLogs", "group": "Phone width", "width": 390, "height": 1500}, {"name": "PhoneProfileEditor", "group": "Phone width", "width": 390, "height": 1640}, {"name": "PhoneProfiles", "group": "Phone width", "width": 390, "height": 1135}]
+let theme = 'light'
+let current = cards.find((c) => c.name === decodeURIComponent(location.hash.slice(1))) || cards[0]
+const list = document.getElementById('list')
+let group = ''
+for (const c of cards) {
+  if (c.group !== group) {
+    group = c.group
+    const d = document.createElement('div')
+    d.className = 'ms-divider'
+    d.innerHTML = '<span class="ms-tab"></span>'
+    d.firstChild.textContent = group
+    list.append(d)
+  }
+  const a = document.createElement('a')
+  a.className = 'ms-rowlink'
+  a.href = '#' + c.name
+  a.textContent = c.name
+  a.addEventListener('click', () => { current = c; show() })
+  c.link = a
+  list.append(a)
+}
+function show() {
+  document.documentElement.dataset.theme = theme
+  const src = 'components/' + current.name + '/preview.html'
+  document.getElementById('name').textContent = current.name
+  document.getElementById('notes').href = 'components/' + current.name + '/README.md'
+  document.getElementById('open').href = src + '?theme=' + theme
+  const f = document.getElementById('frame')
+  f.width = current.width
+  f.height = current.height
+  f.src = src + '?theme=' + theme
+  for (const c of cards) c.link.toggleAttribute('aria-current', c === current)
+  if (current.link.hasAttribute('aria-current')) current.link.setAttribute('aria-current', 'page')
+  for (const b of document.querySelectorAll('[data-theme-pick]')) b.setAttribute('aria-checked', String(b.dataset.themePick === theme))
+}
+for (const b of document.querySelectorAll('[data-theme-pick]')) b.addEventListener('click', () => { theme = b.dataset.themePick; show() })
+show()
+</script>
+</body>
+</html>

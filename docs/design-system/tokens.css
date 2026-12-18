@@ -1,0 +1,58 @@
+/* Compiled from tokens.json. Edit tokens.json, not this file. */
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:block}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/ibm-plex-mono-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:block}
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
+@font-face{font-family:"IBM Plex Sans";src:url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:block}
+:root, [data-theme="light"]{
+  --desk: #e8edf3;
+  --card: #fdfcf8;
+  --chip: #eef3fa;
+  --ink: #1c2230;
+  --ink-muted: #4d586b;
+  --edge: #1c2230;
+  --rule: #b9d2ee;
+  --red: #d0342a;
+  --link: #1f4fa3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --scrim: rgba(28, 34, 48, 0.5);
+}
+[data-theme="dark"]{
+  --desk: #0b1017;
+  --card: #141b26;
+  --chip: #1e2938;
+  --ink: #e4eaf3;
+  --ink-muted: #97a5ba;
+  --edge: #5b6f8f;
+  --rule: #253a5c;
+  --red: #ff7163;
+  --link: #8fb9f3;
+  --manila: #e9c46a;
+  --tab-tip: #a5d3a2;
+  --tab-warn: #f1a79e;
+  --tab-info: #b9d2ee;
+  --tab-ink: #1c2230;
+  --scrim: rgba(4, 7, 11, 0.72);
+}
+:root{
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --line: 22px;
+  --space-6: 28px;
+  --space-8: 40px;
+  --radius-card: 3px;
+  --radius-tab: 4px;
+  --control: 37px;
+  --control-small: 28px;
+  --icon: 16px;
+  --icon-small: 14px;
+  --page: 1280px;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", monospace;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+}

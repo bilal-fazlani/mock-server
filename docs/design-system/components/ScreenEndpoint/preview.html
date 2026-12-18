@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScreenEndpoint: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#" aria-current="page">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Hello System</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head">
+      <a class="ms-btn ms-btn--sm" href="#"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg> Catalog</a>
+      <h1 class="ms-page__title"><span class="ms-tag" style="align-self:center">POST</span>/hello/world <span style="font:400 15px/25px var(--font-sans);color:var(--ink-muted)">Hello World</span> <span class="ms-tag ms-tag--info" style="align-self:center"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg> schema verified</span></h1>
+      <div class="ms-page__actions"><button class="ms-btn"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> Copy as cURL</button></div>
+    </div>
+    <dl class="ms-kv">
+      <dt><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2" /><rect width="20" height="8" x="2" y="14" rx="2" ry="2" /><line x1="6" x2="6.01" y1="6" y2="6" /><line x1="6" x2="6.01" y1="18" y2="18" /></svg> System</dt><dd><strong>Hello System</strong><code class="ms-mono ms-muted">http://localhost:9999</code></dd>
+      <dt><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg> Profile</dt><dd><span class="ms-tag ms-tag--outline">$.customerId</span><span class="ms-muted">read from the request body</span></dd>
+    </dl>
+    <h2 class="ms-section">Scenarios <span class="ms-count">2 + passthrough</span><span class="ms-row" style="margin-left:auto;letter-spacing:0"><button class="ms-btn ms-btn--sm">Expand all</button><button class="ms-btn ms-btn--sm">Collapse all</button></span></h2>
+    <section class="ms-endpoint" style="padding-top:0">
+      <h3 class="ms-endpoint__title"><span class="ms-muted"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>Greeting <span class="ms-tag ms-tag--ok">HTTP 200 OK</span><span class="ms-stamp ms-stamp--blue" style="margin-left:auto">default</span></h3>
+      <p class="ms-hint">Greets the caller by customerId, exercising body templating, date maths, and profile-key labels.</p>
+      <div class="ms-code"><div class="ms-code__head"><span>default.json</span><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Copy"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></div>
+<pre><code>{
+  <span class="tk-key">"customerId"</span>: "<span class="ms-ph">{{$.customerId}}</span>",
+  <span class="tk-key">"status"</span>: "success",
+  <span class="tk-key">"updatedAt"</span>: "<span class="ms-ph">{{now-37d:YYYY-MM-DD}}</span>",
+  <span class="tk-key">"message"</span>: "Hello, <span class="ms-ph">{{$.customerId}}</span>!",
+  <span class="tk-key">"label"</span>: "<span class="ms-ph">{{label:$.customerId}}</span>"
+}</code></pre></div>
+    </section>
+    <section class="ms-endpoint">
+      <h3 class="ms-endpoint__title"><span class="ms-muted"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>Greeting unavailable <span class="ms-tag ms-tag--alert">HTTP 503 Service Unavailable</span></h3>
+      <p class="ms-hint">Greeting service is temporarily down. Use this to test 503 handling in callers.</p>
+      <div class="ms-code"><div class="ms-code__head"><span>greeting-unavailable.json</span><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Copy"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg></button></div>
+<pre><code>{
+  <span class="tk-key">"status"</span>: "failure",
+  <span class="tk-key">"retryAfter"</span>: <span class="tk-num">30</span>
+}</code></pre></div>
+    </section>
+    <section class="ms-endpoint">
+      <h3 class="ms-endpoint__title"><span class="ms-muted"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg> Passthrough <span class="ms-endpoint__path ms-muted">→ http://localhost:9999</span><span class="ms-stamp" style="margin-left:auto">live</span></h3>
+    </section>
+  </div>
+</main>
+</body>
+</html>

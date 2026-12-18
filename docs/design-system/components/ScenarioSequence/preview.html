@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScenarioSequence: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card" style="padding-top:0;padding-bottom:0">
+<section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">POST</span><span class="ms-endpoint__path">/hello/world</span><span class="ms-endpoint__name">Hello World</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m3"> Single</label><label class="ms-tabs__tab"><input type="radio" name="m3" checked> Sequence</label></div>
+    <ol class="ms-seq" style="padding-top:12px">
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num" data-served title="Served"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+        <button class="ms-choice ms-choice--select" data-tone="changed" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting unavailable<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 1"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></li>
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num" data-served title="Served"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg></span>
+        <button class="ms-choice ms-choice--select" data-tone="changed" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting unavailable<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 2"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></li>
+      <li class="ms-seq__step"><span class="ms-seq__grip" aria-label="Drag to reorder" role="img"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1" /><circle cx="9" cy="5" r="1" /><circle cx="9" cy="19" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="15" cy="5" r="1" /><circle cx="15" cy="19" r="1" /></svg></span><span class="ms-seq__num">3</span>
+        <button class="ms-choice ms-choice--select" data-checked aria-haspopup="listbox"><span class="ms-choice__hole"></span>Greeting<svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5" /><path d="m7 9 5-5 5 5" /></svg></button>
+        <button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Remove step 3"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
+        <span class="ms-seq__note"><span class="ms-tag ms-tag--info">next</span><span class="ms-hint ms-row" style="gap:4px"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></svg> repeats for every further call</span></span></li>
+    </ol>
+  </div>
+  <div class="ms-endpoint__foot"><button class="ms-btn ms-btn--sm"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> Add step</button><span class="ms-hint" style="margin-left:auto">2 calls served</span><button class="ms-btn ms-btn--sm"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg> Reset progress</button><a class="ms-link--quiet" href="#"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+</div>
+</body>
+</html>

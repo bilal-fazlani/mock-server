@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SelectionControls: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card pv-row" style="gap:28px">
+  <label class="ms-option"><input class="ms-check" type="checkbox" checked> Capture profile keys</label>
+  <label class="ms-option"><input class="ms-check" type="checkbox"> Include passthrough</label>
+  <label class="ms-option"><input class="ms-radio" type="radio" name="r" checked> Matching the search</label>
+  <label class="ms-option"><input class="ms-radio" type="radio" name="r"> The entire log</label>
+  <label class="ms-option"><input class="ms-switch" type="checkbox" role="switch" checked> Live</label>
+  <label class="ms-option"><input class="ms-switch" type="checkbox" role="switch"> Wrap long lines</label>
+  <label class="ms-option ms-muted"><input class="ms-check" type="checkbox" disabled> Unavailable</label>
+</div>
+</body>
+</html>

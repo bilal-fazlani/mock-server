@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EndpointBlock: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card" style="padding-top:0;padding-bottom:0;gap:0">
+<div class="ms-divider" style="margin-top:16px"><span class="ms-tab">Hello System</span><span class="ms-divider__meta">:9999</span></div>
+<section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">POST</span><span class="ms-endpoint__path">/orders</span><span class="ms-endpoint__name">Create Order</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m1" checked> Single</label><label class="ms-tabs__tab"><input type="radio" name="m1"> Sequence</label></div>
+    <div class="ms-choices" style="padding-top:12px">
+      <label class="ms-choice"><input type="radio" name="s1" checked><span class="ms-choice__hole"></span>Accepted</label>
+      <label class="ms-choice" data-tone="live"><input type="radio" name="s1"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+    </div>
+  </div>
+  <div class="ms-endpoint__foot"><a class="ms-link--quiet ms-push" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+<section class="ms-endpoint">
+  <h3 class="ms-endpoint__title"><span class="ms-tag">GET</span><span class="ms-endpoint__path">/customers/{customerId}/status</span><span class="ms-endpoint__name">Customer Status</span></h3>
+  <div>
+    <div class="ms-tabs" role="tablist" aria-label="Scenario mode"><label class="ms-tabs__tab"><input type="radio" name="m2" checked> Single</label><label class="ms-tabs__tab"><input type="radio" name="m2"> Sequence</label></div>
+    <div class="ms-choices" style="padding-top:12px">
+      <label class="ms-choice"><input type="radio" name="s2"><span class="ms-choice__hole"></span>Active</label>
+      <label class="ms-choice" data-tone="changed"><input type="radio" name="s2" checked><span class="ms-choice__hole"></span>Frozen</label>
+      <label class="ms-choice" data-tone="live"><input type="radio" name="s2"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</label>
+    </div>
+  </div>
+  <div class="ms-endpoint__foot"><a class="ms-link--quiet" href="#" style="margin-left:auto"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> View in catalog</a></div>
+</section>
+</div>
+</body>
+</html>

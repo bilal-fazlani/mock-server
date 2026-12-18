@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Table: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+  <table class="ms-table">
+    <thead><tr><th>Profile ID</th><th>Display name</th><th>Modified</th><th>Expiry</th><th>Last used</th></tr></thead>
+    <tbody>
+      <tr class="is-link"><td><a href="#">customer-123</a> <span class="ms-tag ms-tag--ok">new</span></td><td>Frozen account, flaky greeting</td><td class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td class="ms-muted">—</td><td class="ms-muted">Just now</td></tr>
+      <tr class="is-link"><td><a href="#">ci-checkout-17</a></td><td>Checkout pipeline</td><td class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td>Expires in 1d</td><td class="ms-muted">—</td></tr>
+      <tr class="is-link"><td><a href="#">agent-run-42</a> <span class="ms-tag ms-tag--alert" title="Needs updating: has stale scenario selections"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> stale</span></td><td class="ms-muted">—</td><td class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td>Expires in 2h</td><td class="ms-muted">—</td></tr>
+    </tbody>
+  </table>
+  <table class="ms-table">
+    <thead><tr><th>Name</th><th>Value</th><th>Status</th><th style="width:42%">Description</th></tr></thead>
+    <tbody>
+      <tr class="ms-table__divider"><td colspan="4"><span class="ms-tab">System</span></td></tr>
+      <tr><td class="ms-mono"><strong>PORT</strong></td><td class="ms-mono">3000</td><td><span class="ms-tag ms-tag--ok">set</span></td><td class="ms-muted">Admin port: serves the UI and the control API only.</td></tr>
+      <tr><td class="ms-mono"><strong>BIND_ADDRESS</strong></td><td class="ms-mono ms-muted">(default: 0.0.0.0)</td><td><span class="ms-tag">default</span></td><td class="ms-muted">IP address the server listens on.</td></tr>
+    </tbody>
+  </table>
+  <p class="ms-endnote">All 7 profiles shown.</p>
+</div>
+</body>
+</html>

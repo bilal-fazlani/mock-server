@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HoverCard: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card pv-row pv-row--top" style="gap:28px">
+  <div class="ms-pop"><span class="ms-pop__title">Frozen <span class="ms-tag ms-tag--ok">HTTP 200 OK</span></span>
+    <p class="ms-muted">Customer exists but the account is frozen. Account actions should be blocked.</p>
+    <a class="ms-link" href="#">View full response →</a></div>
+  <div class="ms-pop"><span class="ms-pop__title"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg> dynamic</span>
+    <p class="ms-muted">Picks Settled or Pending from the amount in the request.</p>
+    <a class="ms-link" href="#">View resolver code →</a></div>
+  <div class="ms-pop"><span class="ms-pop__title"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg> Passthrough <span class="ms-stamp">live</span></span>
+    <p class="ms-mono">→ http://localhost:9999</p>
+    <div class="ms-inline-alert"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg><span><span class="ms-code-inline">HELLO_CLIENT_CERT</span> is not set. Requests will fail.</span></div></div>
+</div>
+</body>
+</html>

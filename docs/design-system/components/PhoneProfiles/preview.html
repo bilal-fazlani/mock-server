@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhoneProfiles: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<header class="ms-appbar">
+  <a class="ms-appbar__brand" href="#"><svg class="ms-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path class="ms-mark__tab" d="M4 10.5V7a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3.5"/><rect class="ms-mark__card" x="3" y="10" width="26" height="17.5" rx="2.2"/><path class="ms-mark__rule" d="M4 15.5h24"/><path class="ms-mark__lines" d="M7.5 19.8h17M7.5 23.6h11"/></svg><span class="ms-wordmark">mock-server/</span></a>
+  <span class="ms-appbar__version" title="git c8f5bcb">v0.22.4</span>
+  <span class="ms-tab ms-appbar__env" title="Environment name (MOCK_ENVIRONMENT_NAME)">local</span>
+  <nav class="ms-appbar__nav" aria-label="Main">
+    <a class="ms-appbar__link" href="#" aria-current="page">Profiles</a>
+    <a class="ms-appbar__link" href="#">Global mocks</a>
+    <a class="ms-appbar__link" href="#">Catalog</a>
+    <a class="ms-appbar__link" href="#">Logs</a>
+    <a class="ms-appbar__link" href="#">Environment</a>
+  </nav>
+  <div class="ms-appbar__end"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Toggle theme"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></svg></button></div>
+</header>
+<main class="ms-page">
+  <span class="ms-tab ms-tab--page">Profiles</span>
+  <div class="ms-page__card">
+    <div class="ms-page__head">
+      <h1 class="ms-page__title">Mock profiles <span class="ms-count">7</span></h1>
+      <div class="ms-page__actions"><a class="ms-btn ms-btn--primary" href="#">Create new profile</a></div>
+    </div>
+    <div class="ms-stack" style="gap:16px">
+      <div class="ms-note" role="status"><span class="ms-tab ms-tab--tip">saved</span>
+        <div class="ms-note__card"><span class="ms-note__body">Saved <span class="ms-code-inline">customer-123</span>.</span>
+          <span class="ms-note__actions"><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Dismiss"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></span></div></div>
+      <label class="ms-search" style="max-width:520px"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg><input class="ms-input" type="search" placeholder="Search by profile ID or display name" aria-label="Search profiles"><kbd class="ms-kbd">/</kbd></label>
+      <table class="ms-table ms-table--stack">
+        <thead><tr><th>Profile ID</th><th>Display name</th><th>Modified</th><th>Expiry</th><th>Last used</th></tr></thead>
+        <tbody>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">customer-123</a> <span class="ms-tag ms-tag--info">updated</span></td><td class="ms-table__line">Frozen account, flaky greeting</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry" data-empty class="ms-muted">—</td><td data-label="Last used">Just now</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">customer-101</a></td><td class="ms-table__line">Gold tier</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry" data-empty class="ms-muted">—</td><td data-label="Last used">Just now</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">ci-checkout-17</a></td><td class="ms-table__line">Checkout pipeline</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry">Expires in 1d</td><td data-label="Last used" data-empty class="ms-muted">—</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">agent-run-42</a> <span class="ms-tag ms-tag--alert" title="Needs updating: has stale scenario selections"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> stale</span></td><td data-empty class="ms-table__line ms-muted">—</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry">Expires in 2h</td><td data-label="Last used" data-empty class="ms-muted">—</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">customer-102</a></td><td class="ms-table__line">Silver tier</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry" data-empty class="ms-muted">—</td><td data-label="Last used">Just now</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">customer-107</a></td><td class="ms-table__line">Bronze tier</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry" data-empty class="ms-muted">—</td><td data-label="Last used">Just now</td></tr>
+          <tr class="is-link"><td class="ms-table__line"><a href="#">qa-regression</a></td><td class="ms-table__line">QA regression suite</td><td data-label="Modified" class="ms-mono ms-muted">2026-12-18 01:22 UTC</td><td data-label="Expiry" data-empty class="ms-muted">—</td><td data-label="Last used" data-empty class="ms-muted">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="ms-endnote">All 7 profiles shown.</p>
+  </div>
+</main>
+</body>
+</html>

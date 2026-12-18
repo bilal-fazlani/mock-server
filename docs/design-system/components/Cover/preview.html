@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cover: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+<style>
+  html, body { margin:0; height:100%; }
+  body { background:var(--desk); color:var(--ink); overflow:hidden; }
+  .cover { position:relative; height:288px; overflow:hidden; }
+  .art { position:absolute; top:0; left:480px; width:480px; height:288px; overflow:hidden; }
+  .art svg { display:block; width:480px; height:288px; }
+  .manila { fill:var(--manila); }
+  .info { fill:var(--tab-info); }
+  .deep { fill:var(--ink); }
+  .red { fill:var(--red); }
+  .blk { rx:var(--radius-tab); }
+  .ruled { stroke:var(--rule); stroke-width:1; fill:none; }
+  .words { position:absolute; left:var(--space-6); bottom:var(--space-6); max-width:440px; }
+  .name { margin:0; font:600 104px/.95 var(--font-mono); letter-spacing:-0.05em; color:var(--ink); }
+  .tag { margin:var(--space-3) 0 0 6px; font:14px/20px var(--font-sans); color:var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      manila 176 wide, bled off the bottom (the divider tab, the colour the brand is known by, largest) · ink 160 wide, bled off the top, right and bottom (the outline and the type) · tab-info 96 wide, bled off the bottom (the ruled-line blue, for relief) · red 96×44 once (the header rule) — about a third of 960×288
+  arrangement divider tabs standing at three heights in a drawer, seen from the front: tops stepped down by 2×line, gutters of space-4, the red block resting in the step above the blue one
+  pattern     hairline rules, from "Borders do all the separating" and "ruled lines at the line pitch": five rule-token lines at the line pitch (22px) crossing every block
+  scales      widths in space-4 multiples; steps of 2×line (44); gutters space-4; corners radius-tab; rules 1px at the line pitch
+-->
+<rect class="manila blk" x="16" y="44" width="176" height="260" rx="4"/>
+<rect class="red blk" x="208" y="44" width="96" height="44" rx="4"/>
+<rect class="info blk" x="208" y="104" width="96" height="200" rx="4"/>
+<rect class="deep blk" x="320" y="-16" width="176" height="320" rx="4"/>
+<path class="ruled" d="M0 148.500h480M0 170.500h480M0 192.500h480M0 214.500h480M0 236.500h480"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Mock Server</h1>
+<p class="tag">Every page is an index card.</p>
+</div>
+</div>
+</body>
+</html>

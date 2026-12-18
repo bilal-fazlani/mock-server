@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ValidationIssues: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+<table class="ms-table ms-table--stack">
+  <thead><tr><th style="width:26px"></th><th>Time</th><th>Status</th><th>Method</th><th>Path</th><th>Endpoint · outcome</th><th>Profile</th></tr></thead>
+  <tbody>
+    <tr class="ms-table__divider"><td colspan="7"><span class="ms-tab">2026-12-18</span></td></tr>
+    <tr class="is-link" aria-expanded="true"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></td><td class="ms-mono ms-muted">01:24:10.402</td><td><span class="ms-tag ms-tag--alert">400</span></td><td><span class="ms-tag">POST</span></td><td class="ms-mono ms-table__line">/orders?limit=500</td><td class="ms-table__line"><span class="ms-muted">Create Order ·</span> <span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg> request invalid</span></td><td class="ms-mono ms-table__end">customer-123</td></tr>
+    <tr class="ms-table__detail"><td colspan="7"><div class="ms-stack">
+      <dl class="ms-kv"><dt><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5" /><path d="M20 21a8 8 0 0 0-16 0" /></svg> Profile ID</dt><dd><a class="ms-link ms-mono" href="#">customer-123</a></dd>
+        <dt>Captured</dt><dd><span class="ms-pair" title="$.orderRef"><span class="ms-pair__key">orderRef</span><span class="ms-pair__value">ord-7781</span></span></dd>
+        <dt>Trace</dt><dd class="ms-mono" title="Trace ID from the caller's traceparent / x-request-id header">4bf92f3577b34da6a3ce929d0e0e4736</dd></dl>
+      <div class="ms-cols">
+        <div class="ms-field"><span class="ms-row"><span class="ms-label">Request</span><span class="ms-tag ms-tag--alert"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg> 5 schema issues</span></span>
+          <ul class="ms-issues" aria-label="Request schema issues">
+            <li><span class="ms-pair"><span class="ms-pair__value">/amount</span></span>must be number</li>
+            <li><span class="ms-pair"><span class="ms-pair__value">/currency</span></span>must be equal to one of the allowed values</li>
+            <li><span class="ms-pair"><span class="ms-pair__key">query</span><span class="ms-pair__value">limit</span></span>must be &lt;= 100</li>
+            <li class="ms-issues__more">+2 more issues</li>
+          </ul>
+          <div class="ms-code"><pre><code>{
+  <span class="tk-key">"amount"</span>: "12.50",
+  <span class="tk-key">"currency"</span>: "EURO"
+}</code></pre></div></div>
+        <div class="ms-field"><span class="ms-row"><span class="ms-label">Response · 1 ms</span></span><div class="ms-code"><pre><code>{
+  <span class="tk-key">"error"</span>: "request_schema_invalid",
+  <span class="tk-key">"message"</span>: "Request does not match the endpoint schema"
+}</code></pre></div></div>
+      </div>
+      <div class="ms-row"><code class="ms-mono ms-muted">lg_5e19c0d4b7a2</code><button class="ms-btn ms-btn--sm" style="margin-left:auto"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> Copy as cURL</button></div>
+    </div></td></tr>
+    <tr class="is-link" aria-expanded="true"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></td><td class="ms-mono ms-muted">01:22:22.433</td><td><span class="ms-tag ms-tag--ok">200</span></td><td><span class="ms-tag">POST</span></td><td class="ms-mono ms-table__line">/accounts/balance</td><td class="ms-table__line"><span class="ms-muted">Account Balance ·</span> dynamic → Settled <span class="ms-tag ms-tag--pick"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> response drift</span></td><td class="ms-muted ms-table__end" data-empty>—</td></tr>
+    <tr class="ms-table__detail"><td colspan="7"><div class="ms-stack">
+      <div class="ms-cols">
+        <div class="ms-field"><span class="ms-row"><span class="ms-label">Request</span><span class="ms-tag"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg> matches schema</span></span><div class="ms-code"><pre><code>{
+  <span class="tk-key">"accountId"</span>: "acc-42"
+}</code></pre></div></div>
+        <div class="ms-field"><span class="ms-row"><span class="ms-label">Response · 3 ms</span><span class="ms-tag ms-tag--pick"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></svg> drift · 1 issue</span><span class="ms-hint">A warning only. Nothing was blocked.</span></span>
+          <ul class="ms-issues" aria-label="Response schema issues">
+            <li><span class="ms-pair"><span class="ms-pair__value">/balance</span></span>must have required property 'pending'</li>
+          </ul>
+          <div class="ms-code"><pre><code>{
+  <span class="tk-key">"accountId"</span>: "acc-42",
+  <span class="tk-key">"balance"</span>: { <span class="tk-key">"settled"</span>: <span class="tk-num">1250</span> }
+}</code></pre></div></div>
+      </div>
+      <div class="ms-row"><code class="ms-mono ms-muted">lg_91f0a3c6d2e8</code><button class="ms-btn ms-btn--sm" style="margin-left:auto"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg> Copy as cURL</button></div>
+    </div></td></tr>
+    <tr class="is-link"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></td><td class="ms-mono ms-muted">01:22:22.695</td><td><span class="ms-tag ms-tag--alert">503</span></td><td><span class="ms-tag">POST</span></td><td class="ms-mono ms-table__line">/hello/world</td><td class="ms-table__line"><span class="ms-muted">Hello World ·</span> Greeting unavailable <span class="ms-tag" title="Request and response match the endpoint schema"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="m9 12 2 2 4-4" /></svg> schema ok</span></td><td class="ms-mono ms-table__end">customer-123</td></tr>
+    <tr class="is-link"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></td><td class="ms-mono ms-muted">01:22:22.565</td><td><span class="ms-tag ms-tag--ok">200</span></td><td><span class="ms-tag">GET</span></td><td class="ms-mono ms-table__line">/customers/customer-123/status</td><td class="ms-table__line"><span class="ms-muted">Customer Status ·</span> Frozen</td><td class="ms-mono ms-table__end">customer-123</td></tr>
+  </tbody>
+</table>
+</div>
+</body>
+</html>

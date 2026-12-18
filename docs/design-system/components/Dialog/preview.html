@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dialog: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+<style>.stage{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:28px 16px;min-height:520px;align-items:center;justify-items:center}</style>
+</head>
+<body>
+<div class="ms-scrim stage">
+  <div class="ms-dialog" role="dialog" aria-labelledby="d1" style="width:100%">
+    <span class="ms-tab ms-tab--warn">warning</span>
+    <div class="ms-dialog__card">
+      <h2 class="ms-dialog__title" id="d1">Delete the entire request log?<button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Close"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></h2>
+      <div class="ms-dialog__body"><p>This removes all 1,284 entries for every profile. It cannot be undone.</p></div>
+      <div class="ms-dialog__foot"><button class="ms-btn ms-btn--ghost">Cancel</button><button class="ms-btn ms-btn--primary">Delete the log</button></div>
+    </div>
+  </div>
+  <div class="ms-dialog" role="dialog" aria-labelledby="d2" style="width:100%">
+    <span class="ms-tab">scenario</span>
+    <div class="ms-dialog__card">
+      <h2 class="ms-dialog__title" id="d2">Frozen <span class="ms-tag ms-tag--ok">HTTP 200 OK</span><button class="ms-btn ms-btn--sm ms-btn--ghost ms-btn--icon" aria-label="Close"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button></h2>
+      <div class="ms-dialog__body">
+        <p class="ms-hint">Customer exists but the account is frozen. Account actions should be blocked.</p>
+        <div class="ms-code"><div class="ms-code__head"><span>frozen.json</span></div>
+<pre><code>{
+  <span class="tk-key">"status"</span>: <span class="tk-num">200</span>,
+  <span class="tk-key">"body"</span>: {
+    <span class="tk-key">"customerId"</span>: "<span class="ms-ph">{{$.customerId}}</span>",
+    <span class="tk-key">"state"</span>: "FROZEN"
+  }
+}</code></pre></div>
+        <a class="ms-link--quiet" href="#"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6" /><path d="m21 3-9 9" /><path d="M15 3h6v6" /></svg> Open Customer Status in the catalog</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

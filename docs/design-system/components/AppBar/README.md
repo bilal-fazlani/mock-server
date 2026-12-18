@@ -1,0 +1,10 @@
+The app bar is the guide's header: `card` with an `edge` line under it, the mark and wordmark on the left, the pages beside them.
+
+- The wordmark is `mock-server/`: lowercase, trailing slash, mono 600, with the inline mark at 22px and `space-2` between them. The version follows in `label` type; its title attribute gives the commit.
+- The **environment name** (`MOCK_ENVIRONMENT_NAME`) is a manila tab standing on the bar's bottom edge. It is the one tab on the bar. No name, no tab.
+- Page links are mono 500 13px in `ink-muted`. The current page is `ink`, weight 600, on a 2px `red` rule that replaces the bar's edge under it. This is the red rule of the navigation; there is one.
+- The theme button is a ghost icon button at the far end. Nothing else lives on the bar.
+- The bar is not sticky. The page head is.
+- Below 720px the bar is two lines: brand, version, environment tab and theme button on the first; the page links on the second, scrolling sideways. They do not collapse into a menu. The environment tab then stands on the line between the two.
+
+You provide: the current page and the environment name.

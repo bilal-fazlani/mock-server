@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ProfileChanges: preview</title>
+<link rel="stylesheet" href="../../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<script>document.documentElement.dataset.theme = new URLSearchParams(location.search).get("theme") || "light"</script>
+</head>
+<body>
+<div class="pv pv--card">
+<table class="ms-table ms-table--stack">
+  <thead><tr><th style="width:26px"></th><th>Time</th><th>Status</th><th>Method</th><th>Path</th><th>Endpoint · outcome</th><th>Profile</th></tr></thead>
+  <tbody>
+    <tr class="ms-table__divider"><td colspan="7"><span class="ms-tab">2026-12-18</span></td></tr>
+    <tr class="is-link" aria-expanded="true"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></td><td class="ms-mono ms-muted">01:22:21.118</td><td><span class="ms-muted">—</span></td><td><span class="ms-tag ms-tag--outline">admin</span></td><td class="ms-table__line">profile saved</td><td class="ms-table__line"><span class="ms-muted">Display name, Expiry, Customer Status +2</span></td><td class="ms-mono ms-table__end">customer-123</td></tr>
+    <tr class="ms-table__detail"><td colspan="7"><div class="ms-stack">
+      <span class="ms-label">changed</span>
+      <dl class="ms-changes">
+        <dt>Display name</dt>
+        <dd><span class="ms-was">Frozen account</span><span class="ms-changes__to" role="img" aria-label="changed to"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span>Frozen account, flaky greeting</span></dd>
+        <dt>Expiry</dt>
+        <dd><span class="ms-was">Never expires</span><span class="ms-changes__to" role="img" aria-label="changed to"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span>Slides by 2h</span></dd>
+        <dt><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span></dt>
+        <dd><span class="ms-choice ms-choice--read ms-was"><span class="ms-choice__hole"></span>Active</span><span class="ms-changes__to" role="img" aria-label="changed to"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span class="ms-choice ms-choice--read" data-tone="changed" data-checked><span class="ms-choice__hole"></span>Frozen</span></dd>
+        <dt><span class="ms-tag">POST</span><code class="ms-mono">/hello/world</code><span class="ms-muted">Hello World</span></dt>
+        <dd><span class="ms-choice ms-choice--read ms-was"><span class="ms-choice__hole"></span>Greeting</span><span class="ms-changes__to" role="img" aria-label="changed to"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span class="ms-label">Sequence</span><span class="ms-choice ms-choice--read" data-tone="changed" data-checked><span class="ms-seq__num">1</span>Greeting unavailable</span><span class="ms-choice ms-choice--read" data-tone="changed" data-checked><span class="ms-seq__num">2</span>Greeting unavailable</span><span class="ms-choice ms-choice--read" data-checked><span class="ms-seq__num">3</span>Greeting</span></dd>
+        <dt><span class="ms-tag">POST</span><code class="ms-mono">/orders</code><span class="ms-muted">Create Order</span></dt>
+        <dd><span class="ms-choice ms-choice--read ms-was"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z" /></svg>dynamic</span><span class="ms-changes__to" role="img" aria-label="changed to"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span class="ms-choice ms-choice--read" data-tone="live" data-checked><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg>Passthrough</span></dd>
+      </dl>
+      <div class="ms-row"><code class="ms-mono ms-muted">lg_0b6f1d27aa41</code></div>
+    </div></td></tr>
+    <tr class="is-link" aria-expanded="true"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></td><td class="ms-mono ms-muted">01:20:47.530</td><td><span class="ms-muted">—</span></td><td><span class="ms-tag ms-tag--outline">admin</span></td><td class="ms-table__line">profile created</td><td class="ms-table__line" data-empty></td><td class="ms-mono ms-table__end">ci-checkout-17</td></tr>
+    <tr class="ms-table__detail"><td colspan="7"><div class="ms-stack">
+      <span class="ms-label">created with</span>
+      <dl class="ms-changes">
+        <dt>Display name</dt>
+        <dd><span>Checkout pipeline</span></dd>
+        <dt>Expiry</dt>
+        <dd><span>Slides by 1d</span></dd>
+        <dt><span class="ms-tag">GET</span><code class="ms-mono">/customers/{customerId}/status</code><span class="ms-muted">Customer Status</span></dt>
+        <dd><span class="ms-choice ms-choice--read" data-tone="changed" data-checked><span class="ms-choice__hole"></span>Frozen</span></dd>
+      </dl>
+    </div></td></tr>
+    <tr class="is-link"><td class="ms-muted ms-table__toggle"><svg class="ms-icon ms-icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></td><td class="ms-mono ms-muted">01:19:02.004</td><td><span class="ms-muted">—</span></td><td><span class="ms-tag ms-tag--outline">admin</span></td><td class="ms-table__line">sequence reset</td><td class="ms-table__line"><span class="ms-muted">Hello World</span></td><td class="ms-mono ms-table__end">customer-123</td></tr>
+  </tbody>
+</table>
+</div>
+</body>
+</html>
