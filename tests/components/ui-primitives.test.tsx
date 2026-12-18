@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HoverCard, HoverCardTrigger } from '../../src/app/components/ui/hover-card'
-import { Dialog, DialogContent, DialogTitle } from '../../src/app/components/ui/dialog'
+import { Dialog, DialogContent } from '../../src/app/components/ui/dialog'
 
 describe('hover-card primitive', () => {
   it('renders an asChild trigger without wrapping markup', () => {
@@ -25,7 +25,7 @@ describe('dialog primitive', () => {
     // covered where DialogContent's body is exercised (Task 8).
     expect(
       renderToStaticMarkup(
-        <Dialog><DialogContent><DialogTitle>t</DialogTitle></DialogContent></Dialog>,
+        <Dialog><DialogContent tab="warning" title="t" /></Dialog>,
       ),
     ).toBe('')
   })

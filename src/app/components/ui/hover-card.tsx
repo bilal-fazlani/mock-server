@@ -5,6 +5,7 @@ import { HoverCard as HoverCardPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/** Opens after 200ms of hover, or on keyboard focus. */
 function HoverCard({
   ...props
 }: React.ComponentProps<typeof HoverCardPrimitive.Root>) {
@@ -19,6 +20,7 @@ function HoverCardTrigger({
   return <HoverCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />
 }
 
+/** 290px index card with an edge outline; it never holds a form or a button. */
 function HoverCardContent({
   className,
   align = "start",
@@ -32,7 +34,7 @@ function HoverCardContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-[290px] rounded-lg border border-border bg-popover p-3.5 text-popover-foreground shadow-[var(--shadow-card),0_12px_28px_-10px_rgba(0,0,0,0.7)] outline-none",
+          "z-50 grid w-[290px] gap-1.5 rounded-card border border-solid border-edge bg-card p-space-3 font-sans text-small text-ink",
           className,
         )}
         {...props}

@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { SquareArrowOutUpRight, TriangleAlert } from 'lucide-react'
+import { SquareArrowOutUpRight } from 'lucide-react'
 import type { ScenarioOption } from '../../lib/scenarios'
 import type { ScenarioView } from '../(ui)/catalog/scenario-view'
 import { ScenarioContent, ScenarioContentSkeleton } from './ScenarioContent'
 import { StatusPill } from './StatusPill'
-import { Dialog, DialogContent, DialogTitle } from './ui/dialog'
+import { Dialog, DialogBody, DialogContent } from './ui/dialog'
 import { HoverCard, HoverCardContent, HoverCardTrigger } from './ui/hover-card'
+import { InlineAlert } from './ui/note'
 
 // Views are immutable for the life of the page (catalog reloads restart the
 // server), so cache per scenario and dedupe concurrent opens. Failed fetches
@@ -30,6 +31,8 @@ function fetchView(system: string, endpointSlug: string, slug: string): Promise<
   return pending
 }
 
+const inlineCode = 'rounded-card bg-chip px-[5px] font-mono text-[0.9em] text-ink'
+
 export function ScenarioHoverCardBody({
   option,
   onViewResponse,
@@ -38,46 +41,39 @@ export function ScenarioHoverCardBody({
   onViewResponse?: () => void
 }) {
   return (
-    <div className="grid gap-1.5">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <span className="text-[0.9rem] font-semibold text-foreground">{option.displayName}</span>
+    <>
+      <div className="flex min-w-0 flex-wrap items-center gap-space-2 font-mono text-block-title">
+        <span className="[overflow-wrap:anywhere]">{option.displayName}</span>
         <StatusPill value={option.status ?? null} />
       </div>
       {option.summary && (
-        <p data-slot="scenario-summary" className="m-0 text-[0.8rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">
+        <p data-slot="scenario-summary" className="m-0 text-ink-muted [overflow-wrap:anywhere]">
           {option.summary}
         </p>
       )}
       {option.kind === 'passthrough' && option.url && (
-        <p className="m-0 font-mono text-[0.8rem] leading-[1.4] text-secondary-foreground [overflow-wrap:anywhere]">
-          <span className="text-muted-foreground">&rarr;</span> {option.url}
+        <p className="m-0 font-mono [overflow-wrap:anywhere]">
+          <span className="text-ink-muted">&rarr;</span> {option.url}
         </p>
       )}
       {option.kind === 'passthrough' &&
         [...(option.url ? [] : [option.baseUrlEnv]), ...(option.clientIdentityUnset ?? [])].map(
           (name) => (
-            <div
-              key={name}
-              className="flex items-start gap-1.5 rounded-md border border-[var(--warning-border)] bg-[var(--warning-bg)] px-2 py-1.5 text-[0.76rem] leading-[1.4] text-[var(--warning-text)]"
-            >
-              <TriangleAlert className="mt-0.5 size-3.5 flex-none" aria-hidden="true" />
-              <span>
-                <code className="font-mono text-[0.72rem]">{name}</code> is not set — requests will
-                fail.
-              </span>
-            </div>
+            <InlineAlert key={name}>
+              <code className={inlineCode}>{name}</code> is not set — requests will fail.
+            </InlineAlert>
           ),
         )}
       {option.kind !== 'passthrough' && onViewResponse && (
         <button
           type="button"
-          className="justify-self-start border-0 bg-transparent p-0 text-[0.78rem] text-[var(--accent-strong)] underline-offset-2 hover:underline"
+          className="cursor-pointer justify-self-start border-0 bg-transparent p-0 text-left text-link hover:underline"
           onClick={onViewResponse}
         >
           {option.kind === 'resolver' ? 'View resolver code →' : 'View full response →'}
         </button>
       )}
-    </div>
+    </>
   )
 }
 
@@ -85,6 +81,15 @@ type ModalState =
   | { kind: 'loading' }
   | { kind: 'error'; retry: () => void }
   | { kind: 'ready'; view: ScenarioView }
+
+export function ScenarioResponseTitle({ option }: { option: ScenarioOption }) {
+  return (
+    <>
+      {option.displayName}
+      <StatusPill value={option.status ?? null} />
+    </>
+  )
+}
 
 export function ScenarioResponseModalBody({
   state,
@@ -98,32 +103,28 @@ export function ScenarioResponseModalBody({
   endpointDisplayName: string
 }) {
   return (
-    <div className="grid gap-3">
-      <div className="flex min-w-0 flex-wrap items-center gap-2.5 pr-8">
-        <DialogTitle>{option.displayName}</DialogTitle>
-        <StatusPill value={option.status ?? null} />
-      </div>
+    <DialogBody>
       {option.summary && (
-        <p className="m-0 text-[0.82rem] leading-[1.4] text-muted-foreground [overflow-wrap:anywhere]">{option.summary}</p>
+        <p className="m-0 text-small text-ink-muted [overflow-wrap:anywhere]">{option.summary}</p>
       )}
-      {state.kind === 'loading' && <ScenarioContentSkeleton kind={option.kind} />}
+      {state.kind === 'loading' && <ScenarioContentSkeleton />}
       {state.kind === 'error' && (
-        <p className="m-0 text-[0.85rem] text-[var(--warning-text)]">
+        <InlineAlert>
           Could not load the response.{' '}
-          <button type="button" className="border-0 bg-transparent p-0 text-[0.85rem] underline" onClick={state.retry}>
+          <button type="button" className="cursor-pointer border-0 bg-transparent p-0 text-link underline" onClick={state.retry}>
             Retry
           </button>
-        </p>
+        </InlineAlert>
       )}
       {state.kind === 'ready' && <ScenarioContent scenario={state.view} />}
       <Link
         href={catalogHref}
-        className="inline-flex items-center gap-1.5 justify-self-start text-[0.78rem] text-muted-foreground hover:text-foreground hover:no-underline"
+        className="inline-flex items-center gap-1.5 justify-self-start text-small text-ink-muted no-underline hover:text-ink hover:underline"
       >
-        <SquareArrowOutUpRight className="size-3" aria-hidden="true" />
+        <SquareArrowOutUpRight className="size-icon-small" aria-hidden="true" />
         Open {endpointDisplayName} in the catalog
       </Link>
-    </div>
+    </DialogBody>
   )
 }
 
@@ -206,7 +207,12 @@ export function ScenarioDisclosure({
       </HoverCard>
       {option.kind !== 'passthrough' && (
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent aria-describedby={undefined} className="w-[min(50rem,calc(100vw-2rem))]">
+          <DialogContent
+            aria-describedby={undefined}
+            tab="scenario"
+            size="code"
+            title={<ScenarioResponseTitle option={option} />}
+          >
             <ScenarioResponseModalBody
               state={state}
               option={option}

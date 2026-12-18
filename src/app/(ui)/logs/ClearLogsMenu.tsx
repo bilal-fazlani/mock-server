@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Ellipsis, Trash2, TriangleAlert } from 'lucide-react'
 import { Button } from '../../components/ui/button'
-import { Dialog, DialogClose, DialogContent, DialogTitle } from '../../components/ui/dialog'
+import { Dialog, DialogBody, DialogClose, DialogContent, DialogFooter } from '../../components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -83,49 +83,55 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
       </DropdownMenu>
 
       <Dialog open={confirming !== null} onOpenChange={(open) => !open && !deleting && setConfirming(null)}>
-        <DialogContent aria-describedby={undefined}>
-          {confirming === 'matching' ? (
-            <>
-              <DialogTitle>
-                Delete {counts ? entries(counts.matching) : 'the entries'} matching your search?
-              </DialogTitle>
-              <p className="m-0 text-[0.88rem] text-ink-muted">
-                Deletes the entries this search shows:{' '}
-                <code className="font-mono text-[0.82rem] text-ink [overflow-wrap:anywhere]">{query}</code>
-                .{' '}
-                {counts && counts.total > counts.matching
-                  ? `The other ${entries(counts.total - counts.matching)} stay.`
-                  : 'Entries outside the search stay.'}{' '}
-                This can&rsquo;t be undone.
-              </p>
-            </>
-          ) : (
-            <>
-              <DialogTitle>Delete the entire request log?</DialogTitle>
-              <div className="flex gap-2.5 rounded-card border border-edge bg-tab-warn px-3 py-2.5 text-[0.88rem] text-tab-ink">
-                <TriangleAlert className="mt-0.5 size-4 flex-none text-tab-ink" aria-hidden="true" />
+        <DialogContent
+          aria-describedby={undefined}
+          tab="warning"
+          title={
+            confirming === 'matching'
+              ? `Delete ${counts ? entries(counts.matching) : 'the entries'} matching your search?`
+              : 'Delete the entire request log?'
+          }
+        >
+          <DialogBody>
+            {confirming === 'matching' ? (
+              <>
                 <p className="m-0">
-                  This deletes <strong>every</strong> log entry{counts ? ` — all ${entries(counts.total)}` : ''},
-                  for every profile and endpoint
-                  {searching ? ', not just the ones your search shows' : ''}. This can&rsquo;t be undone.
+                  Deletes the entries this search shows:{' '}
+                  <code className="rounded-card bg-chip px-[5px] font-mono text-[0.9em] [overflow-wrap:anywhere]">{query}</code>
+                  .{' '}
+                  {counts && counts.total > counts.matching
+                    ? `The other ${entries(counts.total - counts.matching)} stay.`
+                    : 'Entries outside the search stay.'}{' '}
+                  This can&rsquo;t be undone.
                 </p>
-              </div>
-            </>
-          )}
-          {failed && (
-            <p className="m-0 text-[0.85rem] text-ink" role="alert">
-              Couldn&rsquo;t delete the entries. Try again.
-            </p>
-          )}
-          <div className="mt-1 flex justify-end gap-2">
+              </>
+            ) : (
+              <>
+                <div className="flex gap-2.5 rounded-card border border-edge bg-tab-warn px-3 py-2.5 text-[0.88rem] text-tab-ink">
+                  <TriangleAlert className="mt-0.5 size-4 flex-none text-tab-ink" aria-hidden="true" />
+                  <p className="m-0">
+                    This deletes <strong>every</strong> log entry{counts ? ` — all ${entries(counts.total)}` : ''},
+                    for every profile and endpoint
+                    {searching ? ', not just the ones your search shows' : ''}. This can&rsquo;t be undone.
+                  </p>
+                </div>
+              </>
+            )}
+            {failed && (
+              <p className="m-0 text-ink" role="alert">
+                Couldn&rsquo;t delete the entries. Try again.
+              </p>
+            )}
+          </DialogBody>
+          <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="default" disabled={deleting}>
+              <Button type="button" variant="ghost" disabled={deleting}>
                 Cancel
               </Button>
             </DialogClose>
             <Button
               type="button"
-              variant="default"
+              variant="primary"
               disabled={deleting}
               onClick={() => confirming && confirm(confirming)}
             >
@@ -135,7 +141,7 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
                   ? `Delete all ${counts ? entries(counts.total) : 'entries'}`
                   : `Delete ${counts ? entries(counts.matching) : 'entries'}`}
             </Button>
-          </div>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </>

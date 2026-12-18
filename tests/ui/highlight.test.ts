@@ -1,40 +1,55 @@
 import { describe, expect, it } from 'vitest'
 import { highlight } from '../../src/app/(ui)/highlight'
 
-// Pulls the --shiki-dark colour shiki assigned to the span holding `token`.
-// Shiki keeps a token's leading indentation inside its span, so allow it.
-async function darkColorOf(code: string, lang: 'json' | 'javascript', token: string): Promise<string> {
+// The token variable on the span holding `token`. Shiki keeps a token's
+// leading indentation inside its span, so allow it.
+async function colourOf(code: string, lang: 'json' | 'javascript', token: string): Promise<string> {
   const html = await highlight(code, lang)
-  const span = html.match(new RegExp(`<span style="([^"]*)"[^>]*>\\s*${token}\\s*</span>`))
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const span = html.match(new RegExp(`<span[^>]*style="color:var\\(--([a-z-]+)\\)[^"]*"[^>]*>\\s*${escaped}\\s*</span>`))
   if (!span) throw new Error(`no span for ${token} in ${lang}: ${html}`)
-  const color = span[1].match(/--shiki-dark:(#[0-9A-Fa-f]{6})/)
-  if (!color) throw new Error(`no --shiki-dark in ${span[1]}`)
-  return color[1].toUpperCase()
+  return span[1]
 }
 
-const json = '{\n  "on": true,\n  "off": false,\n  "none": null,\n  "count": 3,\n  "name": "ada"\n}'
+const json = '{\n  "on": true,\n  "none": null,\n  "count": 3.5,\n  "name": "ada"\n}'
 
 describe('highlight', () => {
-  it('paints json true/false/null with the same colour js keywords get', async () => {
-    const keyword = await darkColorOf('const a = 1', 'javascript', 'const')
-    for (const literal of ['true', 'false', 'null']) {
-      expect(await darkColorOf(json, 'json', literal)).toBe(keyword)
-    }
+  it('colours json keys link and numbers red', async () => {
+    expect(await colourOf(json, 'json', '"count"')).toBe('link')
+    expect(await colourOf(json, 'json', '3.5')).toBe('red')
   })
 
-  it('leaves the rest of the json palette alone', async () => {
-    const key = await darkColorOf(json, 'json', '"count"')
-    const number = await darkColorOf(json, 'json', '3')
-    const string = await darkColorOf(json, 'json', '"ada"')
-
-    // Numbers stay on the property-name blue; strings keep their own lighter blue.
-    expect(number).toBe(key)
-    expect(string).not.toBe(key)
-    expect(await darkColorOf(json, 'json', 'true')).not.toBe(key)
+  it('leaves json strings, literals and punctuation in ink', async () => {
+    expect(await colourOf(json, 'json', '"ada"')).toBe('ink')
+    expect(await colourOf(json, 'json', '{')).toBe('ink')
+    const html = await highlight(json, 'json')
+    expect(html).toMatch(/style="color:var\(--ink\)">: true,/)
   })
 
-  it('leaves javascript booleans untouched', async () => {
-    const code = 'const a = true'
-    expect(await darkColorOf(code, 'javascript', 'true')).not.toBe(await darkColorOf(code, 'javascript', 'const'))
+  it('colours only comments in other code', async () => {
+    const code = '// say hello\nconst greeting = "hi" /* inline */\nexport default () => 42'
+    expect(await colourOf(code, 'javascript', '// say hello')).toBe('ink-muted')
+    expect(await colourOf(code, 'javascript', '/* inline */')).toBe('ink-muted')
+    const colours = new Set([...(await highlight(code, 'javascript')).matchAll(/(?<!-)color:var\(--([a-z-]+)\)/g)].map((m) => m[1]))
+    expect([...colours].sort()).toEqual(['ink', 'ink-muted'])
+  })
+
+  it('uses token variables, so one rendering serves both themes', async () => {
+    const html = await highlight(json, 'json')
+    expect(html).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+    expect(html).not.toContain('--shiki-')
+  })
+
+  it('marks {{…}} placeholders on manila, keeping the text around them', async () => {
+    const html = await highlight('{\n  "id": "{{$.customerId}}-x",\n  "at": "{{now-37d:YYYY-MM-DD}}"\n}', 'json')
+    const marked = [...html.matchAll(/<span data-placeholder=""[^>]*>([^<]*)<\/span>/g)].map((m) => m[1])
+    expect(marked).toEqual(['{{$.customerId}}', '{{now-37d:YYYY-MM-DD}}'])
+    expect(html).toMatch(/data-placeholder=""[^>]*style="color:var\(--tab-ink\);background-color:var\(--manila\)"/)
+    expect(html.replace(/<[^>]+>/g, '')).toContain('"{{$.customerId}}-x"')
+  })
+
+  it('escapes code so it cannot inject markup', async () => {
+    const html = await highlight('{ "note": "<script>{{x}}</script>" }', 'json')
+    expect(html).not.toContain('<script>')
   })
 })

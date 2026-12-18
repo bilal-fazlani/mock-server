@@ -4,18 +4,16 @@ import {
   ScenarioDisclosure,
   ScenarioHoverCardBody,
   ScenarioResponseModalBody,
+  ScenarioResponseTitle,
 } from '../../src/app/components/ScenarioDisclosure'
 import { Dialog } from '../../src/app/components/ui/dialog'
 import type { ScenarioView } from '../../src/app/(ui)/catalog/scenario-view'
 
 const frozen = { displayName: 'Frozen', summary: 'Account is frozen', status: 403, kind: 'fixture' as const }
 
-// The modal body titles the dialog through Radix's `DialogTitle`, which reads the
-// Dialog root context (it owns the generated `titleId` the content is labelled
-// by), so it throws when rendered standalone. Rendering the body under an open
-// `Dialog` root mirrors how it is mounted in the component and keeps the SSR
-// markup assertable — `DialogContent` itself is portalled, and Radix portals
-// render nothing under `renderToStaticMarkup` (see tests/components/ui-primitives).
+// The body is mounted under an open `Dialog` root, as in the component.
+// `DialogContent` itself is portalled, and Radix portals render nothing under
+// `renderToStaticMarkup` (see tests/components/ui-primitives).
 function renderModalBody(body: React.ReactElement): string {
   return renderToStaticMarkup(<Dialog open>{body}</Dialog>)
 }
@@ -99,7 +97,12 @@ describe('ScenarioResponseModalBody', () => {
     slug: 'frozen', displayName: 'Frozen', isDefault: false, kind: 'fixture',
     json: JSON.stringify({ status: 403, body: {} }), html: '<pre class="shiki"><code>{}</code></pre>',
   }
-  it('renders header, content, and the catalog link when ready', () => {
+  it('titles the dialog with the scenario and its status', () => {
+    const html = renderToStaticMarkup(<ScenarioResponseTitle option={frozen} />)
+    expect(html).toContain('Frozen')
+    expect(html).toContain('HTTP 403 Forbidden')
+  })
+  it('renders content and the catalog link when ready', () => {
     const html = renderModalBody(
       <ScenarioResponseModalBody
         state={{ kind: 'ready', view }}
@@ -108,12 +111,9 @@ describe('ScenarioResponseModalBody', () => {
         endpointDisplayName="Customer Status"
       />,
     )
-    expect(html).toContain('HTTP 403 Forbidden')
     expect(html).toContain('shiki')
     expect(html).toContain('href="/catalog/hello-system/customer_status"')
     expect(html).toContain('Open Customer Status in the catalog')
-    // The label is the dialog's accessible name, not a plain heading.
-    expect(html).toMatch(/data-slot="dialog-title"[^>]*>Frozen</)
     expect(html).toContain('Account is frozen')
     // Ready means the skeleton and the failure notice are both gone.
     expect(html).not.toContain('Loading response')
@@ -135,43 +135,17 @@ describe('ScenarioResponseModalBody', () => {
       <ScenarioResponseModalBody state={{ kind: 'loading' }} option={frozen} catalogHref="/x" endpointDisplayName="X" />,
     )
     expect(html).toContain('aria-label="Loading response"')
-    // The header and the catalog escape hatch are available before the body lands.
-    expect(html).toContain('HTTP 403 Forbidden')
+    // The catalog escape hatch is available before the body lands.
     expect(html).toContain('Open X in the catalog')
     expect(html).not.toContain('Could not load')
   })
-  it('shimmers rather than showing a block that vanishes into the dialog surface', () => {
+  it('waits on a ruled code block rather than grey bars', () => {
     const html = renderModalBody(
       <ScenarioResponseModalBody state={{ kind: 'loading' }} option={frozen} catalogHref="/x" endpointDisplayName="X" />,
     )
-    expect(html).toContain('shimmer')
-    // `bg-background` on a `bg-card` dialog is near-invisible in dark mode, and
-    // animate-pulse only moves opacity — that combination read as an empty panel.
-    expect(html).not.toContain('animate-pulse')
-    expect(html).not.toContain('bg-background')
-  })
-  it('shapes the skeleton like the code block it stands in for', () => {
-    const html = renderModalBody(
-      <ScenarioResponseModalBody state={{ kind: 'loading' }} option={frozen} catalogHref="/x" endpointDisplayName="X" />,
-    )
-    // A bordered container holding several ragged lines, so the dialog does not
-    // jump as far when the highlighted code replaces it.
-    expect(html).toContain('rounded-sm border border-border')
-    expect((html.match(/shimmer/g) ?? []).length).toBeGreaterThan(3)
-  })
-  it('adds the resolver description line only for resolver scenarios', () => {
-    const resolver = { displayName: 'Dynamic', kind: 'resolver' as const }
-    const resolverHtml = renderModalBody(
-      <ScenarioResponseModalBody state={{ kind: 'loading' }} option={resolver} catalogHref="/x" endpointDisplayName="X" />,
-    )
-    const fixtureHtml = renderModalBody(
-      <ScenarioResponseModalBody state={{ kind: 'loading' }} option={frozen} catalogHref="/x" endpointDisplayName="X" />,
-    )
-    // The real resolver view carries a "Resolved at request time by …" line
-    // above its code; the fixture view does not.
-    expect((resolverHtml.match(/shimmer/g) ?? []).length).toBe(
-      (fixtureHtml.match(/shimmer/g) ?? []).length + 1,
-    )
+    expect(html).toContain('data-slot="code-block"')
+    expect(html).toContain('data-state="loading"')
+    expect(html).not.toContain('shimmer')
   })
 })
 

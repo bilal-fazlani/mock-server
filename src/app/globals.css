@@ -188,6 +188,8 @@
 
 /* Type styles from tokens.json: text-page-title, text-code, text-small, ... */
 @theme {
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+
   --shadow-*: initial;
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
@@ -239,9 +241,34 @@
   --text-small--font-weight: 400;
 }
 
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
 @utility ruled-lines {
   background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line));
   background-attachment: local;
+}
+
+/* A sideways-scrolling code block shows its scrollbar, so a cut-off line reads as cut off. */
+@utility code-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--rule);
+    border-radius: var(--radius-card);
+  }
 }
 
 @layer base {
@@ -364,65 +391,9 @@ summary,
   outline-offset: 2px;
 }
 
-/* shiki dual-theme: light values by default, dark values under .dark */
-.shiki,
-.shiki span {
-  color: var(--shiki-light);
-  background-color: var(--shiki-light-bg);
-}
-.dark .shiki,
-.dark .shiki span {
-  color: var(--shiki-dark);
-  background-color: var(--shiki-dark-bg);
-}
-
-/* Overlay scrollbars (macOS/trackpad default) auto-hide until you touch
-   them, so a horizontally-scrollable code/JSON preview gives no clue it's
-   cut off. Declaring ::-webkit-scrollbar switches Chrome/Safari to a
-   classic, always-rendered scrollbar; scrollbar-color does the same for
-   Firefox. */
-.code-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: var(--edge) transparent;
-}
-.code-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-.code-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-.code-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--edge);
-  border-radius: var(--radius-card);
-}
-
-/* Loading placeholder for content whose size isn't known yet — highlighted
-   code the server is still building. Tailwind's animate-pulse only animates
-   opacity, which is invisible when the placeholder colour is close to the
-   surface behind it (a `bg-background` block on a `bg-card` dialog differs by
-   a few points of luminance in dark mode, so it read as an empty panel). This
-   uses `--rule` as the track, which is visible against both `--card` and
-   `--desk` in either theme, and sweeps a highlight across
-   it so the wait is legible as activity rather than as a blank box. */
-@keyframes shimmer-sweep {
-  from {
-    background-position: -150% 0;
-  }
-  to {
-    background-position: 250% 0;
-  }
-}
-.shimmer {
-  background-color: var(--rule);
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--ink) 14%, transparent) 50%,
-    transparent 100%
-  );
-  background-size: 60% 100%;
-  background-repeat: no-repeat;
-  animation: shimmer-sweep 1.6s ease-in-out infinite;
+/* A {{…}} template placeholder in highlighted code. */
+[data-placeholder] {
+  border-radius: 2px;
 }
 
 /* A just-saved row's edge fades out, so the marker reads as "this just
@@ -444,12 +415,6 @@ summary,
     animation-duration: 0s !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-  }
-
-  .shimmer {
-    /* The track alone still reads as a placeholder without the sweep. */
-    background-image: none;
-    animation: none;
   }
 }
 }

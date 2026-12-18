@@ -34,7 +34,9 @@ The previews switch themes with `data-theme="dark"` on the root element; the app
 
 Each type utility sets size, line height, weight and, for the mono headings and the stamp, tracking. Tailwind's own shadow scale is removed, so `shadow-sm` and its kin draw nothing. `cn` in `src/lib/utils.ts` knows these names, so `cn("text-button", "text-ink")` keeps both; a new type, spacing or radius token goes into its list too.
 
-`ruled-lines` draws the `rule` lines at the `line` pitch, for a multi-line field, a loading block or an empty card.
+`ruled-lines` draws the `rule` lines at the `line` pitch, for a multi-line field, a loading block or an empty card. `code-scroll` keeps a sideways-scrolling block's scrollbar visible. `animate-breathe` is the slow wait of a loading block; pair it with `motion-reduce:animate-none`.
+
+`highlight()` in `(ui)/highlight.ts` colours code with token variables, not a palette, so its markup serves both themes: JSON keys `link`, numbers `red`, comments `ink-muted`, the rest `ink`, and `{{…}}` placeholders on `manila`.
 
 ### Legacy aliases
 
@@ -80,6 +82,9 @@ Primitives (Button, Field, Tag, Tab, Dialog, …) live in `src/app/components/ui
 | EmptyState (title, sentence, action) | `ui/empty-state.tsx` | `EmptyState` |
 | Card (optional `tab`), `CardTitle` on the red rule, `CardBody`, `CardHole` | `ui/card.tsx` | `Card` |
 | Pair (place, then name) | `ui/pair.tsx` | `ValidationIssues` (the Pair) |
+| CodeBlock (`code`, `html` from `highlight()`, optional `fileName` with copy), `CodeBlockLoading` | `ui/code-block.tsx`, `(ui)/highlight.ts` | `CodeBlock` |
+| Dialog (`tab` `scenario`, `profile` or `warning`; `title`; `size` `code` for 800px), `DialogBody`, `DialogFooter` | `ui/dialog.tsx` | `Dialog` |
+| Hover card | `ui/hover-card.tsx` | `HoverCard` |
 
 The tickets that build each primitive add its row.
 

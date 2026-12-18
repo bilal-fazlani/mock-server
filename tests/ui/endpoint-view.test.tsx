@@ -57,7 +57,7 @@ function fixtureJsonWithStatus(status: number): string {
 // Stand-in for the real shiki output (tested against the real highlighter in
 // scenario-view.test.ts) — just needs to be identifiable in the rendered markup.
 function fixtureHtml(marker: string): string {
-  return `<pre class="shiki shiki-themes github-light github-dark"><code>${marker}</code></pre>`
+  return `<pre class="shiki card-catalog"><code>${marker}</code></pre>`
 }
 
 const scenarios: ScenarioView[] = [
@@ -266,14 +266,11 @@ describe('EndpointView', () => {
     expect(text).toContain('content-type application/json')
     expect(text).not.toContain('Headers')
     expect(text).not.toContain('content-type:')
-    // header name/value render as separate dt/dd pills, not inline text
-    expect(html).toContain('<dt class="min-w-0 inline-flex min-h-[28px] items-center border-r border-border bg-background')
-    expect(html).toContain('<dd class="min-w-0 inline-flex min-h-[28px] items-center bg-[var(--accent-tint)]')
+    // header name/value render as a separate dt/dd pair, not inline text
+    expect(html).toMatch(/<dt[^>]*><code[^>]*>content-type<\/code><\/dt><dd[^>]*><code[^>]*>application\/json<\/code><\/dd>/)
     expect(text).not.toContain('Status 200')
-    // the server-highlighted html is injected verbatim into the wrapper div
-    expect(html).toContain(
-      'code-scroll overflow-x-auto rounded-sm border border-border text-[0.8rem] [&amp;_pre]:inline-block [&amp;_pre]:min-w-full [&amp;_pre]:p-3',
-    )
+    // the server-highlighted html is injected verbatim into a code block
+    expect(html).toMatch(/data-slot="code-block"[^>]*><div[^>]*><pre class="shiki/)
     expect(html).toContain(bodyHtml)
   })
 

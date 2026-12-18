@@ -12,10 +12,10 @@ describe('buildBodyHtml', () => {
     expect(html?.response).toContain('SETTLED')
   })
 
-  it('emits the dual-theme variables the dark-mode CSS swaps on', async () => {
+  it('colours from the theme tokens, so the markup serves both themes', async () => {
     const html = await buildBodyHtml({ body: { ok: true } }, undefined)
-    expect(html?.request).toContain('--shiki-light')
-    expect(html?.request).toContain('--shiki-dark')
+    expect(html?.request).toContain('var(--link)')
+    expect(html?.request).not.toMatch(/#[0-9a-f]{6}/i)
   })
 
   it('leaves a raw string body alone rather than mis-colouring it as JSON', async () => {

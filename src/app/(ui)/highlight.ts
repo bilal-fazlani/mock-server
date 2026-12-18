@@ -1,41 +1,52 @@
-import { bundledThemes, codeToHtml, type BundledTheme, type ThemeRegistration } from 'shiki'
+import { codeToHtml, type ShikiTransformer, type ThemedToken, type ThemeRegistration } from 'shiki'
+import { splitPlaceholders } from '../components/ui/code-placeholders'
 
-// Server-side dual-theme highlighting. defaultColor:false emits both palettes
-// as --shiki-light/--shiki-dark CSS variables; globals.css swaps them on the
-// `.dark` root class set by next-themes (attribute="class" in layout.tsx).
+// Colours are token variables, so one rendering serves both themes.
+const cardCatalog: ThemeRegistration = {
+  name: 'card-catalog',
+  type: 'light',
+  colors: {
+    'editor.foreground': 'var(--ink)',
+    'editor.background': 'var(--card)',
+  },
+  tokenColors: [
+    { settings: { foreground: 'var(--ink)', background: 'var(--card)' } },
+    {
+      scope: ['support.type.property-name.json', 'punctuation.support.type.property-name.json'],
+      settings: { foreground: 'var(--link)' },
+    },
+    { scope: 'constant.numeric.json', settings: { foreground: 'var(--red)' } },
+    { scope: ['comment', 'punctuation.definition.comment'], settings: { foreground: 'var(--ink-muted)' } },
+  ],
+}
+
+const placeholders: ShikiTransformer = {
+  name: 'card-catalog:placeholders',
+  tokens(lines) {
+    return lines.map((line) =>
+      line.flatMap((token): ThemedToken[] => {
+        if (!token.content.includes('{{')) return [token]
+        let offset = token.offset
+        return splitPlaceholders(token.content).map((part) => {
+          const piece: ThemedToken = { ...token, content: part.text, offset }
+          offset += part.text.length
+          if (!part.placeholder) return piece
+          return {
+            ...piece,
+            htmlStyle: { color: 'var(--tab-ink)', 'background-color': 'var(--manila)' },
+            htmlAttrs: { 'data-placeholder': '' },
+          }
+        })
+      }),
+    )
+  },
+}
+
+/**
+ * Highlights code by the CodeBlock rules: in JSON, keys `link` and numbers
+ * `red`; in any language, comments `ink-muted`; everything else `ink`.
+ * `{{…}}` placeholders sit on `manila`. Server-side only.
+ */
 export async function highlight(code: string, lang: 'json' | 'javascript'): Promise<string> {
-  const [light, dark] = await Promise.all([themeFor('github-light'), themeFor('github-dark')])
-  return codeToHtml(code, { lang, themes: { light, dark }, defaultColor: false })
-}
-
-const themes = new Map<BundledTheme, Promise<ThemeRegistration>>()
-
-function themeFor(name: BundledTheme): Promise<ThemeRegistration> {
-  let pending = themes.get(name)
-  if (!pending) {
-    pending = loadTheme(name)
-    themes.set(name, pending)
-  }
-  return pending
-}
-
-// The JSON grammar tags true/false/null as `constant.language.json`, which the
-// github themes paint the same blue as property names and numbers - so a
-// fixture body renders in two near-identical blues while the JS resolver next
-// to it gets the full palette. Repaint those literals with the theme's own
-// keyword colour so both blocks read from the same set of roles. The `.json`
-// suffix leaves JS alone: its booleans are `constant.language.boolean.*.js`,
-// and the added rule is more specific than the theme's own `constant` rule, so
-// it wins scope resolution.
-async function loadTheme(name: BundledTheme): Promise<ThemeRegistration> {
-  const base = (await bundledThemes[name]()).default
-  const tokenColors = base.tokenColors ?? []
-  const keyword = tokenColors.find((rule) => rule.scope === 'keyword')?.settings?.foreground
-  if (!keyword) return base
-
-  return {
-    ...base,
-    name: `${base.name}-mock-server`,
-    tokenColors: [...tokenColors, { scope: 'constant.language.json', settings: { foreground: keyword } }],
-  }
+  return codeToHtml(code, { lang, theme: cardCatalog, transformers: [placeholders] })
 }
