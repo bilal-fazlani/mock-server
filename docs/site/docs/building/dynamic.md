@@ -266,8 +266,9 @@ the endpoint's `_dynamic.ts` had since been removed. That case no longer exists:
 `dynamic` isn't a reserved name, so a pin at a slug whose `.mjs` file was later
 deleted means the slug is **no longer resolver-backed at all** — it's ordinary
 undeclared-scenario drift, exactly like a fixture-scenario pin whose file
-disappears. The picker renders it as a disabled `<slug> — unavailable` entry,
-the profile editor blocks saving until a valid scenario is chosen, and a live
+disappears. The picker shows it as a dashed chip with the slug struck through
+that can't be picked, the profile editor blocks saving until a valid scenario
+is chosen, and a live
 request that still resolves to it fails with `scenario_undeclared` (see
 [Request lifecycle](../reference/request-lifecycle.md)). `resolver_missing`
 covers a different situation: the slug **is** declared resolver-backed on the
@@ -306,30 +307,30 @@ endpoint, but no compiled resolver could be produced for it at request time.
 On a profile page, a resolver-backed scenario appears as one more entry in an
 endpoint's **Single**-mode scenario picker, alongside fixture-backed scenarios
 and `Passthrough` — its chip shows a `file-code` icon in place of the
-selection dot, so it's visually distinct from a fixture pick, while keeping
-the same tone rules (`default` green, other slugs amber, `real` red — a
-`default.mjs` *is* still the store-nothing baseline; the icon takes that
-tone's color once selected). Hovering, or tabbing to focus, the chip opens a
+selection hole, so it's visually distinct from a fixture pick, while keeping
+the same colours once picked (`default` green, other slugs yellow, `real` red —
+a `default.mjs` *is* still the store-nothing baseline). Hovering, or tabbing to
+focus, the chip opens a
 card with its `summary` and a "View resolver code →" link, which opens a
 modal with the resolver's syntax-highlighted source and an `Open <endpoint> in
 the catalog` link — see [The dashboard](../driving/ui.md#profiles). Selecting
 it and saving means every future call to that endpoint, for that profile, runs
 the resolver; once selected, a **Reset resolver history** button appears. The
-same icon, hover card, and reset button are available on the **global mocks**
-form for global endpoints.
+same icon, hover card, and reset button are available on the **Global mocks**
+page for global endpoints.
 
 <figure class="ms-shot" markdown>
 <div class="ms-shot__tab">Global mocks</div>
 <div class="ms-shot__url">localhost:3000/global-mocks</div>
 
-[![The Account Balance card with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-light.webp#only-light){ loading=lazy }](../assets/screenshots/resolver-hover-card-light.webp)
-[![The Account Balance card with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/resolver-hover-card-dark.webp)
+[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-light.webp#only-light){ loading=lazy }](../assets/screenshots/resolver-hover-card-light.webp)
+[![The Account Balance endpoint with its dynamic resolver picked, shown with a file-code icon; hovering it opens a card with the resolver's summary and a View resolver code link](../assets/screenshots/resolver-hover-card-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/resolver-hover-card-dark.webp)
 
 </figure>
 
-On the `/catalog` endpoint page, a resolver-backed scenario card shows its
+On the `/catalog` endpoint page, a resolver-backed scenario shows its
 **JavaScript source**, syntax-highlighted, in place of the JSON body a fixture
-card shows — far more useful than a one-line "resolved at request time"
+shows — far more useful than a one-line "resolved at request time"
 placeholder, especially with self-describing slugs.
 
 A resolver-backed slug is one of the same scenario options offered per step in

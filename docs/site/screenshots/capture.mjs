@@ -21,7 +21,7 @@
 // "Screenshots" in docs/site/DESIGN.md.
 
 import { spawn } from 'node:child_process'
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -47,8 +47,9 @@ function startServer() {
   cpSync(join(repo, 'public'), join(standalone, 'public'), { recursive: true })
 
   // The server runs from a scratch directory holding ./catalog, so the
-  // Environment page shows the default PORT and CATALOG_PATH a reader would see.
-  const workdir = mkdtempSync(join(tmpdir(), 'mock-server-shots-'))
+  // Environment page shows the default PORT and CATALOG_PATH a reader would see,
+  // under /tmp rather than macOS's long per-user temp directory.
+  const workdir = mkdtempSync(join(existsSync('/tmp') ? '/tmp' : tmpdir(), 'mock-server-shots-'))
   const catalog = join(workdir, 'catalog')
   cpSync(join(repo, 'catalog'), catalog, { recursive: true })
   cpSync(join(here, 'catalog-overlay'), catalog, { recursive: true })
@@ -152,7 +153,7 @@ async function seed() {
 
 // Each shot loads `path`, runs `prepare`, then captures either the viewport
 // (`fullPage: true` for the whole page) or, with `clip`, the box around the
-// elements it returns, padded by `pad` CSS pixels.
+// elements it returns, padded by `pad` CSS pixels (`padTop` above, when set).
 const shots = [
   {
     name: 'profiles-list',
@@ -198,8 +199,8 @@ const shots = [
       await page.getByRole('button', { name: 'Create several' }).click()
       const ids = page.getByRole('textbox').first()
       await ids.fill('customer-101\ncustomer-102\ncustomer-103\ncustomer-104\ncustomer-103')
-      await page.getByRole('group', { name: 'Existing profiles' }).waitFor()
-      return [ids.locator(`xpath=ancestor::*[contains(@class,'bg-card')][1]`)]
+      await page.getByRole('radiogroup', { name: 'Existing profiles' }).waitFor()
+      return [ids.locator('xpath=ancestor::section[1]')]
     },
     pad: 20,
     fromTop: true,
@@ -236,6 +237,7 @@ const shots = [
       return [endpoint, hoverCard]
     },
     pad: 12,
+    padTop: 0,
   },
   {
     name: 'catalog-systems',
@@ -256,13 +258,8 @@ const shots = [
     name: 'logs-entry',
     path: '/logs?q=endpoint:wallet_balance profile:customer-123',
     async prepare(page) {
-      // The row's own cells add to the search when clicked; its time cell doesn't.
-      const row = page
-        .getByText('/wallet/balance', { exact: true })
-        .first()
-        .locator('xpath=ancestor::*[@aria-expanded][1]')
-      await row.click({ position: { x: 24, y: 16 } })
-      await page.locator('main [aria-expanded="true"]').first().waitFor()
+      await page.getByRole('button', { name: 'Open the entry' }).first().click()
+      await page.locator('main [data-slot="table-detail"]').first().waitFor()
     },
     fullPage: true,
   },
@@ -296,10 +293,10 @@ function cardFor(page, path) {
   return page
     .getByText(path, { exact: true })
     .first()
-    .locator(`xpath=ancestor::*[contains(@class,'rounded-lg') and contains(@class,'bg-card')][1]`)
+    .locator('xpath=ancestor::*[@data-slot="endpoint-block"][1]')
 }
 
-async function union(locators, pad, viewport, { fromTop, fullWidth } = {}) {
+async function union(locators, pad, viewport, { fromTop, fullWidth, padTop } = {}) {
   const boxes = []
   for (const l of locators) {
     const b = await l.boundingBox()
@@ -307,7 +304,7 @@ async function union(locators, pad, viewport, { fromTop, fullWidth } = {}) {
   }
   if (!boxes.length) throw new Error('nothing to clip to')
   let x = Math.max(0, Math.min(...boxes.map((b) => b.x)) - pad)
-  let y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - pad)
+  let y = Math.max(0, Math.min(...boxes.map((b) => b.y)) - (padTop ?? pad))
   let right = Math.min(viewport.width, Math.max(...boxes.map((b) => b.x + b.width)) + pad)
   const bottom = Math.max(...boxes.map((b) => b.y + b.height)) + pad
   if (fromTop) y = 0

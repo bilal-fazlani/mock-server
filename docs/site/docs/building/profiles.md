@@ -198,7 +198,7 @@ changing `PROFILE_API_TTL_DURATION` affects only profiles created afterwards. A 
 save or reset keeps the profile's `ttl` and never adds an expiry to a profile
 without one. To change it, `PUT` the profile with a new `ttl`, or with
 `"ttl": false` to keep it for good. The dashboard shows the remaining time
-("Expires in 3h") on the profile list and in the profile's header.
+("Expires in 3h") on the profile list and below the profile page's heading.
 
 **An expired profile is gone.** From the moment it expires, the profile reads as
 absent everywhere: a request for it is handled like any [caller with no

@@ -86,14 +86,15 @@ JSON pointers (`/amount`) or location-prefixed [parameter
 paths](../building/schemas.md#request-parameters) (`query/limit`,
 `header/x-priority`).
 
-In `/logs` a collapsed row carries a red cross when either side failed and an
-amber warning when it drifted, so problems stand out while scanning a list;
-hover the icon for which side and how many issues. A passing or unchecked
-request stays unmarked. Expanding the
-row puts the outcome before the **Request** and **Response** headings — a green
-tick when that side matched its schema, a red cross when it failed, an amber
-warning when it drifted, nothing when it wasn't checked — and lists that side's
-issues right under its heading. A drifting `real` request therefore says which
+In `/logs` a collapsed row carries one tag for its schema outcome, in its
+outcome column: `request invalid` or `response invalid` when a side failed,
+`request drift` or `response drift` when one drifted, and `schema ok` when every
+side checked matched. When both sides have a problem, the tag names the worse
+one; hover it for each side and how many issues. An unchecked request carries
+no tag. Expanding the row tags the **Request** and **Response** headings with
+that side's outcome — `matches schema`, `fails schema` (or the issue count,
+`2 schema issues`), `drift` (or `drift · 1 issue`), nothing when it wasn't
+checked — and lists that side's issues right under its heading. A drifting `real` request therefore says which
 field drifted rather than only that something did.
 
 To pull up every entry in one state, filter the log API by outcome —
@@ -121,8 +122,8 @@ decision-trace value — use synthetic mock tokens rather than real credentials.
 When the calling service carries a [W3C Trace
 Context](https://www.w3.org/TR/trace-context/) `traceparent` header, the server
 records the trace ID it names as a top-level `traceId` on the log entry, prints
-it on the [console line](console-logs.md) as `trace.id`, and shows it beside the
-log ID in the `/logs` detail panel. That gives the mock server's own lines a join
+it on the [console line](console-logs.md) as `trace.id`, and shows it on the
+**Trace** row of the entry's detail at `/logs`. That gives the mock server's own lines a join
 key against every other service's lines for the same request, with no
 cooperation from the caller — search one trace ID in your aggregator and the
 mock server's account of what the fake upstream returned, and why, comes back
@@ -180,7 +181,7 @@ and the full JSON field mapping are documented in
 Browse and [search](ui.md#searching-the-log) the log at `/logs`
 (live-updating; search by status, method, endpoint, profile, profile key, log
 ID or trace ID — and by [schema validation outcome](#schema-validation-outcomes)
-through the API), or from a profile page's **Recent activity** card.
+through the API), or from a profile page's **Recent activity** section.
 New requests stream in at the top; scroll down to load older entries on demand.
 While you are scrolled into history, new arrivals are held behind a **"N new"**
 button instead of jumping the list — click it to return to the live view.
@@ -209,12 +210,12 @@ and response bodies over 16&nbsp;KB are stored truncated.
 ## Timestamps
 
 Every row shows its time of day down to the millisecond — `21:14:30.421` —
-rendered in **your browser's timezone**. Hover the **Time** column heading for
-the zone in use, as `Times in Asia/Kolkata (GMT+5:30)`; a profile page's
-**Recent activity** card names it beside its title.
+rendered in **your browser's timezone**. The page heading names the zone in
+use, as `Times in Asia/Kolkata (GMT+5:30)`, and so does a profile page's
+**Recent activity** heading.
 
-A divider row carries the date (`2026-08-04`) above the first entry of each
-day, and stays pinned to the top of the list while you scroll through that day.
+A divider with a tab carries the date (`2026-08-04`) above the first entry of
+each day.
 That matters because the retention window spans midnight even at its 24-hour
 default, so a time of day alone can't separate today's `21:14` from
 yesterday's.

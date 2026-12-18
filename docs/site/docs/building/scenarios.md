@@ -124,8 +124,8 @@ answer differently over time:
 - **State transitions** — `review_hold → default`: an assessment that is referred
   once, then accepted forever after.
 
-Sequences are configured in the profile editor at `/`: switch an endpoint's card
-from **Single** to **Sequence**, pick a scenario per step, reorder or remove
+Sequences are configured in the profile editor at `/`: switch an endpoint from
+the **Single** tab to **Sequence**, pick a scenario per step, reorder or remove
 steps, and save. Any declared scenario is a valid step, including `real` — so
 "first call hits the live upstream, later calls are mocked" (or the reverse) is
 expressible — and any resolver-backed slug too, so one step of an otherwise
@@ -136,8 +136,8 @@ A one-step sequence is saved as a plain single pick.
 <div class="ms-shot__tab">Frozen account, flaky greeting</div>
 <div class="ms-shot__url">localhost:3000/profiles/customer-123</div>
 
-[![The Hello World card in Sequence mode: two Greeting unavailable steps ticked as served, a third Greeting step marked next, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
-[![The Hello World card in Sequence mode: two Greeting unavailable steps ticked as served, a third Greeting step marked next, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
+[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-light.webp#only-light){ loading=lazy }](../assets/screenshots/scenario-sequence-light.webp)
+[![The Hello World endpoint on its Sequence tab: two Greeting unavailable steps ticked as served, a third Greeting step tagged next that repeats for every further call, and 2 calls served beside a Reset progress button](../assets/screenshots/scenario-sequence-dark.webp#only-dark){ loading=lazy }](../assets/screenshots/scenario-sequence-dark.webp)
 
 </figure>
 
@@ -155,8 +155,8 @@ Mechanics worth knowing:
   counter.
 - **Editing the sequence restarts it.** The counter is keyed to the exact saved
   steps; saving a different sequence makes the next call start again at step 1.
-  The profile page also shows live progress ("N calls served", which step is
-  next) with a **Reset progress** button for restarting manually mid-test.
+  The profile page also shows live progress ("N calls served", a `next` tag
+  on the step the next call gets) with a **Reset progress** button for restarting manually mid-test.
 - **Fresh profile, fresh sequence.** Progress is deleted with its profile, so
   test suites that create a new profile per test case never see stale progress.
   Reset also happens via the UI button, by saving a changed sequence, by
