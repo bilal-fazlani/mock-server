@@ -33,6 +33,10 @@
   padding: 7px 10px 6px;
 }
 
+.md-content__button {
+  border-radius: var(--radius-card);
+}
+
 /* running text */
 .md-content__inner.md-typeset {
   font-family: var(--font-sans);

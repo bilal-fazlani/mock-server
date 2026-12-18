@@ -65,6 +65,7 @@ Things move as the objects they are drawn as. The movement is short and heavy an
 | Previous and next | The front page card slides away to show the one behind, or comes back over it |
 | The selected content tab | Stands taller than its neighbours |
 | Copy on a code block | A `--tab-info` carbon sheet slides out from behind the block |
+| The toast ("Copied to clipboard") | A manila tab rises from the bottom edge of the window, then drops back |
 | The scheme button | The new scheme slides across like a sheet of film |
 | The mark, hovered | Its tab pops up and its rules are drawn again |
 
@@ -81,7 +82,7 @@ All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by
 | `extra.css` | One small table fix. Not a place for new work. |
 | `brand.css` | Every token for both schemes, the mapping of tokens onto the theme's `--md-*` variables, the font import, headings, the focus ring and the shared primitives (`.ms-card`, `.ms-tab`, `.ms-tabbed`, `.ms-btn`). **The only stylesheet that may contain a hex colour.** |
 | `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams, screenshots. |
-| `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar and back-to-top. |
+| `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar, back-to-top and the toast. |
 | `home.css` | The home page (hero, bands, how it works, cabinet) and the not-found page. |
 | `motion.css` | Everything that moves, and the parts of the home page built to move: the drawer slots and the pile of cards. |
 

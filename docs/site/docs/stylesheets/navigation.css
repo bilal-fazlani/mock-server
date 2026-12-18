@@ -335,6 +335,41 @@
   color: var(--ink);
 }
 
+/* narrow screens: a button opens the contents as a card */
+@media screen and (max-width: 59.984375em) {
+  .md-sidebar--secondary .md-sidebar-button {
+    padding: 12px;
+    color: var(--ink);
+    background-color: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .md-sidebar--secondary .md-sidebar-button:is(:focus, :hover) {
+    color: var(--ink);
+    background-color: var(--chip);
+  }
+
+  .md-sidebar--secondary .md-sidebar__inner,
+  .md-sidebar--secondary [type="checkbox"]:checked ~ .md-sidebar__inner {
+    background-color: var(--card);
+    border: 1px solid var(--edge);
+    border-radius: var(--radius-card);
+    box-shadow: none;
+    transition: none;
+  }
+
+  .md-sidebar--secondary .md-nav--secondary .md-nav__title {
+    padding-block: 10px 8px;
+    margin: 0 0 var(--space-1);
+    background: var(--card);
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
 /* previous and next */
 .md-footer {
   color: var(--ink);
@@ -429,4 +464,24 @@ html .md-footer-meta.md-typeset a:hover {
 .md-top:hover {
   color: var(--desk);
   background-color: var(--ink);
+}
+
+/* toast: a divider tab standing on the bottom edge of the window */
+.md-dialog {
+  bottom: 0;
+  min-width: 0;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: 10px 14px 9px;
+  background-color: var(--manila);
+  border: 1px solid var(--edge);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+  box-shadow: none;
+  opacity: 1;
+  transition: none;
+}
+
+.md-dialog__inner.md-typeset {
+  font: 500 13px/1 var(--font-mono);
+  color: var(--tab-ink);
 }
