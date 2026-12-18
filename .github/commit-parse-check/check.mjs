@@ -93,14 +93,17 @@ const REMEDY = [
   'a footer - the same text one space in, or mid-line, parses fine.',
 ].join('\n  ');
 
-// Footer tokens taken at face value, whatever they carry. Both are trailers git and GitHub
-// generate mechanically rather than sentences an author types into a paragraph, and the standard
-// remedy below would be actively wrong for them: an indented `Co-authored-by` is no longer a
-// co-author. Note who is *not* here - `Refs`, this repo's own footer. An unconditional pass would
-// let `Refs: the docs page for X explains the rest` through under the token this repo writes most,
+// Footer tokens taken at face value, whatever they carry. All are trailers a tool generates
+// mechanically rather than sentences an author types into a paragraph, and the standard remedy
+// below would be actively wrong for them: an indented `Co-authored-by` is no longer a co-author.
+// `Claude-Session` is the link Claude Code appends to the commits it writes, naming the session
+// that made them; it is a trailer like the other two, not prose that lost its paragraph.
+//
+// Note who is *not* here - `Refs`, this repo's own footer. An unconditional pass would let
+// `Refs: the docs page for X explains the rest` through under the token this repo writes most,
 // which is the absorbed-prose case walking in the front door. All 30 uses in this history are
 // exactly `Refs #<n>`, which the reference test below already accepts on its own merits.
-const ALLOWED_FOOTER_TOKENS = new Set(['co-authored-by', 'signed-off-by']);
+const ALLOWED_FOOTER_TOKENS = new Set(['co-authored-by', 'signed-off-by', 'claude-session']);
 
 // Every other footer has to earn its place by resolving to an issue reference, and the library
 // itself is the judge - the same instance release-please uses, asked the same question, rather
@@ -464,6 +467,8 @@ function selfTest() {
       'fix(spring-boot): close the one-shot catalog client\n\nbody\n\nRefs #20'],
     ['a mechanical git trailer, which no remedy here would improve',
       'fix: s\n\nbody\n\nCo-authored-by: A Person <person@example.com>'],
+    ['the session trailer Claude Code appends, after its co-author line',
+      'docs: s\n\nbody\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01ABC'],
     ['the remedy: the same breaking line indented one space',
       'fix: s\n\nprose here\n\n BREAKING CHANGE: not really meant as one'],
     ['the remedy: the same absorbed line indented one space',
