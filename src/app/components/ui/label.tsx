@@ -25,7 +25,6 @@ function Label({
 
 export { Label }
 
-/** The label beside a checkbox, radio or switch; the whole of it is the hit target. */
 function OptionLabel({ className, ...props }: React.ComponentProps<"label">) {
   return (
     <label

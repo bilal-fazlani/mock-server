@@ -240,7 +240,7 @@
 }
 
 @utility ruled-lines {
-  background-image: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--line) - 1px), var(--rule) calc(var(--line) - 1px) var(--line));
   background-attachment: local;
 }
 

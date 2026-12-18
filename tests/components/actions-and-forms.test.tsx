@@ -54,36 +54,41 @@ describe('Button', () => {
 })
 
 describe('Field', () => {
-  it('puts the label, the optional marker and the hint above the control', () => {
+  it('names the control by its label alone, and describes it by its hint', () => {
     const html = renderToStaticMarkup(
-      <Field label="Display name" optional hint="Shown in the profile list">
+      <Field id="displayName" label="Display name" optional hint="Shown in the profile list">
         <Input name="displayName" />
       </Field>,
     )
-    expect(html.startsWith('<label')).toBe(true)
-    expect(html.indexOf('Display name')).toBeLessThan(html.indexOf('(optional)'))
+    expect(html.startsWith('<div')).toBe(true)
+    expect(html).toMatch(/<label[^>]*for="displayName"[^>]*>Display name<span[^>]*> \(optional\)<\/span><\/label>/)
+    expect(html).toContain('id="displayName-hint"')
+    expect(html).toMatch(/<input[^>]*id="displayName"[^>]*aria-describedby="displayName-hint"/)
     expect(html.indexOf('Shown in the profile list')).toBeLessThan(html.indexOf('<input'))
   })
 
-  it('says what is wrong under an invalid control, with the alert icon', () => {
+  it('marks an invalid control and says what is wrong under it, with the alert icon', () => {
     const html = renderToStaticMarkup(
-      <Field label="Profile ID" error="A profile ID cannot contain spaces." errorId="e1">
-        <Input mono aria-invalid="true" aria-describedby="e1" />
+      <Field id="profileId" label="Profile ID" hint="e.g. customer-123" error="A profile ID cannot contain spaces.">
+        <Input mono />
       </Field>,
     )
-    expect(html).toContain('id="e1"')
-    expect(html).toContain('lucide-triangle-alert')
+    expect(html).toMatch(/<input[^>]*id="profileId"[^>]*aria-describedby="profileId-hint profileId-error"[^>]*aria-invalid="true"/)
+    expect(html).toMatch(/id="profileId-error"[^>]*>.*lucide-triangle-alert/)
     expect(html.indexOf('<input')).toBeLessThan(html.indexOf('A profile ID cannot contain spaces.'))
   })
 
-  it('labels by htmlFor when the control is not inside the label', () => {
+  it('hands the control props to a render function when the control sits in a group', () => {
     const html = renderToStaticMarkup(
-      <Field label="Profile IDs" htmlFor="ids">
-        <Textarea id="ids" mono />
+      <Field id="ids" label="Profile IDs" hint="One per line">
+        {(control) => (
+          <span>
+            <Textarea mono {...control} />
+          </span>
+        )}
       </Field>,
     )
-    expect(html.startsWith('<div')).toBe(true)
-    expect(html).toContain('<label for="ids"')
+    expect(html).toMatch(/<textarea[^>]*id="ids"[^>]*aria-describedby="ids-hint"/)
     expect(html).toContain('ruled-lines')
   })
 })
@@ -93,6 +98,7 @@ describe('Search', () => {
     const html = renderToStaticMarkup(<Search value="" onClear={noop} onChange={noop} aria-label="Search profiles" />)
     expect(html).toContain('type="search"')
     expect(html).toContain('>/</kbd>')
+    expect(html).toContain('aria-keyshortcuts="/"')
     expect(html).not.toContain('Clear search')
   })
 

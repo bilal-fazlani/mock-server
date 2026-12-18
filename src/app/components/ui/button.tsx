@@ -53,7 +53,6 @@ function Button({
   )
 }
 
-/** The state dot a button that holds a state shows before its word (`Live`, `Paused`). */
 function ButtonDot({ on, className }: { on: boolean; className?: string }) {
   return (
     <span

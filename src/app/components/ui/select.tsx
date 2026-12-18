@@ -95,7 +95,6 @@ function SelectLabel({
   )
 }
 
-/** An option. `hint` is a fact about it (a status code) set at the far end in label type. */
 function SelectItem({
   className,
   children,
@@ -117,7 +116,7 @@ function SelectItem({
         className="flex size-icon-small shrink-0 items-center justify-center"
       >
         <SelectPrimitive.ItemIndicator>
-          <CheckIcon className="text-ink" aria-hidden="true" />
+          <CheckIcon aria-hidden="true" />
         </SelectPrimitive.ItemIndicator>
       </span>
     </SelectPrimitive.Item>

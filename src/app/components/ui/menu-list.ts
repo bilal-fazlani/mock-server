@@ -1,4 +1,3 @@
-/** The one list a menu and a select open: Select's README, "Select and menu share one list". */
 export const menuListClass =
   "z-50 min-w-[180px] overflow-x-hidden overflow-y-auto rounded-card border border-solid border-edge bg-card p-space-1 text-ink"
 

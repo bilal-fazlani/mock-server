@@ -2,60 +2,54 @@ import * as React from "react"
 import { TriangleAlert } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Label } from "./label"
 
-/** A labelled control: label, optional hint, the control, then an error sentence when invalid. */
+type FieldControlProps = {
+  id: string
+  "aria-describedby"?: string
+  "aria-invalid"?: true
+}
+
 function Field({
+  id,
   label,
   optional = false,
   hint,
   error,
-  errorId,
-  htmlFor,
   className,
   children,
 }: {
+  id: string
   label: React.ReactNode
   optional?: boolean
   hint?: React.ReactNode
   error?: React.ReactNode
-  errorId?: string
-  htmlFor?: string
   className?: string
-  children: React.ReactNode
+  children: React.ReactElement<FieldControlProps> | ((control: FieldControlProps) => React.ReactNode)
 }) {
-  const Root = htmlFor ? "div" : "label"
+  const hintId = hint ? `${id}-hint` : undefined
+  const errorId = error ? `${id}-error` : undefined
+  const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined
+  const control: FieldControlProps = {
+    id,
+    ...(describedBy && { "aria-describedby": describedBy }),
+    ...(error ? { "aria-invalid": true as const } : {}),
+  }
   return (
-    <Root data-slot="field" className={cn("grid min-w-0 gap-1.5", className)}>
-      <FieldLabel htmlFor={htmlFor}>
+    <div data-slot="field" className={cn("grid min-w-0 gap-1.5", className)}>
+      <FieldLabel htmlFor={id}>
         {label}
         {optional && <span className="text-ink-muted"> (optional)</span>}
       </FieldLabel>
-      {hint && <FieldHint>{hint}</FieldHint>}
-      {children}
+      {hint && <FieldHint id={hintId}>{hint}</FieldHint>}
+      {typeof children === "function" ? children(control) : React.cloneElement(children, control)}
       {error && <FieldError id={errorId}>{error}</FieldError>}
-    </Root>
+    </div>
   )
 }
 
-function FieldLabel({
-  htmlFor,
-  className,
-  children,
-}: {
-  htmlFor?: string
-  className?: string
-  children: React.ReactNode
-}) {
-  const classes = cn("font-mono text-[12px] leading-[12px] font-medium text-ink", className)
-  return htmlFor ? (
-    <label htmlFor={htmlFor} data-slot="field-label" className={classes}>
-      {children}
-    </label>
-  ) : (
-    <span data-slot="field-label" className={classes}>
-      {children}
-    </span>
-  )
+function FieldLabel({ className, ...props }: React.ComponentProps<typeof Label>) {
+  return <Label data-slot="field-label" className={cn("inline", className)} {...props} />
 }
 
 function FieldHint({ className, ...props }: React.ComponentProps<"span">) {
@@ -81,4 +75,4 @@ function FieldError({ className, children, ...props }: React.ComponentProps<"spa
   )
 }
 
-export { Field, FieldLabel, FieldHint, FieldError }
+export { Field, FieldLabel, FieldHint, FieldError, type FieldControlProps }

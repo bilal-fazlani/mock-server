@@ -5,7 +5,6 @@ import { RadioGroup as RadioGroupPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
-/** Picks one of two or three values in place. Arrow keys move the choice. */
 function Segmented({
   className,
   ...props

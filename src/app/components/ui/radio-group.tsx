@@ -18,7 +18,6 @@ function RadioGroup({
   )
 }
 
-/** A punched hole; selected is an ink dot. */
 function RadioGroupItem({
   className,
   ...props

@@ -12,10 +12,6 @@ function typingInField(target: EventTarget | null): boolean {
   return target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)
 }
 
-/**
- * A search box: icon, the shortcut hint while empty and unfocused, and its own clear button once
- * it holds text. Pressing `shortcut` anywhere outside a field focuses it.
- */
 function Search({
   value,
   onClear,
@@ -40,7 +36,7 @@ function Search({
   React.useEffect(() => {
     if (!shortcut) return
     const focusOnShortcut = (event: KeyboardEvent) => {
-      if (event.key !== shortcut || event.metaKey || event.ctrlKey || event.altKey) return
+      if (event.defaultPrevented || event.key !== shortcut || event.metaKey || event.ctrlKey || event.altKey) return
       if (typingInField(event.target)) return
       event.preventDefault()
       inputRef.current?.focus()
@@ -61,6 +57,7 @@ function Search({
         type="search"
         value={value}
         mono={mono}
+        aria-keyshortcuts={shortcut ?? undefined}
         autoComplete="off"
         spellCheck={false}
         className={cn("peer pr-10 pl-[35px] aria-invalid:pl-[34px]", inputClassName)}

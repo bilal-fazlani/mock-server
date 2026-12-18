@@ -87,7 +87,7 @@ function DropdownMenuItem({
 function MenuTick() {
   return (
     <DropdownMenuPrimitive.ItemIndicator className="pointer-events-none flex items-center">
-      <CheckIcon className="text-ink" aria-hidden="true" />
+      <CheckIcon aria-hidden="true" />
     </DropdownMenuPrimitive.ItemIndicator>
   )
 }

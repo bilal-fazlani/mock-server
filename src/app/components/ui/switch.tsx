@@ -5,7 +5,6 @@ import { Switch as SwitchPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
-/** A square thumb in a 30px track; on moves it right and fills the track `tab-tip`. */
 function Switch({
   className,
   ...props
