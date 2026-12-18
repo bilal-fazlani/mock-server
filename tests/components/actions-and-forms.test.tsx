@@ -189,3 +189,26 @@ describe('primitive sources', () => {
     expect(source).not.toMatch(/\b(bg|text|border)-(primary|secondary|muted|accent|destructive|foreground|background|input|popover|ring)\b/)
   })
 })
+
+describe('button call sites', () => {
+  const files = [
+    'src/app/(ui)/catalog/EndpointView.tsx',
+    'src/app/(ui)/global-mocks/GlobalMocksForm.tsx',
+    'src/app/(ui)/logs/ClearLogsMenu.tsx',
+    'src/app/(ui)/page.tsx',
+    'src/app/(ui)/profiles/BulkProfileMode.tsx',
+    'src/app/(ui)/profiles/CopyProfileIdButton.tsx',
+    'src/app/(ui)/profiles/DeleteProfileButton.tsx',
+    'src/app/(ui)/profiles/MockAllPassthroughButton.tsx',
+    'src/app/(ui)/profiles/ProfilePageHeader.tsx',
+    'src/app/(ui)/profiles/RecentActivity.tsx',
+    'src/app/components/ThemeToggle.tsx',
+  ]
+
+  it.each(files)('%s uses tokens only', (file) => {
+    const source = readFileSync(file, 'utf8')
+    expect(source).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i)
+    expect(source).not.toMatch(/\bshadow-|\brounded-full\b/)
+    expect(source).not.toMatch(/--(surface|accent|success|warning-|destructive|radius-[sm]\b)/)
+  })
+})

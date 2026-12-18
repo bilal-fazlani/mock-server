@@ -52,7 +52,7 @@ export function GlobalMocksForm({
       )}
 
       {endpoints.length === 0 ? (
-        <section className="grid min-w-0 gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm">
+        <section className="grid min-w-0 gap-3.5 rounded-lg border border-edge bg-card px-5 py-[18px]">
           <p>No global endpoints defined in the catalog.</p>
         </section>
       ) : (
@@ -61,7 +61,7 @@ export function GlobalMocksForm({
           if (systemEndpoints.length === 0) return null
           return (
             <section key={system.slug} className="grid min-w-0 gap-3">
-              <h2 className="mt-1 text-secondary-foreground">{system.displayName}</h2>
+              <h2 className="mt-1 text-ink-muted">{system.displayName}</h2>
               {systemEndpoints.map((endpoint) => {
                 const stored = selectionMap.get(key(system.slug, endpoint.slug))?.scenario
                 const offered = scenariosWithPassthrough(endpoint, passthroughAsDefault, system, env)
@@ -79,11 +79,11 @@ export function GlobalMocksForm({
                 return (
                   <div
                     key={endpoint.slug}
-                    className="grid min-w-0 gap-3.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm"
+                    className="grid min-w-0 gap-3.5 rounded-lg border border-edge bg-card px-5 py-[18px]"
                   >
                     <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                       <MethodBadge method={endpoint.method} />
-                      <code className="min-w-0 text-secondary-foreground [overflow-wrap:anywhere]">
+                      <code className="min-w-0 text-ink-muted [overflow-wrap:anywhere]">
                         {endpoint.path}
                       </code>
                       <span className="min-w-0 font-[550]">{endpoint.displayName}</span>
@@ -130,7 +130,7 @@ export function GlobalMocksForm({
                     >
                       <Link
                         href={`/catalog/${system.slug}/${endpoint.slug}`}
-                        className="ml-auto inline-flex items-center gap-1.5 text-[0.78rem] text-muted-foreground hover:text-foreground hover:no-underline"
+                        className="ml-auto inline-flex items-center gap-1.5 text-[0.78rem] text-ink-muted hover:text-ink hover:no-underline"
                       >
                         <SquareArrowOutUpRight className="size-3" aria-hidden="true" />
                         View in catalog

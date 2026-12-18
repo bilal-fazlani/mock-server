@@ -26,7 +26,7 @@ const configIconTooltipClass = (top: boolean) =>
   `inline-flex size-[22px] items-center justify-center cursor-help ${top ? 'min-h-[28px]' : ''}`
 
 const rowLabelClass =
-  'inline-flex items-center min-h-[28px] text-[0.68rem] font-bold tracking-[0.08em] uppercase text-muted-foreground'
+  'inline-flex items-center min-h-[28px] text-[0.68rem] font-bold tracking-[0.08em] uppercase text-ink-muted'
 
 export function EndpointView({
   system,
@@ -60,9 +60,9 @@ export function EndpointView({
         <div className="flex min-w-0 flex-[1_1_420px] flex-wrap items-center gap-3">
           <MethodBadge method={endpoint.method} />
           <code className="font-mono text-base [overflow-wrap:anywhere]">{endpoint.path}</code>
-          <span className="text-secondary-foreground">{endpoint.displayName}</span>
+          <span className="text-ink-muted">{endpoint.displayName}</span>
           {mockType === 'global' && (
-            <span className="rounded-full bg-[var(--accent-tint)] px-2 py-0.5 text-[0.72rem] font-semibold uppercase text-[var(--accent)]">
+            <span className="rounded-card bg-chip px-2 py-0.5 text-[0.72rem] font-semibold uppercase text-ink">
               Global
             </span>
           )}
@@ -77,18 +77,18 @@ export function EndpointView({
         <div className="flex flex-col gap-3">
           <div className={configRowClass(false)}>
             <span className={configIconTooltipClass(false)} title="System" aria-label="System">
-              <Server className="flex-none size-4 stroke-[2.1] text-secondary-foreground" aria-hidden="true" />
+              <Server className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
             </span>
             <span className={rowLabelClass}>system</span>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center min-h-[28px] leading-[1.15]">{system.displayName}</span>
               {showBaseUrl &&
                 (baseUrl ? (
-                  <code className="inline-flex items-center min-h-[28px] text-secondary-foreground leading-[1.15]">
+                  <code className="inline-flex items-center min-h-[28px] text-ink-muted leading-[1.15]">
                     {baseUrl}
                   </code>
                 ) : (
-                  <span className="text-muted-foreground">(base URL not set)</span>
+                  <span className="text-ink-muted">(base URL not set)</span>
                 ))}
             </div>
           </div>
@@ -104,7 +104,7 @@ export function EndpointView({
                   }
                   aria-label="Profile ID selector"
                 >
-                  <UserRound className="flex-none size-4 stroke-[2.1] text-[#60a5fa]" aria-hidden="true" />
+                  <UserRound className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
                 </span>
                 <span className={rowLabelClass}>{profileViaKey ? 'profile via' : 'profile'}</span>
                 <div className="flex min-w-0 items-center gap-2 min-h-[28px]">
@@ -122,7 +122,7 @@ export function EndpointView({
                     title="Stores each key → this profile, so later calls can correlate by key alone"
                     aria-label="Captures profile keys"
                   >
-                    <Save className="flex-none size-4 stroke-[2.1] text-[#93c5fd]" aria-hidden="true" />
+                    <Save className="flex-none size-4 stroke-[2.1] text-ink-muted" aria-hidden="true" />
                   </span>
                   <span className={rowLabelClass}>captures</span>
                   <div className="flex items-center min-h-[28px]">
@@ -130,14 +130,14 @@ export function EndpointView({
                       {captureProfileKeys.map((capture) => (
                         <span
                           key={`${capture.namespace}:${capture.keySelector}`}
-                          className="inline-flex flex-wrap items-center gap-2 text-secondary-foreground text-[0.85rem] leading-[1.45]"
+                          className="inline-flex flex-wrap items-center gap-2 text-ink-muted text-[0.85rem] leading-[1.45]"
                         >
                           <NamespaceChip
                             namespace={capture.namespace}
                             catalog={catalog}
                             current={current}
                           />
-                          <span className="text-muted-foreground text-[0.8rem] font-medium">from</span>
+                          <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
                           <SelectorDisplay raw={capture.keySelector} />
                         </span>
                       ))}
@@ -173,10 +173,10 @@ function ProfileSelectorDisplay({
       <span className="flex min-w-0 flex-col gap-[5px]">
         <span className="inline-flex flex-wrap items-center gap-2">
           <NamespaceChip namespace={selector.namespace} catalog={catalog} current={current} />
-          <span className="text-muted-foreground text-[0.8rem] font-medium">from</span>
+          <span className="text-ink-muted text-[0.8rem] font-medium">from</span>
           <SelectorDisplay raw={nestedRaw} />
         </span>
-        <span className="text-muted-foreground text-[0.78rem]">
+        <span className="text-ink-muted text-[0.78rem]">
           Needs a mapping captured by an earlier call — responds 404 until then.
         </span>
       </span>
@@ -186,9 +186,9 @@ function ProfileSelectorDisplay({
   if (selector?.source === 'bearer') {
     return (
       <SelectorSegmentGroup>
-        <SelectorSegment className="bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">bearer</SelectorSegment>
+        <SelectorSegment className="bg-tab-info text-tab-ink">bearer</SelectorSegment>
         {selector.claim && (
-          <SelectorSegment className="bg-card text-foreground font-bold">{selector.claim}</SelectorSegment>
+          <SelectorSegment className="bg-card text-ink font-bold">{selector.claim}</SelectorSegment>
         )}
       </SelectorSegmentGroup>
     )
@@ -223,7 +223,7 @@ function NamespaceChip({
   return (
     <span className="group relative inline-flex outline-none" tabIndex={0}>
       <SelectorSegmentGroup>
-        <SelectorSegment className="bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted decoration-1 underline-offset-[3px]">
+        <SelectorSegment className="bg-manila text-tab-ink cursor-help underline decoration-dotted decoration-1 underline-offset-[3px]">
           {namespace}
         </SelectorSegment>
       </SelectorSegmentGroup>
@@ -231,9 +231,9 @@ function NamespaceChip({
         className="absolute left-0 top-full z-40 hidden w-max max-w-[360px] pt-2 group-hover:block group-focus-within:block"
         role="tooltip"
       >
-        <span className="flex flex-col gap-3 rounded-lg border border-border bg-card p-3 px-3.5 shadow-sm text-[0.82rem] leading-[1.4]">
-          <span className="text-foreground font-[650]">
-            Correlation key <code className="text-[var(--warning-text)]">{namespace}</code>
+        <span className="flex flex-col gap-3 rounded-lg border border-edge bg-card p-3 px-3.5 text-[0.82rem] leading-[1.4]">
+          <span className="text-ink font-[650]">
+            Correlation key <code className="text-ink">{namespace}</code>
           </span>
           <UsageSection
             label="Captured by"
@@ -266,9 +266,9 @@ function UsageSection({
 }) {
   return (
     <span className="flex flex-col gap-[5px]">
-      <span className="text-muted-foreground text-[0.66rem] font-bold tracking-[0.08em] uppercase">{label}</span>
+      <span className="text-ink-muted text-[0.66rem] font-bold tracking-[0.08em] uppercase">{label}</span>
       {entries.length === 0 ? (
-        <span className="text-[var(--warning-text)]">{empty}</span>
+        <span className="text-ink">{empty}</span>
       ) : (
         entries.map(({ system, endpoint }) => {
           const key = `${system.slug}/${endpoint.slug}`
@@ -278,15 +278,15 @@ function UsageSection({
             return (
               <span
                 key={key}
-                className="flex items-baseline gap-2 min-w-0 text-secondary-foreground no-underline"
+                className="flex items-baseline gap-2 min-w-0 text-ink-muted no-underline"
               >
-                <code className="flex-none text-muted-foreground text-[0.7rem] font-bold">
+                <code className="flex-none text-ink-muted text-[0.7rem] font-bold">
                   {endpoint.method.toUpperCase()}
                 </code>
-                <span className="min-w-0 text-foreground font-[650] [overflow-wrap:anywhere]">
+                <span className="min-w-0 text-ink font-[650] [overflow-wrap:anywhere]">
                   {endpoint.displayName}
                 </span>
-                <span className="flex-none text-muted-foreground text-[0.7rem] italic">this endpoint</span>
+                <span className="flex-none text-ink-muted text-[0.7rem] italic">this endpoint</span>
               </span>
             )
           }
@@ -294,12 +294,12 @@ function UsageSection({
             <Link
               key={key}
               href={`/catalog/${system.slug}/${endpoint.slug}`}
-              className="group/entry flex items-baseline gap-2 min-w-0 text-secondary-foreground no-underline"
+              className="group/entry flex items-baseline gap-2 min-w-0 text-ink-muted no-underline"
             >
-              <code className="flex-none text-muted-foreground text-[0.7rem] font-bold">
+              <code className="flex-none text-ink-muted text-[0.7rem] font-bold">
                 {endpoint.method.toUpperCase()}
               </code>
-              <span className="min-w-0 [overflow-wrap:anywhere] group-hover/entry:text-foreground group-hover/entry:underline">
+              <span className="min-w-0 [overflow-wrap:anywhere] group-hover/entry:text-ink group-hover/entry:underline">
                 {endpoint.displayName}
               </span>
             </Link>
@@ -347,9 +347,9 @@ function SelectorDisplay({ raw }: { raw: string | undefined }) {
     const nestedRaw = raw.slice(`profileKey:${selector.namespace}:`.length)
     return (
       <SelectorSegmentGroup>
-        <SelectorSegment className="bg-[var(--accent-tint)] text-[var(--accent-strong)]">profileKey</SelectorSegment>
-        <SelectorSegment className="bg-[var(--warning-bg)] text-[var(--warning-text)]">{selector.namespace}</SelectorSegment>
-        <SelectorSegment className="bg-card text-foreground font-bold">{nestedRaw}</SelectorSegment>
+        <SelectorSegment className="bg-chip text-ink">profileKey</SelectorSegment>
+        <SelectorSegment className="bg-manila text-tab-ink">{selector.namespace}</SelectorSegment>
+        <SelectorSegment className="bg-card text-ink font-bold">{nestedRaw}</SelectorSegment>
       </SelectorSegmentGroup>
     )
   }
@@ -368,7 +368,7 @@ function parseSelectorSafely(raw: string): Selector | null {
 function DirectSelectorDisplay({ selector, raw }: { selector: DirectSelector; raw: string }) {
   if (selector.source === 'body') {
     return (
-      <code className="inline-flex items-center min-h-[28px] rounded-full border border-border bg-card px-2.5 py-1 text-foreground font-bold leading-[1.15]">
+      <code className="inline-flex items-center min-h-[28px] rounded-card border border-edge bg-card px-2.5 py-1 text-ink font-bold leading-[1.15]">
         {raw}
       </code>
     )
@@ -376,15 +376,15 @@ function DirectSelectorDisplay({ selector, raw }: { selector: DirectSelector; ra
 
   return (
     <SelectorSegmentGroup>
-      <SelectorSegment className="bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">{selector.source}</SelectorSegment>
-      <SelectorSegment className="bg-card text-foreground font-bold">{selector.name}</SelectorSegment>
+      <SelectorSegment className="bg-tab-info text-tab-ink">{selector.source}</SelectorSegment>
+      <SelectorSegment className="bg-card text-ink font-bold">{selector.name}</SelectorSegment>
     </SelectorSegmentGroup>
   )
 }
 
 function SelectorSegmentGroup({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex min-w-0 flex-nowrap items-center overflow-hidden rounded-full border border-border text-secondary-foreground text-[0.9rem] leading-[1.45]">
+    <span className="inline-flex min-w-0 flex-nowrap items-center overflow-hidden rounded-card border border-edge text-ink-muted text-[0.9rem] leading-[1.45]">
       {children}
     </span>
   )
@@ -393,7 +393,7 @@ function SelectorSegmentGroup({ children }: { children: ReactNode }) {
 function SelectorSegment({ children, className }: { children: ReactNode; className: string }) {
   return (
     <code
-      className={`inline-flex items-center min-h-[28px] px-2.5 py-1 border-r border-border font-[750] leading-[1.15] last:border-r-0 ${className}`}
+      className={`inline-flex items-center min-h-[28px] px-2.5 py-1 border-r border-edge font-[750] leading-[1.15] last:border-r-0 ${className}`}
     >
       {children}
     </code>

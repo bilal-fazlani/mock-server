@@ -13,7 +13,7 @@ import { normalizeProfileQuery } from './profiles/search-query'
 export const dynamic = 'force-dynamic'
 
 const emptyStateClass =
-  'grid gap-1 rounded-lg border border-dashed border-border bg-card px-5 py-10 text-center'
+  'grid gap-1 rounded-lg border border-dashed border-edge bg-card px-5 py-10 text-center'
 
 function profilesWord(count: number): string {
   return count === 1 ? 'profile' : 'profiles'
@@ -40,7 +40,7 @@ export default async function HomePage({
             <h1>Mock profiles</h1>
             {total > 0 && (
               <span
-                className="rounded-full border border-border px-2 text-[0.8rem] font-medium text-muted-foreground tabular-nums"
+                className="rounded-card border border-edge px-2 text-[0.8rem] font-medium text-ink-muted tabular-nums"
                 aria-label={`${total} ${profilesWord(total)}`}
                 data-profile-count
               >
@@ -56,14 +56,14 @@ export default async function HomePage({
         {total === 0 ? (
           <div className={emptyStateClass}>
             <p>No profiles yet.</p>
-            <p className="text-[0.9rem] text-muted-foreground">Create a profile to choose mock scenarios per endpoint.</p>
+            <p className="text-[0.9rem] text-ink-muted">Create a profile to choose mock scenarios per endpoint.</p>
           </div>
         ) : (
           <>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <ProfileSearch query={query ?? ''} />
               {query && matching !== null && (
-                <p className="text-[0.85rem] text-muted-foreground" role="status" data-profile-search-count>
+                <p className="text-[0.85rem] text-ink-muted" role="status" data-profile-search-count>
                   {matching} of {total} {profilesWord(total)} {matching === 1 ? 'matches' : 'match'}
                 </p>
               )}

@@ -42,10 +42,10 @@ export function DeleteProfileButton({ profileId }: { profileId: string }) {
         <DialogTitle>
           Delete profile <code className="font-mono text-[0.9rem] [overflow-wrap:anywhere]">{profileId}</code>?
         </DialogTitle>
-        <p className="m-0 text-[0.88rem] text-secondary-foreground">
+        <p className="m-0 text-[0.88rem] text-ink-muted">
           This deletes the profile and everything tied to it: its scenario picks, its log entries, the
           profile keys captured for it, its sequence progress and its resolver history. Requests for{' '}
-          <code className="font-mono text-[0.82rem] text-foreground [overflow-wrap:anywhere]">{profileId}</code>{' '}
+          <code className="font-mono text-[0.82rem] text-ink [overflow-wrap:anywhere]">{profileId}</code>{' '}
           are then handled as an unknown caller. This can&rsquo;t be undone.
         </p>
         <form action={deleteProfileAction} className="mt-1 flex justify-end gap-2">

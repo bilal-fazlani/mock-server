@@ -54,13 +54,13 @@ export function RecentActivity({
 
   return (
     <section
-      className="grid gap-2.5 rounded-lg border border-border bg-card px-5 py-[18px] shadow-sm"
+      className="grid gap-2.5 rounded-lg border border-edge bg-card px-5 py-[18px]"
       aria-label="Recent activity"
     >
       <div className="flex items-center justify-between gap-2.5">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
           <h2 className="m-0 text-[0.95rem]">Recent activity</h2>
-          <span className="text-[0.72rem] text-muted-foreground" data-logs-timezone>
+          <span className="text-[0.72rem] text-ink-muted" data-logs-timezone>
             Times in {zone.label}
           </span>
         </div>
@@ -69,12 +69,12 @@ export function RecentActivity({
         </Button>
       </div>
       {entries.length === 0 ? (
-        <p className="text-[0.85rem] text-muted-foreground">
+        <p className="text-[0.85rem] text-ink-muted">
           No requests logged for this profile yet — activity from the last 24 hours shows up here
           live.
         </p>
       ) : (
-        <div className="overflow-hidden rounded-md border border-border">
+        <div className="overflow-hidden rounded-md border border-edge">
           <LogTableHeader showSystem={showSystem} showProfile={false} zoneLabel={zone.label} />
           <div className="flex max-h-[calc(100vh-180px)] flex-col overflow-y-auto [&>*]:shrink-0">
             {entries.map((entry, index) => (

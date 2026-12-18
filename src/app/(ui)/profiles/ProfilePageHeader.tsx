@@ -39,7 +39,7 @@ export function ProfilePageHeader({
           )}
         </div>
       </StickyPageHeader>
-      {meta && <p className="font-mono text-[0.85rem] text-muted-foreground">{meta}</p>}
+      {meta && <p className="font-mono text-[0.85rem] text-ink-muted">{meta}</p>}
     </>
   )
 }

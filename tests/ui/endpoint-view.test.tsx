@@ -133,12 +133,11 @@ describe('EndpointView', () => {
     const html = view({ endpoint: collectingEndpoint })
 
     expect(html).toContain('lucide-save')
-    expect(html).toContain('text-[#93c5fd]')
     expect(html).toContain('aria-label="Captures profile keys"')
     expect(html).toContain('title="Stores each key')
     expect(html).not.toContain('Maps Profile ID to')
     expect(html).not.toContain('>profileKey</code>')
-    expect(html).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted')
+    expect(html).toMatch(/<code[^>]*cursor-help underline decoration-dotted[^>]*>order-id<\/code>/)
     expect(html).not.toContain('aria-hidden="true">→</span>')
     expect(visibleText(html)).toContain('captures')
     expect(visibleText(html)).toMatch(/captures order-id .* from \$\.orderId/)
@@ -160,7 +159,7 @@ describe('EndpointView', () => {
     expect(html).toContain('grid-cols-[22px_82px_minmax(0,1fr)] gap-2.5 items-start')
     // ...and stack each capture's namespace-from-selector pair as its own line.
     expect(html).toContain('flex flex-col items-start gap-1.5')
-    expect(html.match(/text-secondary-foreground text-\[0\.85rem\] leading-\[1\.45\]/g)!.length).toBeGreaterThanOrEqual(2)
+    expect(html.match(/text-\[0\.85rem\] leading-\[1\.45\]/g)!.length).toBeGreaterThanOrEqual(2)
   })
 
   it('renders key-resolved profile selectors as the key "from" its selector', () => {
@@ -172,10 +171,8 @@ describe('EndpointView', () => {
     const text = visibleText(html)
 
     expect(html).not.toContain('>profileKey</code>')
-    expect(html).toContain('bg-[var(--warning-bg)] text-[var(--warning-text)] cursor-help underline decoration-dotted')
-    expect(html).not.toContain('rounded-full border border-[rgba(96,165,250,0.4)] bg-[rgba(96,165,250,0.14)]')
+    expect(html).toMatch(/<code[^>]*cursor-help underline decoration-dotted[^>]*>event-id<\/code>/)
     expect(html).not.toContain('aria-hidden="true">→</span>')
-    expect(html).toContain('text-muted-foreground text-[0.78rem]')
     expect(html).toContain('title="Profile resolved via a previously captured key"')
     expect(text).toContain('profile via')
     expect(text).toMatch(/profile via event-id .* this endpoint from \$\.eventID/)
@@ -224,15 +221,11 @@ describe('EndpointView', () => {
     const queryHtml = view({ endpoint: queryEndpoint })
     const bodyHtml = view()
 
-    expect(pathHtml).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">path</code>')
-    expect(pathHtml).toContain('bg-card text-foreground font-bold">accountId</code>')
+    expect(pathHtml).toMatch(/>path<\/code><code[^>]*>accountId<\/code>/)
     expect(visibleText(pathHtml)).toContain('path accountId')
-    expect(queryHtml).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">query</code>')
-    expect(queryHtml).toContain('bg-card text-foreground font-bold">customerId</code>')
+    expect(queryHtml).toMatch(/>query<\/code><code[^>]*>customerId<\/code>/)
     expect(visibleText(queryHtml)).toContain('query customerId')
-    expect(bodyHtml).toContain(
-      'rounded-full border border-border bg-card px-2.5 py-1 text-foreground font-bold leading-[1.15]">$.customerId</code>',
-    )
+    expect(bodyHtml).toMatch(/<code[^>]*>\$\.customerId<\/code>/)
     expect(bodyHtml).not.toContain('>path</code>')
     expect(bodyHtml).not.toContain('>query</code>')
     expect(visibleText(bodyHtml)).toContain('$.customerId')
@@ -242,10 +235,9 @@ describe('EndpointView', () => {
     const opaqueHtml = view({ endpoint: { ...endpoint, profileIdSelector: 'bearer' } })
     const claimHtml = view({ endpoint: { ...endpoint, profileIdSelector: 'bearer:sub' } })
 
-    expect(opaqueHtml).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">bearer</code>')
+    expect(opaqueHtml).toContain('>bearer</code>')
     expect(visibleText(opaqueHtml)).toContain('bearer')
-    expect(claimHtml).toContain('bg-[rgba(96,165,250,0.14)] text-[#93c5fd]">bearer</code>')
-    expect(claimHtml).toContain('bg-card text-foreground font-bold">sub</code>')
+    expect(claimHtml).toMatch(/>bearer<\/code><code[^>]*>sub<\/code>/)
     expect(visibleText(claimHtml)).toContain('bearer sub')
   })
 

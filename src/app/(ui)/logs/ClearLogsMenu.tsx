@@ -89,9 +89,9 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
               <DialogTitle>
                 Delete {counts ? entries(counts.matching) : 'the entries'} matching your search?
               </DialogTitle>
-              <p className="m-0 text-[0.88rem] text-secondary-foreground">
+              <p className="m-0 text-[0.88rem] text-ink-muted">
                 Deletes the entries this search shows:{' '}
-                <code className="font-mono text-[0.82rem] text-foreground [overflow-wrap:anywhere]">{query}</code>
+                <code className="font-mono text-[0.82rem] text-ink [overflow-wrap:anywhere]">{query}</code>
                 .{' '}
                 {counts && counts.total > counts.matching
                   ? `The other ${entries(counts.total - counts.matching)} stay.`
@@ -102,8 +102,8 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
           ) : (
             <>
               <DialogTitle>Delete the entire request log?</DialogTitle>
-              <div className="flex gap-2.5 rounded-md border border-[#d92d20] bg-[rgba(217,45,32,0.12)] px-3 py-2.5 text-[0.88rem] text-foreground">
-                <TriangleAlert className="mt-0.5 size-4 flex-none text-[#d92d20]" aria-hidden="true" />
+              <div className="flex gap-2.5 rounded-card border border-edge bg-tab-warn px-3 py-2.5 text-[0.88rem] text-tab-ink">
+                <TriangleAlert className="mt-0.5 size-4 flex-none text-tab-ink" aria-hidden="true" />
                 <p className="m-0">
                   This deletes <strong>every</strong> log entry{counts ? ` — all ${entries(counts.total)}` : ''},
                   for every profile and endpoint
@@ -113,7 +113,7 @@ export function ClearLogsMenu({ query, onCleared }: { query: string; onCleared: 
             </>
           )}
           {failed && (
-            <p className="m-0 text-[0.85rem] text-[#d92d20]" role="alert">
+            <p className="m-0 text-[0.85rem] text-ink" role="alert">
               Couldn&rsquo;t delete the entries. Try again.
             </p>
           )}
