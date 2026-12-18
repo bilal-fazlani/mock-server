@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.23.0](https://github.com/bilal-fazlani/mock-server/compare/v0.22.4...v0.23.0) (2026-12-18)
+
+
+### Features
+
+* **ui:** add the app bar and page card shell on the card catalog design ([fad2e39](https://github.com/bilal-fazlani/mock-server/commit/fad2e39eddb2c44503a34baedd80bd6e63595759))
+* **ui:** add the code block and restyle the dialog and hover card on the card catalog design ([fa6ceb6](https://github.com/bilal-fazlani/mock-server/commit/fa6ceb606b1a798d9d8fbef46e7c2f9ba4aa15f5))
+* **ui:** add the status and data primitives on the card catalog design ([d893282](https://github.com/bilal-fazlani/mock-server/commit/d893282e1ccb803b43ace24052be175d7276addf))
+* **ui:** give the dashboard motion in the character of the card catalog ([8eba42e](https://github.com/bilal-fazlani/mock-server/commit/8eba42e02bbc0262982a70a091882673678a6ecf))
+* **ui:** restack every screen below 720px and drop the legacy token aliases ([932a9ed](https://github.com/bilal-fazlani/mock-server/commit/932a9ed43ac0e28019020b1d9c20e043c912500f))
+* **ui:** restyle the action and form primitives on the card catalog design ([01056c2](https://github.com/bilal-fazlani/mock-server/commit/01056c29b56257e6cc597a03193218d08279d8a9))
+* **ui:** restyle the catalog and endpoint pages on the card catalog design ([651b126](https://github.com/bilal-fazlani/mock-server/commit/651b12624ee6b53260a5834d9b313f0c15abfad3))
+* **ui:** restyle the dashboard on the card catalog tokens and IBM Plex ([7be3e9c](https://github.com/bilal-fazlani/mock-server/commit/7be3e9c5d0ea35114f93f2665f551ba0617c4334))
+* **ui:** restyle the environment page on the card catalog design ([e9657c9](https://github.com/bilal-fazlani/mock-server/commit/e9657c9b46dddabfc59a8e16b30a37d1dcf9e231))
+* **ui:** restyle the global mocks page on the card catalog design ([7c05487](https://github.com/bilal-fazlani/mock-server/commit/7c05487e1c5fad20652c88c499a0fd49d25eb87e))
+* **ui:** restyle the open log row, profile changes and validation issues on the card catalog design ([7ff44a7](https://github.com/bilal-fazlani/mock-server/commit/7ff44a76fa599938e1cb2aaa5633fbbd66015c5c))
+* **ui:** restyle the profile editor and mark stale selections on the card catalog design ([3221cb3](https://github.com/bilal-fazlani/mock-server/commit/3221cb3155091324e28376417891b8e56368bda3))
+* **ui:** restyle the profiles list and new profile page on the card catalog design ([2a36ce2](https://github.com/bilal-fazlani/mock-server/commit/2a36ce2b754db88031cb96319fdd011accd71030))
+* **ui:** restyle the request log list, search and closed rows on the card catalog design ([bbff6a4](https://github.com/bilal-fazlani/mock-server/commit/bbff6a4f409554bdd972e6fd3fec69582849cd2e))
+* **ui:** restyle the scenario picker, sequence and endpoint block on the card catalog design ([6c40f7d](https://github.com/bilal-fazlani/mock-server/commit/6c40f7d6f5bc752553a0b7d84e4258edde1205fa))
+
+
+### Bug Fixes
+
+* **ui:** give the open log row's profile link a full-height tap area on a phone ([0ccd44f](https://github.com/bilal-fazlani/mock-server/commit/0ccd44f57706eb36d95847513f2a6dba343efbec))
+* **ui:** keep step icons in a read-only sequence and leave logged bodies unmarked ([34b7ae9](https://github.com/bilal-fazlani/mock-server/commit/34b7ae9db0d695625cf27c453471b87834c5f20f))
+* **ui:** leave headers out of the open log row ([9bd99aa](https://github.com/bilal-fazlani/mock-server/commit/9bd99aad07456922581355a42c2f33e21ba05dc5))
+* **ui:** name field controls by their label and describe them by hint and error ([f02166b](https://github.com/bilal-fazlani/mock-server/commit/f02166b856432d8d9c6d7e0b1a4d4e404a79e076))
+* **ui:** reset the code block's copy state and report only a successful copy ([eb4e5e6](https://github.com/bilal-fazlani/mock-server/commit/eb4e5e67b99810ca30adb9189fc41cc339bc65b3))
+* **ui:** switch scenario mode only on a click, and read more status lines in full ([ea10ac8](https://github.com/bilal-fazlani/mock-server/commit/ea10ac8a4f343f2cea843e8c0702dda7b6e14893))
+* **ui:** wrap a docked secondary action above save and stop clipping the log row's profile link ([1cda035](https://github.com/bilal-fazlani/mock-server/commit/1cda03539a90590237cb56c94451bcf4f035c023))
+
 ## [0.22.4](https://github.com/bilal-fazlani/mock-server/compare/v0.22.3...v0.22.4) (2026-12-17)
 
 
