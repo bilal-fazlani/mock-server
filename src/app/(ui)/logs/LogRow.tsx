@@ -682,7 +682,7 @@ function ProfileName({ id, missing, title }: { id: string; missing: boolean; tit
     )
   }
   return (
-    <Link href={`/profiles/${encodeURIComponent(id)}`} className="font-mono text-small" title={title}>
+    <Link href={`/profiles/${encodeURIComponent(id)}`} className="tap-target font-mono text-small" title={title}>
       {id}
     </Link>
   )
