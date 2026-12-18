@@ -650,19 +650,16 @@ describe('LogRow', () => {
     expect(html).not.toContain('→ 401')
   })
 
-  it("lists each side's headers as Key-value rows, names in their own spelling, before its body", () => {
+  it('shows no headers: they can carry cookies and keys', () => {
     const full = entry({
-      response: { status: 200, headers: { 'x-mock-scenario': 'failure' }, body: { ok: true }, truncated: false },
+      request: { headers: { cookie: 'session=secret' }, body: { orderId: 'evt-1' }, truncated: false },
     })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
-    const request = html.match(/<dl[^>]*aria-label="Request headers">(.*?)<\/dl>/)?.[1] ?? ''
-    expect(kvRow(request, 'content-type')).toBe('application/json')
-    const response = html.match(/<dl[^>]*aria-label="Response headers">(.*?)<\/dl>/)?.[1] ?? ''
-    expect(kvRow(response, 'x-mock-scenario')).toBe('failure')
-    expect(html.indexOf('aria-label="Request headers"')).toBeLessThan(html.indexOf('evt-1'))
+    expect(html).not.toContain('session=secret')
+    expect(html).not.toContain('headers')
   })
 
-  it('shows a side with no headers and no body not at all', () => {
+  it('shows a side with no body and no schema result not at all', () => {
     const full = entry({ request: { headers: {}, body: undefined, truncated: false } })
     const html = renderToStaticMarkup(<LogRow entry={full} defaultExpanded initialDetail={full} />)
     expect(html).not.toContain('>Request<')

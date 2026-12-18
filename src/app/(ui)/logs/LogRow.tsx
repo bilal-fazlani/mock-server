@@ -732,7 +732,7 @@ function PayloadBlock({
   issues,
 }: {
   side: ValidationSide
-  payload: { headers?: Record<string, string>; body: unknown; truncated: boolean; status?: number }
+  payload: { body: unknown; truncated: boolean; status?: number }
   meta?: string
   /** Highlighted markup from the detail route; absent until it arrives, or for string bodies. */
   html?: string
@@ -742,10 +742,9 @@ function PayloadBlock({
 }) {
   const label = capitalize(side)
   const hasBody = payload.body !== null && payload.body !== undefined
-  const headers = Object.entries(payload.headers ?? {})
-  // A bodiless side still has something to show: its headers, a failed check on
-  // its query or headers, or the response's duration, which the closed row doesn't carry.
-  if (!hasBody && !validation && !meta && headers.length === 0) return null
+  // A bodiless side still has something to show: a failed check on its query or
+  // headers, or the response's duration, which the closed row doesn't carry.
+  if (!hasBody && !validation && !meta) return null
   return (
     <div className="grid min-w-0 gap-1.5">
       <span className="flex min-w-0 flex-wrap items-center gap-x-space-3 gap-y-space-2">
@@ -757,15 +756,6 @@ function PayloadBlock({
         {payload.truncated && <Tag tone="outline">truncated</Tag>}
       </span>
       {issues && <ValidationIssueList side={side} issues={issues} />}
-      {headers.length > 0 && (
-        <KeyValue aria-label={`${label} headers`}>
-          {headers.map(([name, value]) => (
-            <KeyValueRow key={name} label={name} mono>
-              {value}
-            </KeyValueRow>
-          ))}
-        </KeyValue>
-      )}
       {hasBody ? (
         <CodeBlock
           code={typeof payload.body === 'string' ? payload.body : JSON.stringify(payload.body, null, 2)}
