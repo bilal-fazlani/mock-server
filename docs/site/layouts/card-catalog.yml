@@ -3,7 +3,7 @@
 # layout cannot read the site's CSS variables, so the light token values are
 # typed in here.
 #
-# The card itself (paper, ruled lines, red rule, tab and punched hole) is the
+# The card itself (paper, ruled lines, red rule and tab) is the
 # static drawing in card-catalog.svg; the layers below set the text on it.
 
 definitions:
@@ -22,11 +22,7 @@ definitions:
     {{ page.meta.get("description", config.site_description) | x }}
 
   - &page_title_with_site_name >-
-    {%- if not page.is_homepage -%}
-      {{ page.meta.get("title", page.title) }} - {{ config.site_name }}
-    {%- else -%}
-      {{ config.site_name }}
-    {%- endif -%}
+    {{ page.meta.get("title", page.title) }} - {{ config.site_name }}
 
   - &host >-
     {{ config.site_url.split("//") | last | trim("/") }}
@@ -78,13 +74,14 @@ layers:
       line: { amount: 1, height: 1 }
       font: { family: IBM Plex Mono, style: SemiBold }
 
-  - size: { width: 1044, height: 170 }
-    offset: { x: 78, y: 278 }
+  # 66px on a 68px line: the pitch of the ruled lines, so both lines sit on one.
+  - size: { width: 1044, height: 154 }
+    offset: { x: 78, y: 284 }
     typography:
       content: *page_title
       overflow: truncate
       color: "#1c2230"
-      line: { amount: 2, height: 1.06 }
+      line: { amount: 2, height: 1.03 }
       font: { family: IBM Plex Mono, style: SemiBold }
 
   - size: { width: 1044, height: 83 }

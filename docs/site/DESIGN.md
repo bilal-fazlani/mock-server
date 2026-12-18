@@ -189,9 +189,10 @@ When you add a nav section, also add its folder to `[project.plugins.social.card
 
 ## Social cards
 
-Every page's preview image is drawn by the `card-catalog` layout: `layouts/card-catalog.svg` is the static card (paper, ruled lines, red rule, tab, hole) and `layouts/card-catalog.yml` sets the text on it. It is always the light scheme.
+Every page's preview image is drawn by the `card-catalog` layout: `layouts/card-catalog.svg` is the static card (paper, ruled lines, red rule, tab) and `layouts/card-catalog.yml` sets the text on it. It is always the light scheme.
 
 - The tab shows a lowercase, hyphenated section name taken from the page's first path segment through the `sections` map in `zensical.toml`; the home page shows `overview`.
+- The title is the page's nav label unless its front matter sets a `title`. The home page sets one, its headline, because "Home" says nothing on a card; its `description` carries on from the title rather than repeating it. Change the title with the headline in `home.html`. A line holds 26 characters.
 - Title and description truncate with an ellipsis after two lines; `og:description` keeps the full text.
 - The layout engine cannot do these, so do not try: letter-spacing (the title and wordmark run slightly wider than the design), a tab that hugs its label (it is a fixed width), reading the nav section from the page (hence the map), and templated layer size or offset.
 - Add no screenshots or other imagery.

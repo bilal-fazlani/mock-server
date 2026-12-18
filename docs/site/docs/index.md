@@ -1,10 +1,11 @@
 ---
+title: Mock APIs with a convention-based file tree
 template: home.html
 hide:
   - navigation
   - toc
   - footer
-description: "Mock APIs with a convention-based file tree: one directory per system, one per endpoint, one file per scenario, with no request-handling code."
+description: "One directory per system, one per endpoint, one file per scenario. The server reads the catalog and serves it, with no request-handling code."
 ---
 
 # Mock Server
