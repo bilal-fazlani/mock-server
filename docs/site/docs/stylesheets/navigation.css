@@ -196,7 +196,8 @@
     padding: 0 2px;
   }
 
-  .md-nav--primary {
+  .md-nav--primary,
+  .md-nav--primary .md-nav {
     font: 13px/20px var(--font-sans);
   }
 
@@ -303,6 +304,11 @@
 }
 
 /* table of contents */
+.md-nav--secondary,
+.md-nav--secondary .md-nav {
+  font: 13px/20px var(--font-sans);
+}
+
 .md-nav--secondary .md-nav__title {
   font: 500 11px/12px var(--font-mono);
   color: var(--ink-muted);
