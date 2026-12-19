@@ -147,7 +147,9 @@ logs it at `warn` with `source=unmocked_policy selector=path:customerId`. Give
   `bearer` / `bearer:<claim>` instead.
 - **Bearer JWT selectors decode; they do not verify.** `bearer:sub` reads a
   top-level string/number claim for mock routing only. Missing or malformed
-  credentials return `400`, and persisted `Authorization` headers are redacted.
+  credentials return `400`, and persisted `Authorization` headers are
+  [redacted](../driving/request-logs.md#redaction) along with every other
+  credential-shaped header, query parameter and body field.
 - **Avoid ambiguous paths.** Within one system and method, don't declare both
   `/orders/{id}` and `/orders/latest` — a param position overlaps any literal, and
   validation will reject it. Two *systems* may share a path: each is matched only

@@ -828,7 +828,11 @@ function PayloadBlock({
 }
 
 function buildCurl(entry: LogEntryView, port: number | undefined): string {
-  const parts = [`curl -X ${entry.method ?? 'GET'} '${systemOrigin(port)}${entry.path}${entry.query ?? ''}'`]
+  const query = entry.query ?? ''
+  // A redacted parameter is stored as `[REDACTED]`; without -g curl reads the
+  // brackets as a URL glob and refuses the command.
+  const globOff = query.includes('[') ? ' -g' : ''
+  const parts = [`curl${globOff} -X ${entry.method ?? 'GET'} '${systemOrigin(port)}${entry.path}${query}'`]
   const contentType = entry.request?.headers['content-type']
   if (contentType) parts.push(`-H 'content-type: ${contentType}'`)
   if (entry.request?.body != null) {

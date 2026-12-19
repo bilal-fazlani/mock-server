@@ -81,6 +81,7 @@ describe('buildEnvironmentRows', () => {
       'PROFILE_KEY_TTL_DURATION',
       'PROFILE_API_TTL_DURATION',
       'REQUEST_LOG_TTL_DURATION',
+      'REQUEST_LOG_REDACT_FIELDS',
       'HELLO_SYSTEM_URL',
       'ORDERS_URL',
       'BILLING_URL',

@@ -173,6 +173,25 @@ export function parseRequestLogTtlSeconds(raw: string | undefined): number {
   return parseTtlSeconds('REQUEST_LOG_TTL_DURATION', raw, 86400)
 }
 
+// Parse REQUEST_LOG_REDACT_FIELDS: a comma-separated list of extra names whose
+// values are stored as [REDACTED] in request logs — header names, query and form
+// parameter names, and JSON body keys, matched whole and case-insensitively. It
+// only adds to the built-in rule in src/lib/logs/redact.ts; nothing turns that off.
+export function parseRequestLogRedactFields(raw: string | undefined): string[] {
+  if (raw === undefined) return []
+  const names = raw
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '')
+  const invalid = names.find((name) => /\s/.test(name))
+  if (invalid !== undefined) {
+    throw new ConfigError(
+      `REQUEST_LOG_REDACT_FIELDS must be a comma-separated list of names without spaces, got "${raw}"`,
+    )
+  }
+  return names
+}
+
 // Parse RESOLVER_HISTORY_TTL_DURATION into seconds. This bounds ONLY the
 // resolver-history windows of owner-less callers — a profile ID that resolved
 // from the request but has no profile document (UNMOCKED_USERS=DEFAULT_MOCK on
