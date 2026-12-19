@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.25.0](https://github.com/bilal-fazlani/mock-server/compare/v0.24.0...v0.25.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **logs:** the Java SDK's verify (withHeader, withQueryParam, withBodyPath) and any other reader of the log now see [REDACTED] for every credential-shaped field, not only authorization.
+
+### Features
+
+* **logs:** redact credentials from stored request logs ([#138](https://github.com/bilal-fazlani/mock-server/issues/138)) ([24de9de](https://github.com/bilal-fazlani/mock-server/commit/24de9dec6cbab13ab8bc975c8d99a0e91ecac8bf))
+
 ## [0.24.0](https://github.com/bilal-fazlani/mock-server/compare/v0.23.0...v0.24.0) (2026-12-18)
 
 
