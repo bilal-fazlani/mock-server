@@ -488,7 +488,9 @@ For an endpoint whose `profileIdSelector` is
     credentials**. Never put a real one in their place.
 
 Note that the server stores an `authorization` header's value as `[REDACTED]`, so
-`withHeader("authorization", …)` can only ever match that literal. Assert that
+`withHeader("authorization", …)` can only ever match that literal. The same holds
+for every credential-shaped header, query parameter and body field the server
+[redacts](../driving/request-logs.md#redaction). Assert that
 `profile.id()` resolved instead — that is what the token was for.
 
 ## Running tests in parallel

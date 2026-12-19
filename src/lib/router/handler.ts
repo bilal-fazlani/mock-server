@@ -1,6 +1,7 @@
 import type { ConsoleLogLevel, LogFormat } from '../config'
 import { writeConsoleLog } from '../logs/console'
-import { newLogId, type LogEntry, type LogPayload } from '../logs/store'
+import { createRedactor, replaceInStrings, type Redactor } from '../logs/redact'
+import { newLogId, type LogEntry, type LogPayload, type LogTraceData } from '../logs/store'
 import { extractTraceId, type TraceContext } from '../logs/trace-context'
 import { SYSTEM_TOKEN_HEADER } from '../system-ports'
 import { IncomingRequest, routeRequest, RouterDeps, type RouteTrace } from './route-request'
@@ -10,11 +11,14 @@ export interface MockHandlerDeps extends RouterDeps {
   writeLog?: (entry: LogEntry) => Promise<void>
   consoleLogLevel?: ConsoleLogLevel
   logFormat?: LogFormat
+  /** REQUEST_LOG_REDACT_FIELDS: names redacted in addition to the built-in rule. */
+  logRedactFields?: readonly string[]
 }
 
 const MAX_LOGGED_BODY_BYTES = 16 * 1024
 
 export function createMockHandler(deps: MockHandlerDeps) {
+  const redact = createRedactor(deps.logRedactFields)
   return async function handle(request: Request, pathSegments: string[]): Promise<Response> {
     const url = new URL(request.url)
     const raw = Buffer.from(await request.arrayBuffer())
@@ -48,6 +52,7 @@ export function createMockHandler(deps: MockHandlerDeps) {
         status: result.status,
         durationMs,
         trace,
+        redact,
       })
     }
 
@@ -62,6 +67,7 @@ export function createMockHandler(deps: MockHandlerDeps) {
         responseHeaders: headers,
         responseBytes: result.bodyBytes,
         trace,
+        redact,
       })
       void deps.writeLog(entry).catch((err) => {
         writeConsoleLog(
@@ -102,6 +108,7 @@ interface RequestConsoleLog {
   status: number
   durationMs: number
   trace: RouteTrace
+  redact: Redactor
 }
 
 function writeRequestConsoleLog(input: RequestConsoleLog): void {
@@ -122,17 +129,18 @@ function writeRequestConsoleLog(input: RequestConsoleLog): void {
  * because that is the unit ECS defines for it — every `mock.*` duration carries
  * its unit in the name instead.
  *
- * Metadata only — bodies and headers stay in Mongo. If that ever changes,
- * `redactSensitiveHeaders` has to move out of `buildLogEntry` and be shared;
- * today it guards only the Mongo path.
+ * Metadata only — bodies and headers stay in Mongo. The query string is the
+ * one piece of the request written here, so it goes through the same redactor
+ * as the stored entry.
  */
 function requestConsoleFields(input: RequestConsoleLog): Record<string, unknown> {
   const { incoming, status, durationMs, trace } = input
+  const search = input.redact.query(incoming.search)
   return {
     'http.request.method': incoming.method,
     'url.path': incoming.path,
     // ECS stores url.query without the leading "?"; omitted when there is none.
-    'url.query': incoming.search ? incoming.search.slice(1) : undefined,
+    'url.query': search ? search.slice(1) : undefined,
     'http.response.status_code': status,
     'event.duration': durationMs * 1_000_000,
     // The caller's trace ID under the ECS name both Kibana and Datadog already
@@ -177,6 +185,7 @@ function formatRequestConsoleLine(input: {
   status: number
   durationMs: number
   trace: RouteTrace
+  redact: Redactor
 }): string {
   const { incoming, status, durationMs, trace } = input
   const details: string[] = []
@@ -202,7 +211,7 @@ function formatRequestConsoleLine(input: {
     details.push('validation=response:drift_warning')
   }
   const suffix = details.length > 0 ? ` ${details.join(' ')}` : ''
-  return `[mock] ${incoming.method} ${incoming.path}${incoming.search} -> ${status} ${durationMs}ms${suffix}`
+  return `[mock] ${incoming.method} ${incoming.path}${input.redact.query(incoming.search)} -> ${status} ${durationMs}ms${suffix}`
 }
 
 function buildLogEntry(input: {
@@ -215,8 +224,27 @@ function buildLogEntry(input: {
   responseHeaders: Record<string, string>
   responseBytes: Buffer
   trace: RouteTrace
+  redact: Redactor
 }): LogEntry {
+  const { redact, incoming } = input
   const { system, endpoint, profileId, outcome, error, ...traceData } = input.trace
+  const search = redact.query(incoming.search)
+  // A passthrough quotes the request URL in its upstream URL, its failure
+  // message and the 502 body built from that message, with no field name to
+  // mark the secret; swap the raw query string for the redacted one there.
+  const scrub = <T>(value: T): T =>
+    search === incoming.search ? value : (replaceInStrings(value, incoming.search, search) as T)
+  const trace: LogTraceData = {
+    ...traceData,
+    ...(traceData.placeholders && { placeholders: redact.placeholders(traceData.placeholders) }),
+    ...(traceData.upstream && { upstream: scrub(traceData.upstream) }),
+  }
+  const response = loggedPayload(
+    redact,
+    redact.headers(input.responseHeaders),
+    input.responseBytes,
+    headerValue(input.responseHeaders, 'content-type'),
+  )
   return {
     logId: input.logId,
     ...(input.traceId !== undefined && { traceId: input.traceId }),
@@ -226,38 +254,55 @@ function buildLogEntry(input: {
     ...(profileId !== undefined && { profileId }),
     ...(system !== undefined && { system }),
     ...(endpoint !== undefined && { endpoint }),
-    method: input.incoming.method,
-    path: input.incoming.path,
-    query: input.incoming.search,
-    request: loggedPayload(redactSensitiveHeaders(input.incoming.headers), input.incoming.rawBody),
-    response: {
-      status: input.status,
-      ...loggedPayload(input.responseHeaders, input.responseBytes),
-    },
+    method: incoming.method,
+    path: incoming.path,
+    query: search,
+    request: loggedPayload(
+      redact,
+      redact.headers(incoming.headers),
+      incoming.rawBody,
+      headerValue(incoming.headers, 'content-type'),
+    ),
+    response: { status: input.status, ...response, body: scrub(response.body) },
     ...(outcome !== undefined && { outcome }),
-    ...(error !== undefined && { error }),
-    trace: traceData,
+    ...(error !== undefined && { error: scrub(error) }),
+    trace,
   }
 }
 
-function redactSensitiveHeaders(headers: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(headers).map(([name, value]) => [
-      name,
-      name.toLowerCase() === 'authorization' ? '[REDACTED]' : value,
-    ]),
-  )
+function headerValue(headers: Record<string, string>, name: string): string | undefined {
+  return Object.entries(headers).find(([key]) => key.toLowerCase() === name)?.[1]
 }
 
-function loggedPayload(headers: Record<string, string>, raw: Buffer | null): LogPayload {
+/**
+ * The stored form of one side's body. JSON is parsed and redacted *before*
+ * the size cap, so an oversized body is cut from its redacted text and never
+ * from the raw one; a form body is redacted like a query string. Any other
+ * text cannot be read for field names and is stored as sent.
+ */
+function loggedPayload(
+  redact: Redactor,
+  headers: Record<string, string>,
+  raw: Buffer | null,
+  contentType: string | undefined,
+): LogPayload {
   if (!raw || raw.length === 0) return { headers, body: null, truncated: false }
   const text = raw.toString('utf8')
-  if (raw.length > MAX_LOGGED_BODY_BYTES) {
-    return { headers, body: text.slice(0, MAX_LOGGED_BODY_BYTES), truncated: true }
-  }
+  const oversized = raw.length > MAX_LOGGED_BODY_BYTES
+  let body: unknown
   try {
-    return { headers, body: JSON.parse(text), truncated: false }
+    const parsed = redact.json(JSON.parse(text))
+    if (!oversized) return { headers, body: parsed, truncated: false }
+    body = JSON.stringify(parsed)
   } catch {
-    return { headers, body: text, truncated: false }
+    body = isFormEncoded(contentType) ? redact.query(text) : text
   }
+  const stored = body as string
+  return oversized
+    ? { headers, body: stored.slice(0, MAX_LOGGED_BODY_BYTES), truncated: true }
+    : { headers, body: stored, truncated: false }
+}
+
+function isFormEncoded(contentType: string | undefined): boolean {
+  return contentType?.toLowerCase().split(';')[0].trim() === 'application/x-www-form-urlencoded'
 }

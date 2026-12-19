@@ -10,6 +10,7 @@ import {
   parseEnvironmentName,
   parseLogFormat,
   parsePassthroughAsDefault,
+  parseRequestLogRedactFields,
   parseRequestLogTtlSeconds,
   parseResolverHistoryLimit,
   parseProfileApiTtl,
@@ -40,6 +41,8 @@ export interface Runtime {
   unmatchedEndpoints: UnmatchedEndpoints
   consoleLogLevel: ConsoleLogLevel
   logFormat: LogFormat
+  /** REQUEST_LOG_REDACT_FIELDS: extra names redacted from stored request logs. */
+  logRedactFields: string[]
   timeoutMs: number
   schemas: SchemaRegistry
   resolverHistoryLimit: number
@@ -138,6 +141,7 @@ export function getRuntime(): Runtime {
   // config; the value itself is re-parsed by ensureIndexes (which runs on first
   // DB connect, independent of the runtime), so we discard it here.
   parseRequestLogTtlSeconds(process.env.REQUEST_LOG_TTL_DURATION)
+  const logRedactFields = parseRequestLogRedactFields(process.env.REQUEST_LOG_REDACT_FIELDS)
   parseEnvironmentName(process.env.MOCK_ENVIRONMENT_NAME)
 
   const catalogDir = resolveCatalogDir(process.env.CATALOG_PATH)
@@ -174,6 +178,7 @@ export function getRuntime(): Runtime {
     unmatchedEndpoints,
     consoleLogLevel,
     logFormat,
+    logRedactFields,
     timeoutMs: Number(process.env.PASSTHROUGH_TIMEOUT_MS ?? 30000),
     schemas,
     resolverHistoryLimit,

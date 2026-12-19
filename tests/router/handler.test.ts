@@ -278,6 +278,111 @@ describe('mock handler logging', () => {
     expect(written[0].request?.headers['content-type']).toBe('application/json')
   })
 
+  it('redacts credentials in request and response headers, the query and JSON bodies', async () => {
+    const { handle, written } = handlerWith(
+      {
+        loadFixture: () => ({
+          status: 200,
+          headers: { 'set-cookie': 'sid=abc', 'x-trace': 'kept' },
+          body: { ok: true, access_token: 'issued', nested: { refreshToken: 'r' } },
+        }),
+      },
+    )
+    const request = new Request('http://localhost:3000/hello?api_key=k1&page=2', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': 'k2', cookie: 'sid=abc' },
+      body: JSON.stringify({ customerId: 'c1', password: 'hunter2' }),
+    })
+
+    const res = await handle(request, ['hello'])
+    await settle()
+
+    // The caller still gets the real response; only the stored copy changes.
+    expect(res.headers.get('set-cookie')).toBe('sid=abc')
+    const entry = written[0]
+    expect(entry.query).toBe('?api_key=[REDACTED]&page=2')
+    expect(entry.request?.headers['x-api-key']).toBe('[REDACTED]')
+    expect(entry.request?.headers.cookie).toBe('[REDACTED]')
+    expect(entry.request?.body).toEqual({ customerId: 'c1', password: '[REDACTED]' })
+    expect(entry.response?.headers['set-cookie']).toBe('[REDACTED]')
+    expect(entry.response?.headers['x-trace']).toBe('kept')
+    expect(entry.response?.body).toEqual({
+      ok: true,
+      access_token: '[REDACTED]',
+      nested: { refreshToken: '[REDACTED]' },
+    })
+  })
+
+  it('redacts names from logRedactFields on top of the built-in rule', async () => {
+    const { handle, written } = handlerWith({ logRedactFields: ['X-Tenant-Key', 'customerId'] })
+    const request = new Request('http://localhost:3000/hello', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-tenant-key': 't1' },
+      body: JSON.stringify({ customerId: 'c1' }),
+    })
+
+    const res = await handle(request, ['hello'])
+    await settle()
+
+    // Routing read the original body: the profile still resolved.
+    expect(res.status).toBe(200)
+    expect(written[0].profileId).toBe('c1')
+    expect(written[0].request?.headers['x-tenant-key']).toBe('[REDACTED]')
+    expect(written[0].request?.body).toEqual({ customerId: '[REDACTED]' })
+  })
+
+  it('redacts form-encoded bodies like a query string', async () => {
+    const { handle, written } = handlerWith()
+    await handle(
+      new Request('http://localhost:3000/nope', {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded; charset=utf-8' },
+        body: 'grant_type=client_credentials&client_id=app&client_secret=s3cr3t',
+      }),
+      ['nope'],
+    )
+    await settle()
+
+    expect(written[0].request?.body).toBe(
+      'grant_type=client_credentials&client_id=app&client_secret=[REDACTED]',
+    )
+  })
+
+  it('cuts an oversized JSON body from its redacted text, never the raw one', async () => {
+    const { handle, written } = handlerWith()
+    await handle(
+      helloRequest({ password: 'hunter2', customerId: 'c1', padding: 'x'.repeat(20 * 1024) }),
+      ['hello'],
+    )
+    await settle()
+
+    const body = written[0].request?.body as string
+    expect(written[0].request?.truncated).toBe(true)
+    expect(body).toContain('"password":"[REDACTED]"')
+    expect(body).not.toContain('hunter2')
+  })
+
+  it('keeps a redacted query out of the console line and the passthrough trace', async () => {
+    const consoleSpy = spyConsole()
+    const { handle, written } = handlerWith({
+      consoleLogLevel: 'info',
+      unmatchedEndpoints: 'REAL',
+      env: { TEST_SYSTEM_URL: 'http://real.example' },
+      passthrough: async () => {
+        throw new TypeError('fetch failed')
+      },
+    })
+
+    await handle(new Request('http://localhost:3000/nope?token=t1', { method: 'GET' }), ['nope'])
+    await settle()
+
+    const line = consoleSpy.error.mock.calls[0]?.[0] ?? consoleSpy.warn.mock.calls[0]?.[0]
+    expect(line).toContain('/nope?token=[REDACTED]')
+    expect(JSON.stringify(written[0])).not.toContain('t1')
+    expect(written[0].error?.message).toContain('?token=[REDACTED]')
+    consoleSpy.restore()
+  })
+
   it('records error entries for unmatched requests', async () => {
     const { handle, written } = handlerWith()
 

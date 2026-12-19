@@ -106,7 +106,7 @@ an index. **A field is omitted entirely when it does not apply** — absent, nev
 | `service.version` | This build's version. |
 | `http.request.method` | Request method. |
 | `url.path` | Request path, without the query string. |
-| `url.query` | Query string **without** the leading `?`. Omitted when there is none. |
+| `url.query` | Query string **without** the leading `?`, with credential-shaped parameter values [redacted](request-logs.md#redaction). Omitted when there is none. |
 | `http.response.status_code` | Response status. |
 | `event.duration` | Total request duration in **nanoseconds** (see below). |
 | `trace.id` | The caller's distributed-trace ID, when the request carried one — see [Distributed trace correlation](request-logs.md#distributed-trace-correlation). |
@@ -170,6 +170,8 @@ plus an `event.action` naming what happened (`catalog_warning`,
 
 ## What is not on the console line
 
-Headers and bodies. Those are stored, redacted, in the
+Headers and bodies. Those are stored, [redacted](request-logs.md#redaction), in the
 [request log](request-logs.md) and browsable at `/logs`; the console stays
-metadata-only in both formats.
+metadata-only in both formats. The query string is the one part of the request
+the line carries, and it goes through the same redaction: `?api_key=sk_live_123`
+prints as `?api_key=[REDACTED]`, in the message and in `url.query`.
