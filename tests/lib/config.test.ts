@@ -7,6 +7,7 @@ import {
   parseLogFormat,
   parseResolverHistoryLimit,
   parsePassthroughAsDefault,
+  parseRequestLogRedactFields,
   parseRequestLogTtlSeconds,
   parseProfileApiTtl,
   parseProfileKeyTtlSeconds,
@@ -140,6 +141,21 @@ describe('parseResolverHistoryLimit', () => {
     expect(() => parseResolverHistoryLimit('-3')).toThrow(ConfigError)
     expect(() => parseResolverHistoryLimit('abc')).toThrow(ConfigError)
     expect(() => parseResolverHistoryLimit('1.5')).toThrow(ConfigError)
+  })
+})
+
+describe('parseRequestLogRedactFields', () => {
+  it('splits a comma-separated list, trimming and skipping empty entries', () => {
+    expect(parseRequestLogRedactFields(undefined)).toEqual([])
+    expect(parseRequestLogRedactFields('')).toEqual([])
+    expect(parseRequestLogRedactFields(' x-tenant-key , card_number,')).toEqual([
+      'x-tenant-key',
+      'card_number',
+    ])
+  })
+
+  it('rejects a name with whitespace inside it', () => {
+    expect(() => parseRequestLogRedactFields('x tenant')).toThrow(/REQUEST_LOG_REDACT_FIELDS/)
   })
 })
 

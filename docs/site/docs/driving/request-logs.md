@@ -108,14 +108,58 @@ logs](api.md#request-logs).
     with the bodies and headers in the persisted log, where a size budget
     applies rather than a line-per-request one.
 
-## Header redaction
+## Redaction
 
-Persisted request headers preserve their names and values except `Authorization`,
-whose value is always stored as `[REDACTED]` (case-insensitive header match).
-Routing and `real` passthrough still receive the original header; redaction
-happens only when the log entry is built. If the opaque token itself is the
-configured profile ID, that value still appears as the resolved profile ID and
-decision-trace value — use synthetic mock tokens rather than real credentials.
+The request log keeps credentials out of what it stores. Every value that
+travels under a credential-shaped name is stored as `[REDACTED]`, whole: no
+prefix, suffix or hash of it is kept. Routing, templating and `real`
+passthrough still see the original request, and the caller still gets the
+original response; redaction happens only when the log entry is built.
+
+A name is credential-shaped when, compared case-insensitively, it:
+
+| Rule | Examples |
+| --- | --- |
+| is one of `authorization`, `proxy-authorization`, `cookie`, `set-cookie`, `pwd`, `pin`, `otp` | `Authorization`, `Cookie` |
+| contains `token`, `secret`, `password`, `passwd`, `passcode`, `passphrase`, `api-key` / `api_key` / `apikey`, `access-key`, `private-key`, `session`, `cookie`, `credential`, or `auth` (but not `author…`) | `X-API-Key`, `X-Auth-Token`, `access_token`, `refreshToken`, `client_secret`, `sessionId` |
+| is listed in [`REQUEST_LOG_REDACT_FIELDS`](../reference/configuration.md) | `REQUEST_LOG_REDACT_FIELDS=x-tenant-key,card_number` |
+
+`www-authenticate` and `proxy-authenticate` are exempt: they carry the
+server's challenge, not a credential, and are what you read to debug a `401`.
+
+The rule is applied wherever a name marks a value:
+
+| Where | What is redacted |
+| --- | --- |
+| Request and response headers | The header's value. A `set-cookie` from a `real` upstream is caught here. |
+| Query string | The parameter's value: `?api_key=sk_live_123&page=2` is stored as `?api_key=[REDACTED]&page=2`. Everything else keeps its original encoding. |
+| JSON bodies, both sides | The value under a matching key, at any depth and of any type. `{"auth": {"user": "…"}}` stores `"auth": "[REDACTED]"`. |
+| Form bodies (`application/x-www-form-urlencoded`) | Parameter values, as for the query string, so an OAuth `client_secret=…` is caught. |
+| A fixture's resolved placeholders | A placeholder whose expression reads a matching name, such as `{{header:x-api-key}}` or `{{$.password}}`, records `[REDACTED]` as its value. |
+| Passthrough upstream URL and failure message | The redacted query string replaces the original one. |
+
+An oversized JSON body is redacted before it is cut to the capture limit, so
+the truncated text never holds an unredacted value. Plain-text bodies and any
+other format have no field names to read and are stored as sent.
+
+The rule matches names, so it also catches values that are not secret, such as
+a `tokenType` or `sessionTimeout` field. That is the trade: a missed credential
+stays in MongoDB until the entry [expires](#browsing-and-retention), while an
+extra `[REDACTED]` costs a little detail.
+
+!!! warning "Assertions see the redacted value"
+
+    Anything that reads the log reads the stored copy: the `/logs` page, the
+    [log API](api.md#request-logs), MCP, and the Java SDK's `verify`. A
+    `withHeader`, `withQueryParam` or `withBodyPath` on a redacted field can only
+    match `[REDACTED]`. Assert on what the credential was *for*, such as the
+    profile it resolved to.
+
+Values that reach the log under other names are not redacted. If an opaque
+token is itself the configured profile ID, it still appears as the resolved
+profile ID and decision-trace value, a credential pasted into a URL path
+stays in the path, and a fixture that echoes `{{header:x-api-key}}` into a field
+named `echo` stores it in the response body. Use synthetic tokens in tests rather than real credentials.
 
 ## Distributed trace correlation
 

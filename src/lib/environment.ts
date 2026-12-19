@@ -158,6 +158,13 @@ export const APP_ENVIRONMENT: EnvironmentDefinition[] = [
     display: true,
   },
   {
+    name: 'REQUEST_LOG_REDACT_FIELDS',
+    category: 'System',
+    description:
+      'Comma-separated header, query/form parameter and JSON body key names stored as [REDACTED] in request logs, on top of the built-in credential names.',
+    display: true,
+  },
+  {
     name: 'NODE_ENV',
     category: 'Runtime',
     description: 'Runtime mode reported by Next.js and Node.',
