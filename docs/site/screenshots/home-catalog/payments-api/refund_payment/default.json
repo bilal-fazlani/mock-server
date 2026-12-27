@@ -1,0 +1,8 @@
+{
+  "displayName": "Accepted",
+  "status": 202,
+  "body": {
+    "customerId": "{{$.customerId}}",
+    "refund": "PENDING"
+  }
+}

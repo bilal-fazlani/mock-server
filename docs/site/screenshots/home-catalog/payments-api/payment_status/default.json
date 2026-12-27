@@ -1,0 +1,7 @@
+{
+  "displayName": "Settled",
+  "status": 200,
+  "body": {
+    "state": "SETTLED"
+  }
+}

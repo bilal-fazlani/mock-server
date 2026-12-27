@@ -1,81 +1,37 @@
 /* Motion. Every state is drawn with or without it: movement is only added inside no-preference. */
 
-/* drawers: the slot stays put, so a drawer sliding out never leaves the pointer */
-.ms-home .ms-slot {
-  position: relative;
-  z-index: 0;
-  display: block;
-  background: var(--chrome-shade);
-  border-radius: var(--radius-drawer);
-}
-
-.ms-home .ms-slot .ms-drawer {
-  position: relative;
-  height: 100%;
-  box-shadow: inset 0 2px 0 var(--steel-hi), 0 5px 0 var(--steel-rail);
-}
-
-.ms-filed {
+/* the guide's index: a section's divider tab stands up behind its name */
+.ms-dir__name span::before {
+  content: "";
   position: absolute;
-  inset: 5px 14px auto;
-  height: 34px;
-  overflow: hidden;
-}
-
-.ms-filed span {
-  position: absolute;
-  inset: 0 5px auto;
-  height: 40px;
-  padding: 2px 8px;
-  overflow: hidden;
-  font: 500 10px/11px var(--font-mono);
-  color: var(--ink);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  background: var(--card);
+  z-index: -1;
+  inset: 0;
+  background: var(--manila);
   border: 1px solid var(--edge);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  transform: translateY(16px);
+  border-bottom: 0;
+  border-radius: var(--radius-tab) var(--radius-tab) 0 0;
+  transform: translateY(101%);
 }
 
-.ms-filed span + span {
-  inset: 13px 0 auto;
+.ms-dir__section:is(:hover, :focus-within) .ms-dir__name span {
+  color: var(--tab-ink);
 }
 
-@media (hover: hover) {
-  .ms-home .ms-slot:hover {
-    z-index: 2;
-  }
-
-  .ms-home .ms-slot:hover .ms-drawer {
-    transform: translateY(34px);
-  }
-
-  .ms-home .ms-slot:hover .ms-filed span {
-    transform: none;
-  }
-}
-
-.ms-home .ms-slot:focus-visible {
-  z-index: 2;
-}
-
-.ms-home .ms-slot:focus-visible .ms-drawer {
-  transform: translateY(34px);
-}
-
-.ms-home .ms-slot:focus-visible .ms-filed span {
+.ms-dir__section:is(:hover, :focus-within) .ms-dir__name span::before {
   transform: none;
 }
 
 /* the pile of cards beside the headline: --at is a card's place from the front */
 .ms-pile {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 18px 0 0;
 }
 
 .ms-pile__card {
   --at: 0;
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
   grid-area: 1 / 1;
   z-index: calc(3 - var(--at));
   transform: translateY(calc(var(--at) * -9px));
@@ -136,21 +92,15 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ms-home .ms-slot .ms-drawer,
-  .ms-filed span {
-    transition: transform 240ms var(--ease-land);
-  }
-
-  /* A closing drawer stays over its neighbours until it is home. */
-  .ms-home .ms-slot:not(:hover, :focus-visible) {
-    transition: z-index 0s 240ms;
+  .ms-dir__name span::before {
+    transition: transform 160ms var(--ease-land);
   }
 
   .md-typeset .tabbed-labels > label {
     transition: color 150ms, padding-bottom 130ms var(--ease-land);
   }
 
-  .md-typeset .ms-copied {
+  .ms-copied {
     animation: ms-carbon 380ms;
   }
 

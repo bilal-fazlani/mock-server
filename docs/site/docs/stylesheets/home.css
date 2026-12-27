@@ -62,67 +62,6 @@
   margin: 0;
 }
 
-/* command box */
-.ms-cmd {
-  display: inline-block;
-  font: 13px/1 var(--font-mono);
-  background: var(--card);
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-card);
-  padding: 12px 14px;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.ms-cmd::before {
-  content: "$ ";
-  color: var(--ink-muted);
-}
-
-/* index card */
-.ms-index__title {
-  display: block;
-  font: 600 14px/1.2 var(--font-mono);
-  letter-spacing: -0.03em;
-  padding: 13px 14px 9px;
-  border-bottom: 2px solid var(--red);
-}
-
-.ms-index__row {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: 0 14px;
-  font: 13px/var(--line) var(--font-mono);
-  border-bottom: 1px solid var(--rule);
-}
-
-.ms-index__row span {
-  color: var(--ink-muted);
-}
-
-.ms-index__text {
-  display: block;
-  padding: 10px 14px 14px;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ink-muted);
-}
-
-.ms-hole {
-  display: block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1px solid var(--edge);
-  background: var(--desk);
-  margin: var(--space-3) auto 0;
-}
-
-.ms-pile .ms-hole {
-  margin-bottom: 9px;
-}
-
 /* bands */
 .ms-band {
   padding: var(--space-8) var(--space-6) 0;
@@ -134,10 +73,42 @@
   max-width: 60ch;
 }
 
+/* fixture and console text on ruled lines */
+.ms-lines {
+  margin: 0;
+  padding: 0 14px;
+  font: 13px/var(--line) var(--font-mono);
+  color: var(--ink);
+  background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
+  overflow-x: auto;
+}
+
+.ms-lines.ms-card {
+  background-color: var(--card);
+}
+
+.ms-key {
+  color: var(--link);
+}
+
+.ms-num {
+  color: var(--red);
+}
+
+.ms-dim {
+  color: var(--ink-muted);
+}
+
+.ms-lines mark {
+  color: var(--tab-ink);
+  background: var(--manila);
+  border-radius: 2px;
+}
+
 /* hero */
 .ms-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   gap: 36px;
   align-items: center;
 }
@@ -150,61 +121,192 @@
   max-width: 50ch;
 }
 
-.ms-hero .ms-cmd {
-  margin-top: 18px;
-}
-
 .ms-hero .ms-row {
   margin-top: 14px;
 }
 
-/* card rows */
-.ms-grid {
-  display: grid;
-  gap: var(--line) var(--space-4);
-  margin-top: 20px;
-  align-items: stretch;
+.ms-cmd {
+  display: inline-flex;
+  max-width: 100%;
+  margin-top: 18px;
+  font: 13px/1 var(--font-mono);
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-card);
 }
 
-.ms-grid--3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+.ms-cmd > span {
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
 }
 
-.ms-grid--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
-.ms-grid .ms-tabbed > .ms-card {
-  flex: 1;
-}
-
-.ms-grid > a.ms-card {
-  display: block;
-}
-
-/* how it works */
-.ms-step {
-  padding: var(--space-3) 14px 14px;
-  font-size: 13px;
-  line-height: 20px;
+.ms-cmd > span::before {
+  content: "$ ";
   color: var(--ink-muted);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
-.ms-step pre,
-.ms-step .ms-who {
+.ms-cmd__copy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  color: var(--ink-muted);
+  border-left: 1px solid var(--rule);
+  cursor: pointer;
+}
+
+.ms-cmd__copy:hover {
+  color: var(--link);
+}
+
+.ms-cmd__copy svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* a fixture card: the file, then the call it answered */
+.ms-file {
+  display: block;
+  font: 600 14px/1.2 var(--font-mono);
+  letter-spacing: -0.03em;
+  padding: 13px 14px 9px;
+  border-bottom: 2px solid var(--red);
+  overflow-wrap: anywhere;
+}
+
+.ms-reply {
+  padding: 11px 14px 12px;
+  font: 13px/20px var(--font-mono);
+  border-top: 1px solid var(--edge);
+}
+
+.ms-reply > div {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.ms-reply > div > :last-child {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ms-reply b {
+  white-space: nowrap;
+}
+
+.ms-reply__call span {
+  overflow: hidden;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ms-reply__body {
+  margin-top: var(--space-1);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.ms-reply__body code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+.ms-status {
+  padding: 5px 6px 4px;
+  font: 600 11px/1 var(--font-mono);
+  color: var(--tab-ink);
+  border-radius: var(--radius-card);
+}
+
+.ms-status--tip {
+  background: var(--tab-tip);
+}
+
+.ms-status--warn {
+  background: var(--tab-warn);
+}
+
+/* what sets it apart, beside the dashboard */
+.ms-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 36px;
+  align-items: center;
+  padding-top: 56px;
+}
+
+.ms-home .ms-proof .ms-shot {
   margin: 0;
-  font: 12px/var(--line) var(--font-mono);
-  color: var(--ink);
-  background: repeating-linear-gradient(180deg, transparent 0 21px, var(--rule) 21px 22px);
-  overflow-x: auto;
+}
+
+.ms-points {
+  margin: 14px 0 0;
+}
+
+.ms-points > div {
+  padding: 10px 0;
+}
+
+.ms-points > div + div {
+  border-top: 1px solid var(--rule);
+}
+
+.ms-points dt,
+.ms-how h3,
+.ms-drive b {
+  margin: 0;
+  font: 600 14px/20px var(--font-mono);
+  letter-spacing: -0.03em;
+}
+
+.ms-points dd,
+.ms-how p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink-muted);
+}
+
+.ms-points a:hover,
+.ms-dir a:hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* how it works: subgrid keeps the three frames level under texts of different length */
+.ms-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-6);
+  margin-top: 20px;
+}
+
+.ms-how {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.ms-how .ms-lines {
+  margin-top: var(--space-3);
+  font-size: 12px;
 }
 
 .ms-who {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
 }
 
 .ms-who i {
@@ -212,88 +314,103 @@
   color: var(--red);
 }
 
-/* cabinet */
-.ms-cab {
+/* ways to drive it */
+.ms-drive {
+  margin-top: 14px;
+  border-top: 1px solid var(--edge);
+}
+
+.ms-drive a {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-  padding: 5px;
-  margin-top: 20px;
-  background: var(--steel-rail);
-  border-radius: var(--radius-cabinet);
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: baseline;
+  padding: 10px 9px;
+  border-bottom: 1px solid var(--rule);
 }
 
-.ms-home .ms-drawer {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px 22px 17px;
-  background: var(--steel);
-  border-radius: var(--radius-drawer);
-  box-shadow: inset 0 2px 0 var(--steel-hi);
-  color: var(--ink);
+.ms-drive a:hover {
+  background: var(--chip);
 }
 
-.ms-holder {
-  position: relative;
-  display: block;
-  min-width: 0;
-  background: var(--card);
-  border: 1.5px solid var(--chrome);
-  border-radius: var(--radius-tab);
-  padding: 8px 10px 7px;
+.ms-drive a:hover b {
+  color: var(--link);
 }
 
-.ms-holder::before,
-.ms-holder::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  margin-top: -2.5px;
-  border-radius: 50%;
-  background: var(--chrome);
-}
-
-.ms-holder::before {
-  left: -11px;
-}
-
-.ms-holder::after {
-  right: -11px;
-}
-
-.ms-holder b {
-  display: block;
-  font: 600 13.5px/1.25 var(--font-mono);
-  letter-spacing: -0.03em;
-}
-
-.ms-holder small {
-  display: block;
-  font-size: 11.5px;
-  line-height: 1.35;
+.ms-drive span {
+  font-size: 14px;
+  line-height: 20px;
   color: var(--ink-muted);
-  margin-top: 2px;
 }
 
-.ms-pull {
+.ms-drive code {
+  padding: 0;
+  font-size: 12px;
+  background: none;
+  overflow-wrap: anywhere;
+}
+
+/* index of the guide: every row is 31px, so a section spans its pages plus a heading and a gap */
+.ms-dir {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 31px;
+  grid-auto-flow: dense;
+  gap: 0 var(--space-6);
+  margin-top: var(--space-4);
+  padding: var(--space-3) 18px 0;
+}
+
+.ms-dir__section {
+  grid-row: span var(--rows);
+}
+
+.ms-dir__name {
+  margin: 0;
+  overflow: hidden;
+  font: 600 14px/1 var(--font-mono);
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid var(--edge);
+}
+
+.ms-dir__name span {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 8px 9px 7px;
+}
+
+.ms-dir ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ms-dir li {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ms-dir li a {
   display: block;
-  align-self: center;
-  width: 56px;
-  height: 13px;
-}
-
-.ms-pull .a {
-  fill: var(--chrome);
-}
-
-.ms-pull .b {
-  fill: var(--chrome-shade);
+  padding: 5px 9px;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* not found */
+.ms-hole {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: var(--space-3) auto 0;
+  background: var(--desk);
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+}
+
 .ms-missing {
   padding: var(--space-8) var(--space-6);
 }
@@ -326,13 +443,22 @@
 
 /* narrow screens */
 @media (max-width: 960px) {
-  .ms-hero {
+  .ms-hero,
+  .ms-proof {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .ms-cab,
-  .ms-grid--3,
-  .ms-grid--4 {
+  .ms-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--line);
+  }
+
+  .ms-how {
+    display: block;
+    grid-row: auto;
+  }
+
+  .ms-dir {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -344,9 +470,17 @@
     padding-right: var(--space-4);
   }
 
-  .ms-cab,
-  .ms-grid--3,
-  .ms-grid--4 {
+  .ms-pile .ms-lines {
+    font-size: 12px;
+  }
+
+  .ms-drive a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-inline: 0;
+  }
+
+  .ms-dir {
     grid-template-columns: minmax(0, 1fr);
   }
 }

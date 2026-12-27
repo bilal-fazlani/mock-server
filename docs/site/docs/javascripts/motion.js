@@ -102,8 +102,8 @@
     var tab = target.closest(".ms-pile__card .ms-tab");
     if (tab) return refile(tab.parentNode);
 
-    var copy = target.closest(".md-code__button[data-md-type='copy']");
-    var block = copy && copy.closest(".highlight");
+    var copy = target.closest(".md-code__button[data-md-type='copy'], .ms-cmd__copy");
+    var block = copy && copy.closest(".highlight, .ms-cmd");
     if (block) return replay(block, "ms-copied");
 
     var link = target.closest(".ms-prevnext__link");

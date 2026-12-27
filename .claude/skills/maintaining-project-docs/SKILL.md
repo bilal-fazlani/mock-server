@@ -70,7 +70,7 @@ confirm actual defaults, field names, error text, and edge cases. Then:
 - Update `docs/site/docs/get-started/concepts.md` when the mental model, the concepts
   table, or the catalog-tree sketch changes. It is the first page of the guide and the
   easiest to forget. The home page (`index.md` with `overrides/home.html`) builds its
-  cabinet drawers from `nav`, so a nav change needs no edit there.
+  index of pages from `nav`, so a nav change needs no edit there.
 - Keep cross-links working in both directions: the new content should link to related
   pages, and related pages should link to it.
 
@@ -88,7 +88,7 @@ confirm actual defaults, field names, error text, and edge cases. Then:
 - Second person, present tense, active voice. No "simply", no "just", no future tense for
   behavior that exists now.
 - **Anything visual** — admonition types, stamps, code-block titles, colours, stylesheets, the
-  home page cabinet — follows `docs/site/DESIGN.md`. Read it before touching a stylesheet or
+  home page — follows `docs/site/DESIGN.md`. Read it before touching a stylesheet or
   template; it is not a page of the guide.
 
 ## Step 3 — Wire up navigation (the silent failure)

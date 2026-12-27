@@ -1,0 +1,6 @@
+{
+  "displayName": "Payment status",
+  "method": "GET",
+  "path": "/customers/{customerId}/payments",
+  "profileIdSelector": "path:customerId"
+}

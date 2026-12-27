@@ -1,0 +1,8 @@
+{
+  "displayName": "Card declined",
+  "status": 402,
+  "body": {
+    "customerId": "{{$.customerId}}",
+    "error": "CARD_DECLINED"
+  }
+}

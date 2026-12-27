@@ -132,6 +132,5 @@ Motion is part of the character. Things move as the objects they are drawn as: a
 
 ## What stays in the guide
 
-- The steel cabinet and its drawers (`steel`, `chrome` and the drawer radii) belong to the guide's home page and are not tokens here.
 - The 38px display heading and the 30px h1 are the guide's. The product's largest type is `page-title`.
 - Screenshots of the dashboard in the guide follow the guide's own rules and are retaken when this system is applied.

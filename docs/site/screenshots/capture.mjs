@@ -12,6 +12,9 @@
 // the real API and system port, then shoots each page in the light and the dark
 // theme and writes <name>-light.webp and <name>-dark.webp.
 //
+// The home page's shot comes from a second server, started after the first, on
+// home-catalog/: the payments example that page shows (port 4101).
+//
 // Set MONGODB_CONNECTION_STRING to use your own MongoDB (a fresh database is
 // used and left behind); otherwise the server starts its embedded one. Needs
 // Playwright with Chromium (`npm i --no-save playwright && npx playwright
@@ -34,6 +37,7 @@ const repo = resolve(here, '../../..')
 const out = resolve(here, '../docs/assets/screenshots')
 const ADMIN = 'http://localhost:3000'
 const SYSTEM = 'http://localhost:4001'
+const PAYMENTS = 'http://localhost:4101'
 
 // Wide enough for the dashboard's desktop layout, narrow enough that its text
 // stays legible once the guide scales the shot down to its content column.
@@ -41,7 +45,7 @@ const VIEWPORT = { width: 960, height: 680 }
 
 // ---------------------------------------------------------------- server
 
-function startServer() {
+function startServer(catalogs) {
   const standalone = join(repo, '.next/standalone')
   cpSync(join(repo, '.next/static'), join(standalone, '.next/static'), { recursive: true })
   cpSync(join(repo, 'public'), join(standalone, 'public'), { recursive: true })
@@ -51,14 +55,14 @@ function startServer() {
   // under /tmp rather than macOS's long per-user temp directory.
   const workdir = mkdtempSync(join(existsSync('/tmp') ? '/tmp' : tmpdir(), 'mock-server-shots-'))
   const catalog = join(workdir, 'catalog')
-  cpSync(join(repo, 'catalog'), catalog, { recursive: true })
-  cpSync(join(here, 'catalog-overlay'), catalog, { recursive: true })
+  for (const from of catalogs) cpSync(from, catalog, { recursive: true })
 
   const env = {
     ...process.env,
     MONGODB_DB: `docsScreenshots${Date.now()}`,
     MOCK_ENVIRONMENT_NAME: 'local',
     HELLO_SYSTEM_URL: 'http://localhost:9999',
+    PAYMENTS_API_URL: 'http://localhost:9999',
     MOCK_CONSOLE_LOG_LEVEL: 'error',
   }
   delete env.PORT
@@ -145,6 +149,32 @@ async function seed() {
   ]
   for (const [method, path, body] of traffic) {
     await call(method, `${SYSTEM}${path}`, body)
+    await sleep(60)
+  }
+}
+
+async function seedHome() {
+  const profiles = [
+    ['customer-789', 'Gateway down', { authorise_card: 'timeout' }],
+    ['customer-456', 'Declined card', { authorise_card: 'declined' }],
+    ['customer-123', 'Happy path', {}],
+  ]
+  for (const [id, displayName, endpointScenarios] of profiles) {
+    await call('PUT', `${ADMIN}/api/profiles/${id}`, { displayName, endpointScenarios, ttl: false })
+  }
+  const traffic = [
+    ['POST', '/payments/refund', 'customer-123'],
+    ['POST', '/payments/authorise', 'customer-456'],
+    ['GET', '/payments/pay-9/disputes'],
+    ['POST', '/payments/authorise', 'customer-123'],
+    ['POST', '/payments/refund', 'customer-456'],
+    ['POST', '/payments/authorise', 'customer-789'],
+    ['POST', '/payments/authorise', 'customer-456'],
+    ['GET', '/customers/customer-456/payments'],
+    ['POST', '/payments/authorise', 'customer-123'],
+  ]
+  for (const [method, path, customerId] of traffic) {
+    await call(method, `${PAYMENTS}${path}`, customerId && { customerId })
     await sleep(60)
   }
 }
@@ -279,6 +309,17 @@ const shots = [
   },
 ]
 
+const homeShots = [
+  {
+    name: 'home-logs',
+    path: '/logs',
+    viewport: { width: 1100, height: 640 },
+    async prepare(page) {
+      await page.getByText('Authorise card').first().waitFor()
+    },
+  },
+]
+
 // The scenario chip whose label reads `name`, inside `scope` (a page or a card).
 function chipFor(scope, name) {
   return scope.locator('label').filter({ hasText: name }).first()
@@ -316,7 +357,7 @@ async function union(locators, pad, viewport, { fromTop, fullWidth, padTop } = {
 }
 
 // The viewport, cut off below the page's content when that ends higher up.
-async function trimmed(page) {
+async function trimmed(page, viewport) {
   const bottom = await page.evaluate(() => {
     const main = document.querySelector('main') ?? document.body
     let max = 0
@@ -326,7 +367,7 @@ async function trimmed(page) {
     }
     return max
   })
-  return { x: 0, y: 0, width: VIEWPORT.width, height: Math.min(VIEWPORT.height, Math.ceil(bottom) + 32) }
+  return { x: 0, y: 0, width: viewport.width, height: Math.min(viewport.height, Math.ceil(bottom) + 32) }
 }
 
 // Chromium encodes WebP itself, so no image library is needed.
@@ -344,7 +385,7 @@ async function toWebp(page, png) {
   return Buffer.from(dataUrl.split(',')[1], 'base64')
 }
 
-async function capture(only) {
+async function capture(shots) {
   mkdirSync(out, { recursive: true })
   const browser = await chromium.launch()
   try {
@@ -360,7 +401,8 @@ async function capture(only) {
       const page = await context.newPage()
       const encoder = await context.newPage()
       for (const shot of shots) {
-        if (only.length && !only.includes(shot.name)) continue
+        const viewport = shot.viewport ?? VIEWPORT
+        await page.setViewportSize(viewport)
         await page.goto(`${ADMIN}${shot.path}`, { waitUntil: 'networkidle' })
         await page.mouse.move(0, 0)
         const targets = shot.prepare ? await shot.prepare(page) : undefined
@@ -368,10 +410,10 @@ async function capture(only) {
         await sleep(400)
         const clip =
           shot.pad !== undefined && targets
-            ? await union(targets, shot.pad, VIEWPORT, shot)
+            ? await union(targets, shot.pad, viewport, shot)
             : shot.fullPage
               ? undefined
-              : await trimmed(page)
+              : await trimmed(page, viewport)
         const png = await page.screenshot({
           clip,
           fullPage: !clip && shot.fullPage,
@@ -392,12 +434,22 @@ async function capture(only) {
 // ---------------------------------------------------------------- main
 
 const only = process.argv.slice(2)
-const { server, workdir } = startServer()
-try {
-  await waitForHealth(server)
-  await seed()
-  await capture(only)
-} finally {
-  server.kill('SIGTERM')
-  rmSync(workdir, { recursive: true, force: true })
+const runs = [
+  { catalogs: [join(repo, 'catalog'), join(here, 'catalog-overlay')], seed, shots },
+  { catalogs: [join(here, 'home-catalog')], seed: seedHome, shots: homeShots },
+]
+for (const run of runs) {
+  const wanted = run.shots.filter((shot) => !only.length || only.includes(shot.name))
+  if (!wanted.length) continue
+  const { server, workdir } = startServer(run.catalogs)
+  const stopped = new Promise((r) => server.once('exit', r))
+  try {
+    await waitForHealth(server)
+    await run.seed()
+    await capture(wanted)
+  } finally {
+    server.kill('SIGTERM')
+    await stopped
+    rmSync(workdir, { recursive: true, force: true })
+  }
 }

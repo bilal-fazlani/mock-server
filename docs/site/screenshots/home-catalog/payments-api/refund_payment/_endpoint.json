@@ -1,0 +1,6 @@
+{
+  "displayName": "Refund payment",
+  "method": "POST",
+  "path": "/payments/refund",
+  "profileIdSelector": "$.customerId"
+}

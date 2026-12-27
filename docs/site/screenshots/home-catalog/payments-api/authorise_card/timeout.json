@@ -1,0 +1,8 @@
+{
+  "displayName": "Gateway timeout",
+  "status": 504,
+  "delay": "3s",
+  "body": {
+    "error": "UPSTREAM_TIMEOUT"
+  }
+}

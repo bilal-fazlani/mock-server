@@ -13,8 +13,6 @@
   --space-8: 40px;
   --radius-card: 3px;
   --radius-tab: 4px;
-  --radius-drawer: 5px;
-  --radius-cabinet: 9px;
   --radius-window: 11px;
   --ease-land: cubic-bezier(0.2, 0.8, 0.3, 1);
   --font-window: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
@@ -38,11 +36,6 @@
   --tab-warn: #f1a79e;
   --tab-info: #b9d2ee;
   --tab-ink: #1c2230;
-  --steel: #cfd9e5;
-  --steel-hi: #e9eff6;
-  --steel-rail: #a9b8ca;
-  --chrome: #55667c;
-  --chrome-shade: #3d4b5d;
 }
 
 [data-md-color-scheme="slate"] {
@@ -60,11 +53,6 @@
   --tab-warn: #f1a79e;
   --tab-info: #b9d2ee;
   --tab-ink: #1c2230;
-  --steel: #1b2535;
-  --steel-hi: #2a3a52;
-  --steel-rail: #0e141d;
-  --chrome: #8fa1ba;
-  --chrome-shade: #62738c;
 }
 
 /* The browser window around a dashboard screenshot. It takes the opposite scheme to the page, so a light page

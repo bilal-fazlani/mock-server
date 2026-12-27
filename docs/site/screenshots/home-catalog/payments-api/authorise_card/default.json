@@ -1,0 +1,8 @@
+{
+  "displayName": "Approved",
+  "status": 200,
+  "body": {
+    "customerId": "{{$.customerId}}",
+    "result": "APPROVED"
+  }
+}

@@ -1,19 +1,10 @@
 {% extends "main.html" %}
 
-{% macro first_leaf(item, field) -%}
-  {%- if item.children -%}{{ first_leaf(item.children | first, field) }}{%- else -%}{{ item[field] }}{%- endif -%}
-{%- endmacro %}
-
-{% macro last_leaf(item) -%}
-  {%- if item.children -%}{{ last_leaf(item.children | last) }}{%- else -%}{{ item.title }}{%- endif -%}
-{%- endmacro %}
-
-{% macro pull() -%}
-  <svg class="ms-pull" viewBox="0 0 56 13" aria-hidden="true"><rect class="b" x="7" width="6" height="8" rx="1"/><rect class="b" x="43" width="6" height="8" rx="1"/><rect class="a" y="5" width="56" height="8" rx="4"/></svg>
-{%- endmacro %}
-
-{% macro drawer(href, name, range, filed) -%}
-  <a class="ms-slot" href="{{ href }}"><span class="ms-filed" aria-hidden="true">{% for title in filed %}<span>{{ title | e }}</span>{% endfor %}</span><span class="ms-drawer"><span class="ms-holder"><b>{{ name | e }}</b><small>{{ range | e }}</small></span>{{ pull() }}</span></a>
+{% macro section(name, pages) -%}
+  <div class="ms-dir__section" style="--rows: {{ pages | length + 2 }}">
+    <h3 class="ms-dir__name"><span>{{ name | e }}</span></h3>
+    <ul>{% for leaf in pages %}<li><a href="{{ leaf.url | url }}">{{ leaf.title | e }}</a></li>{% endfor %}</ul>
+  </div>
 {%- endmacro %}
 
 {% block container %}
@@ -24,98 +15,140 @@
       <div>
         <h1 class="ms-display">Mock APIs with a <span class="ms-nowrap">convention-based</span> file tree.</h1>
         <p class="ms-lead">One directory per system, one per endpoint, one file per scenario. The server reads the catalog and serves it, with no request-handling code.</p>
-        <span class="ms-cmd">npx @bilal-fazlani/mock-server ./catalog</span>
+        <div class="ms-cmd"><span>npx @bilal-fazlani/mock-server ./catalog</span><button type="button" class="ms-cmd__copy" aria-label="Copy the command" data-clipboard-text="npx @bilal-fazlani/mock-server ./catalog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
         <div class="ms-row">
           <a class="ms-btn ms-btn--primary" href="{{ 'get-started/install/' | url }}">Get started</a>
           <a class="ms-btn" href="{{ 'get-started/first-mock/' | url }}">Your first mock endpoint</a>
         </div>
       </div>
       <div class="ms-pile">
-        <div class="ms-pile__card" style="--at: 0">
-          <button type="button" class="ms-tab" aria-pressed="true">hello_world</button>
+        <div class="ms-pile__card" style="--at: 1">
+          <button type="button" class="ms-tab" aria-pressed="false">default.json</button>
           <div class="ms-card">
-            <span class="ms-index__title">hello-system/hello_world</span>
-            <div class="ms-index__row"><b>default.json</b><span>200</span></div>
-            <div class="ms-index__row"><b>failure.json</b><span>500</span></div>
-            <div class="ms-index__row"><b>by-amount.mjs</b><span>resolver</span></div>
-            <span class="ms-hole"></span>
+            <span class="ms-file">payments-api/authorise_card/default.json</span>
+            <pre class="ms-lines">{
+  <span class="ms-key">"displayName"</span>: "Approved",
+  <span class="ms-key">"status"</span>: <span class="ms-num">200</span>,
+  <span class="ms-key">"body"</span>: {
+    <span class="ms-key">"customerId"</span>: "<mark>{% raw %}{{$.customerId}}{% endraw %}</mark>",
+    <span class="ms-key">"result"</span>: "APPROVED"
+  }
+}</pre>
+            <div class="ms-reply">
+              <div class="ms-reply__call"><b>customer-123</b><span>POST /payments/authorise</span><i class="ms-status ms-status--tip">200</i></div>
+              <div class="ms-reply__body"><code>{"customerId":"customer-123","result":"APPROVED"}</code><span>8 ms</span></div>
+            </div>
           </div>
         </div>
-        <div class="ms-pile__card" style="--at: 1">
-          <button type="button" class="ms-tab" aria-pressed="false">account_balance</button>
+        <div class="ms-pile__card" style="--at: 0">
+          <button type="button" class="ms-tab" aria-pressed="true">declined.json</button>
           <div class="ms-card">
-            <span class="ms-index__title">hello-system/account_balance</span>
-            <div class="ms-index__row"><b>default.json</b><span>200</span></div>
-            <div class="ms-index__row"><b>pending.json</b><span>200</span></div>
-            <div class="ms-index__row"><b>dynamic.mjs</b><span>resolver</span></div>
-            <span class="ms-hole"></span>
+            <span class="ms-file">payments-api/authorise_card/declined.json</span>
+            <pre class="ms-lines">{
+  <span class="ms-key">"displayName"</span>: "Card declined",
+  <span class="ms-key">"status"</span>: <span class="ms-num">402</span>,
+  <span class="ms-key">"body"</span>: {
+    <span class="ms-key">"customerId"</span>: "<mark>{% raw %}{{$.customerId}}{% endraw %}</mark>",
+    <span class="ms-key">"error"</span>: "CARD_DECLINED"
+  }
+}</pre>
+            <div class="ms-reply">
+              <div class="ms-reply__call"><b>customer-456</b><span>POST /payments/authorise</span><i class="ms-status ms-status--warn">402</i></div>
+              <div class="ms-reply__body"><code>{"customerId":"customer-456","error":"CARD_DECLINED"}</code><span>4 ms</span></div>
+            </div>
           </div>
         </div>
         <div class="ms-pile__card" style="--at: 2">
-          <button type="button" class="ms-tab" aria-pressed="false">create_order</button>
+          <button type="button" class="ms-tab" aria-pressed="false">timeout.json</button>
           <div class="ms-card">
-            <span class="ms-index__title">hello-system/create_order</span>
-            <div class="ms-index__row"><b>default.json</b><span>201</span></div>
-            <div class="ms-index__row"><b>rejected.json</b><span>422</span></div>
-            <div class="ms-index__row"><b>timeout.json</b><span>504</span></div>
-            <span class="ms-hole"></span>
+            <span class="ms-file">payments-api/authorise_card/timeout.json</span>
+            <pre class="ms-lines">{
+  <span class="ms-key">"displayName"</span>: "Gateway timeout",
+  <span class="ms-key">"status"</span>: <span class="ms-num">504</span>,
+  <span class="ms-key">"delay"</span>: "3s",
+  <span class="ms-key">"body"</span>: {
+    <span class="ms-key">"error"</span>: "UPSTREAM_TIMEOUT"
+  }
+}</pre>
+            <div class="ms-reply">
+              <div class="ms-reply__call"><b>customer-789</b><span>POST /payments/authorise</span><i class="ms-status ms-status--warn">504</i></div>
+              <div class="ms-reply__body"><code>{"error":"UPSTREAM_TIMEOUT"}</code><span>3.0 s</span></div>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="ms-band ms-proof">
+      <div>
+        <h2 class="ms-h2">Every caller gets its own answer</h2>
+        <dl class="ms-points">
+          <div><dt><a href="{{ 'building/profiles/' | url }}">Scenarios per caller</a></dt><dd>A profile stores which scenario each caller receives, so testers and test runs share one server without clashing.</dd></div>
+          <div><dt><a href="{{ 'building/scenarios/' | url }}">Passthrough to the real service</a></dt><dd>Pick <code>real</code> for an endpoint and its calls go to the live upstream.</dd></div>
+          <div><dt><a href="{{ 'building/schemas/' | url }}">Schema validation</a></dt><dd>Requests and responses are checked against your OpenAPI schemas.</dd></div>
+          <div><dt><a href="{{ 'driving/request-logs/' | url }}">A log of every request</a></dt><dd>See who called, which scenario answered and what was sent back.</dd></div>
+        </dl>
+      </div>
+      <div class="md-typeset">
+        <figure class="ms-shot">
+          <div class="ms-shot__url">localhost:3000/logs</div>
+          <p><a href="{{ 'driving/request-logs/' | url }}"><img src="{{ 'assets/screenshots/home-logs-light.webp' | url }}#only-dark" alt="The request logs, with a different status and scenario for each customer"></a><a href="{{ 'driving/request-logs/' | url }}"><img src="{{ 'assets/screenshots/home-logs-dark.webp' | url }}#only-light" alt="The request logs, with a different status and scenario for each customer"></a></p>
+        </figure>
       </div>
     </section>
 
     <section class="ms-band">
       <h2 class="ms-h2">How it works</h2>
-      <div class="ms-grid ms-grid--3">
-        <div class="ms-tabbed">
-          <span class="ms-tab">Make a folder</span>
-          <div class="ms-card ms-step">
-            <pre>catalog/
-└─ hello-system/
-   └─ hello_world/
+      <div class="ms-steps">
+        <div class="ms-how">
+          <h3>Make a folder</h3>
+          <p>The directory names are the system and the endpoint. Each JSON file is a scenario.</p>
+          <pre class="ms-card ms-lines">catalog/
+└─ payments-api/
+   ├─ _system.json
+   └─ authorise_card/
       ├─ _endpoint.json
-      └─ default.json</pre>
-            <span>The directory names are the system and the endpoint. Each JSON file is a scenario.</span>
-          </div>
+      ├─ default.json
+      ├─ declined.json
+      └─ timeout.json</pre>
         </div>
-        <div class="ms-tabbed">
-          <span class="ms-tab">Run it</span>
-          <div class="ms-card ms-step">
-            <pre>$ npx @bilal-fazlani/mock-server \
-    ./catalog</pre>
-            <span>There is no database to set up. An in-memory MongoDB starts on its own, and each system is served on its own port.</span>
-          </div>
+        <div class="ms-how">
+          <h3>Run it</h3>
+          <p>There is no database to set up. An in-memory MongoDB starts on its own, and each system is served on its own port.</p>
+          <pre class="ms-card ms-lines"><span class="ms-dim">$</span> npx @bilal-fazlani/mock-server \
+    ./catalog
+<span class="ms-dim">mock-server: admin UI and control API
+  on http://0.0.0.0:3000/
+mock-server: system payments-api
+  on http://0.0.0.0:4101</span></pre>
         </div>
-        <div class="ms-tabbed">
-          <span class="ms-tab">Choose who gets what</span>
-          <div class="ms-card ms-step">
-            <div class="ms-who"><span>customer-123</span><i>default</i><span>customer-456</span><i>failure</i><span>customer-789</span><i>real</i></div>
-            <span>A profile stores which scenario each caller receives. <code>real</code> passes the call through to the live upstream.</span>
-          </div>
+        <div class="ms-how">
+          <h3>Choose who gets what</h3>
+          <p>A profile stores the pick for each caller. Callers without a profile get <code>default</code>.</p>
+          <div class="ms-card ms-lines ms-who"><span class="ms-dim">profile</span><span class="ms-dim">authorise_card</span><span>customer-123</span><i>default</i><span>customer-456</span><i>declined</i><span>customer-789</span><i>timeout</i><span>customer-555</span><i>real</i></div>
         </div>
       </div>
-    </section>
-
-    <section class="ms-band">
-      <h2 class="ms-h2">The guide</h2>
-      <p>Six drawers. Each label names the first and last page inside.</p>
-      <nav class="ms-cab" aria-label="The guide">
-        {%- for section in nav.items if section.children %}
-          {{ drawer(first_leaf(section, "url") | url, section.title, first_leaf(section, "title") ~ " – " ~ last_leaf(section), section.children[1:3] | map(attribute="title")) }}
-        {%- endfor %}
-        {{ drawer("llms.txt" | url, "For agents", "llms.txt – llms-full.txt", ["llms.txt", "llms-full.txt"]) }}
-      </nav>
     </section>
 
     <section class="ms-band">
       <h2 class="ms-h2">Drive it from anywhere</h2>
       <p>Switch scenarios on a running server without touching the catalog.</p>
-      <div class="ms-grid ms-grid--4">
-        <a class="ms-card" href="{{ 'driving/ui/' | url }}"><span class="ms-index__title">The dashboard</span><span class="ms-index__text">Edit profiles and global picks in the browser.</span></a>
-        <a class="ms-card" href="{{ 'driving/api/' | url }}"><span class="ms-index__title">Runtime-control API</span><span class="ms-index__text">Switch scenarios from scripts and CI.</span></a>
-        <a class="ms-card" href="{{ 'driving/mcp/' | url }}"><span class="ms-index__title">MCP server</span><span class="ms-index__text">Let an AI agent drive the mocks.</span></a>
-        <a class="ms-card" href="{{ 'sdk/' | url }}"><span class="ms-index__title">Testing SDKs</span><span class="ms-index__text">Set scenarios from JUnit 5 and Spring Boot tests.</span></a>
+      <div class="ms-drive">
+        <a href="{{ 'driving/ui/' | url }}"><b>The dashboard</b><span>Edit profiles and global picks in the browser.</span><code>http://localhost:3000</code></a>
+        <a href="{{ 'driving/api/' | url }}"><b>Runtime-control API</b><span>Switch scenarios from scripts and CI.</span><code>PUT /api/profiles/customer-456</code></a>
+        <a href="{{ 'driving/mcp/' | url }}"><b>MCP server</b><span>Let an AI agent drive the mocks.</span><code>http://localhost:3000/mcp</code></a>
+        <a href="{{ 'sdk/' | url }}"><b>Testing SDKs</b><span>Set scenarios from JUnit 5 and Spring Boot tests.</span><code>MockServer.container()</code></a>
       </div>
+    </section>
+
+    <section class="ms-band">
+      <h2 class="ms-h2">The guide</h2>
+      <nav class="ms-card ms-dir" aria-label="The guide">
+        {%- for part in nav.items if part.children %}
+          {{ section(part.title, part.children) }}
+        {%- endfor %}
+        {{ section("For agents", [{"title": "llms.txt", "url": "llms.txt"}, {"title": "llms-full.txt", "url": "llms-full.txt"}]) }}
+      </nav>
     </section>
   </div>
 {% endblock %}

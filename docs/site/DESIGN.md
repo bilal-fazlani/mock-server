@@ -1,6 +1,6 @@
 # Docs design system: the card catalog
 
-The guide looks like a library card catalog. The product calls its folder of mocks a catalog, so every page is an index card: typed in a typewriter face, ruled in pale blue, headed by a red rule and filed behind manila divider tabs. The home page keeps the cards in a steel cabinet. The dark scheme is the same card as microfiche.
+The guide looks like a library card catalog. The product calls its folder of mocks a catalog, so every page is an index card: typed in a typewriter face, ruled in pale blue, headed by a red rule and filed behind manila divider tabs. The dark scheme is the same card as microfiche.
 
 This file is not a page of the guide (it sits outside `docs/`). Read it before you add a page, an admonition, a component or a stylesheet rule. Values live in `docs/stylesheets/brand.css`; this file names tokens and never copies their values.
 
@@ -19,8 +19,8 @@ Every page carries all four. A page with none of them is off-brand.
 
 - The wordmark is `mock-server/`: lowercase, trailing slash, mono 600. In running text write Mock Server.
 - Page titles and descriptions are short and plain. Use sentence case everywhere, including tabs and buttons. Tab labels for types and directions are lowercase: `note`, `tip`, `warning`, `info`, `← previous`, `next →`.
-- Use the product's terms: catalog, system, endpoint, scenario, fixture, resolver, profile. The sections of the home page are drawers.
-- Do not number pages, sections or drawers. There are no call numbers.
+- Use the product's terms: catalog, system, endpoint, scenario, fixture, resolver, profile.
+- Do not number pages or sections. There are no call numbers.
 - Play on the card metaphor only where it costs the reader nothing, as the not-found page does. Body text and reference tables never joke. No emoji.
 
 ### Colour
@@ -29,7 +29,7 @@ Every page carries all four. A page with none of them is off-brand.
 - `--red` is the header rule, stamps and numbers in code. It is never a fill, never a button and never means error or warning.
 - `--link` is for links, JSON keys, the blue stamp and the focus ring. Underline links in running text.
 - `--manila` is for tabs and the highlight behind template placeholders. Text on every tab is `--tab-ink`.
-- Cabinet tokens (`--steel`, `--steel-hi`, `--steel-rail`, `--chrome`, `--chrome-shade`) belong to the home page cabinet. Use them nowhere else.
+- A status on the home page's fixture cards is a small `--tab-tip` or `--tab-warn` block with the code in it, as in the dashboard.
 - Never use a hex colour outside `brand.css`. See [Where things live](#where-things-live) for the three files that unavoidably hold light-theme values.
 
 ### Dark scheme: microfiche
@@ -48,7 +48,7 @@ Every page carries all four. A page with none of them is off-brand.
 
 ### Shape and layout
 
-- Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the cabinet (`--radius-drawer`, `--radius-cabinet`) and the window around a screenshot (`--radius-window`) are rounder.
+- Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the window around a screenshot (`--radius-window`) is rounder.
 - Borders do all the separating. Pad a card with `--space-4`, separate blocks inside it with `--space-3`.
 - A card with a tab gets a square top-left corner, or top-right when the tab sits on the right.
 - Stamps are tilted. Nothing else is rotated.
@@ -60,11 +60,11 @@ Things move as the objects they are drawn as. The movement is short and heavy an
 
 | What | Movement |
 |---|---|
-| A cabinet drawer, hovered or focused | Slides out of its slot and shows two of the cards filed in it |
+| A section of the home page's index, hovered or focused | Its manila tab stands up behind its name |
 | A tab in the pile of cards beside the home page's headline | Pulls its card up and drops it in front |
 | Previous and next | The front page card slides away to show the one behind, or comes back over it |
 | The selected content tab | Stands taller than its neighbours |
-| Copy on a code block | A `--tab-info` carbon sheet slides out from behind the block |
+| Copy on a code block or the home page's command | A `--tab-info` carbon sheet slides out from behind the block |
 | The toast ("Copied to clipboard") | A manila tab rises from the bottom edge of the window, then drops back |
 | The scheme button | The new scheme slides across like a sheet of film |
 | The mark, hovered | Its tab pops up and its rules are drawn again |
@@ -83,8 +83,8 @@ All site styling is under `docs/site/docs/stylesheets/`, loaded in this order by
 | `brand.css` | Every token for both schemes, the mapping of tokens onto the theme's `--md-*` variables, the font import, headings, the focus ring and the shared primitives (`.ms-card`, `.ms-tab`, `.ms-tabbed`, `.ms-btn`). **The only stylesheet that may contain a hex colour.** |
 | `content.css` | Everything inside a docs page: body text, tables, inline code, code blocks, admonitions, content tabs, stamps, diagrams, screenshots. |
 | `navigation.css` | The header and logo, search field, sidebar groups, the phone drawer, the table of contents, previous and next, the footer bar, back-to-top and the toast. |
-| `home.css` | The home page (hero, bands, how it works, cabinet) and the not-found page. |
-| `motion.css` | Everything that moves, and the parts of the home page built to move: the drawer slots and the pile of cards. |
+| `home.css` | The home page (hero, fixture cards, bands, index) and the not-found page. |
+| `motion.css` | Everything that moves, and the parts of the home page built to move: the pile of cards and the index's tabs. |
 
 To recolour or resize anything, change or add a token in `brand.css` and use it; do not type a value into another file.
 
@@ -167,7 +167,7 @@ Write it like this:
 - Put the figure after the paragraph or table that names what it shows, not before.
 - When another page describes the same thing, reuse the shot's files there rather than capturing a near-duplicate.
 
-Shots are WebP files in `docs/assets/screenshots/`, named `<shot>-light.webp` and `<shot>-dark.webp`. Never edit or retake one by hand. `docs/site/screenshots/capture.mjs` takes them all from the built server: it runs the example catalog with `screenshots/catalog-overlay/` laid on top (the Wallet Balance endpoint from the tutorial), seeds profiles and traffic through the API, and shoots at 960px wide at twice the pixel density. To add a shot, add an entry to its `shots` list and run it. Retake them all when the dashboard's look changes, so that no page shows an older dashboard than its neighbours: the version in the header of every shot gives a stale one away.
+Shots are WebP files in `docs/assets/screenshots/`, named `<shot>-light.webp` and `<shot>-dark.webp`. Never edit or retake one by hand. `docs/site/screenshots/capture.mjs` takes them all from the built server: it runs the example catalog with `screenshots/catalog-overlay/` laid on top (the Wallet Balance endpoint from the tutorial), seeds profiles and traffic through the API, and shoots at 960px wide at twice the pixel density. To add a shot, add an entry to its `shots` list and run it. The home page's shot is taken from its own catalog, `screenshots/home-catalog/`, at 1100px wide. Retake them all when the dashboard's look changes, so that no page shows an older dashboard than its neighbours: the version in the header of every shot gives a stale one away.
 
 ### Tables, tabs and the rest
 
@@ -177,14 +177,15 @@ Shots are WebP files in `docs/assets/screenshots/`, named `<shot>-light.webp` an
 
 ## The home page
 
-The home page is `docs/index.md` rendered by `overrides/home.html`. The cabinet is built from `nav` in `zensical.toml`: one drawer per top-level section, labelled with the section name and the titles of its first and last page, and linking to the first page. The cards that show when a drawer opens are the section's second and third pages.
+The home page is `docs/index.md` rendered by `overrides/home.html`. It shows the product working before it describes it: a real fixture and the response it gives, then the dashboard, then how it works, the ways to drive it, and an index of the guide.
 
-- **Adding a page to a section: no change to the home page.** The drawers, their links and their ranges follow `nav`.
-- **Adding or removing a top-level nav section: one edit in `home.html`.** The sentence above the cabinet ("Six drawers. Each label names the first and last page inside.") hard-codes the count, and the build will not catch a stale one. The drawers themselves follow `nav`; count the For agents drawer.
-- **A section must have children** to get a drawer. A lone top-level page gets none.
-- The last drawer, **For agents** (`llms.txt – llms-full.txt`), is written by hand in `home.html`. It is not in `nav`.
-- The page's headline, the pile of three endpoint cards beside it, the three how-it-works cards and the four drive-it cards are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
-- The cabinet appears once, on the home page. Three drawers per row, two at 960px and below, one at 600px and below (`home.css`).
+- **Frame only what is code or data.** The fixture cards, the command, the code in "How it works" and the index are framed. The selling points and the ways to drive it are rows on ruled lines. Do not draw furniture: no cabinet, drawers, handles or screws.
+- **The example is real.** The page tells one story, a card payment that is approved, declined or times out depending on the caller. Its files are in `screenshots/home-catalog/`, and the page's fixtures, responses and dashboard shot (`home-logs`) all come from them. Change the catalog, the three fixture cards and the shot together, and run the server to see what it answers; never invent a response.
+- **Adding a page to a section, or a top-level section: no change to the home page.** The index is built from `nav` in `zensical.toml`. Every index row is 31px high and a section spans its pages plus two rows, so sections pack into the columns by themselves; keep that height if you restyle a row.
+- **A section must have children** to be in the index. A lone top-level page is left out.
+- The last section, **For agents** (`llms.txt`, `llms-full.txt`), is written by hand in `home.html`. It is not in `nav`.
+- The headline, the fixture cards, the selling points, the three steps and the ways to drive it are hand-written in `home.html`. Change them when the product's pitch or the ways to drive it change.
+- The index has four columns, two at 960px and below, one at 600px and below (`home.css`).
 
 When you add a nav section, also add its folder to `[project.plugins.social.cards_layout_options.sections]` in `zensical.toml`, or its social cards show the raw folder name on the tab. Add the section to `[project.plugins.llmstxt.sections]` too, or its pages are missing from `llms.txt`.
 

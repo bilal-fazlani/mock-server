@@ -1,0 +1,6 @@
+{
+  "displayName": "Authorise card",
+  "method": "POST",
+  "path": "/payments/authorise",
+  "profileIdSelector": "$.customerId"
+}
