@@ -50,6 +50,7 @@ Every page carries all four. A page with none of them is off-brand.
 
 - Corners are small: `--radius-card` on cards, buttons and code, `--radius-tab` on the top of tabs. Only the window around a screenshot (`--radius-window`) is rounder.
 - Borders do all the separating. Pad a card with `--space-4`, separate blocks inside it with `--space-3`.
+- The page grows with the window up to `--page`, and is never narrower than the theme's own 61rem. Code blocks and tables fill the card. Text, lists, admonitions and screenshots stop at `--measure`, so a line stays readable. Give a new block the measure if it is read as sentences.
 - A card with a tab gets a square top-left corner, or top-right when the tab sits on the right.
 - Stamps are tilted. Nothing else is rotated.
 - Icons are the Lucide outline set the theme ships. Use arrows as text glyphs (← →). Draw no new pictorial icons; the only illustration is the logo mark. Screenshots of the dashboard are not illustration: they follow [Screenshots](#screenshots).

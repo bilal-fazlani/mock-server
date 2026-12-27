@@ -1,3 +1,12 @@
+/* page width: the page grows with the window, what is read as sentences stops at the measure */
+.md-grid {
+  max-width: max(61rem, min(var(--page), 100% - 2 * var(--space-4)));
+}
+
+.md-content__inner.md-typeset > :is(p, ul, ol, dl, blockquote, details, .admonition, .ms-shot) {
+  max-width: var(--measure);
+}
+
 /* page card */
 .md-content__inner {
   position: relative;
